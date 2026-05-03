@@ -1,0 +1,11 @@
+--- meson-1.11.1/unittests/linuxliketests.py.orig	Sun May  3 09:23:43 2026
++++ meson-1.11.1/unittests/linuxliketests.py	Sun May  3 09:26:26 2026
+@@ -472,6 +472,8 @@
+             raise SkipTest('asan not available on Cygwin')
+         if is_openbsd():
+             raise SkipTest('-fsanitize=address is not supported on OpenBSD')
++        if is_sunos():
++            raise SkipTest('-fsanitize=address does not work with illumos linker')
+ 
+         testdir = os.path.join(self.common_test_dir, '1 trivial')
+         env = {'CFLAGS': '-fsanitize=address'}
