@@ -1,0 +1,14 @@
+--- node-v26.13.1/deps/crates/vendor/temporal_capi-v0_2/bindings/cpp/temporal_rs/diplomat_runtime.hpp.orig
++++ node-v26.13.1/deps/crates/vendor/temporal_capi-v0_2/bindings/cpp/temporal_rs/diplomat_runtime.hpp
+@@ -377,7 +377,11 @@
+     using type = diplomat::capi::Diplomat##name##ViewMut; \
+   }; \
+ 
++#if !defined(__sun)
++/* illumos <sys/int_types.h> typedefs int8_t as plain char, so the I8 and String
++   converter specializations below would be the same specialization. */
+ MAKE_SLICE_CONVERTERS(I8, int8_t)
++#endif
+ MAKE_SLICE_CONVERTERS(U8, uint8_t)
+ MAKE_SLICE_CONVERTERS(I16, int16_t)
+ MAKE_SLICE_CONVERTERS(U16, uint16_t)

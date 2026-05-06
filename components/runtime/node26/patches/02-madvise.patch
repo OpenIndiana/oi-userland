@@ -1,0 +1,11 @@
+--- node-v26.13.1/deps/v8/src/base/platform/platform-posix.cc.orig
++++ node-v26.13.1/deps/v8/src/base/platform/platform-posix.cc
+@@ -96,7 +96,7 @@
+  */
+ #if defined(V8_OS_SOLARIS) && !(defined(__illumos__) && defined(MEMCNTL_SHARED))
+ #if (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE > 2) || defined(__EXTENSIONS__)
+-extern "C" int madvise(caddr_t, size_t, int);
++extern "C" int madvise(void *, size_t, int);
+ #else
+ extern int madvise(caddr_t, size_t, int);
+ #endif
