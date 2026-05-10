@@ -1,0 +1,22 @@
+meson.py is not installed and so the test framework is unable to find it in proto area.
+
+--- meson-1.11.1/run_tests.py.orig	Sun May 10 12:01:27 2026
++++ meson-1.11.1/run_tests.py	Sun May 10 12:08:10 2026
+@@ -198,13 +198,13 @@
+     Also used by run_unittests.py to determine what meson to run when not
+     running in-process (which is the default).
+     '''
+-    # Is there a meson.py next to the mesonbuild currently in use?
+-    mesonbuild_dir = Path(mesonmain.__file__).resolve().parent.parent
+-    meson_script = mesonbuild_dir / 'meson.py'
++    # Is there a meson next to the mesonbuild currently in use?
++    mesonbuild_dir = Path(mesonmain.__file__).resolve().parent.parent.parent
++    meson_script = mesonbuild_dir / 'bin/meson'
+     if meson_script.is_file():
+         return str(meson_script)
+     # Then if mesonbuild is in PYTHONPATH, meson must be in PATH
+-    mlog.warning('Could not find meson.py next to the mesonbuild module. '
++    mlog.warning('Could not find meson next to the mesonbuild module. '
+                  'Trying system meson...')
+     meson_cmd = shutil.which('meson')
+     if meson_cmd:
