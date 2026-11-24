@@ -15,19 +15,19 @@
 #
 
 BUILD_STYLE = pyproject
-USE_COMMON_TEST_MASTER = no
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		zope_location
-HUMAN_VERSION =			6.0
-COMPONENT_REVISION =		1
+HUMAN_VERSION =			6.1
 COMPONENT_SUMMARY =		Zope Location
-COMPONENT_PROJECT_URL =		http://github.com/zopefoundation/zope.location/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:baa3e0e8eab734ff908ffd9860185c8de458025d49eae62f11ba3b16579ee6ce
+	sha256:7359b21a67c1bd783e200d5037d2805c0e129e933ba14ecf022f9da761b9ed8b
 COMPONENT_LICENSE =		ZPL-2.1
 COMPONENT_LICENSE_FILE =	LICENSE.txt
+
+# Python 3.9 is not supported by zope.location >= 6.1
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
 
