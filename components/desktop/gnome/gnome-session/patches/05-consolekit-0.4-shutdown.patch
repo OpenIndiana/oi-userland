@@ -1,0 +1,146 @@
+Power off and restart with ConsoleKit 0.4.
+
+gnome-session 45 has two backends, logind and ConsoleKit, and the
+ConsoleKit backend speaks the ConsoleKit2 API.  OpenIndiana has no
+ConsoleKit2 but ConsoleKit 0.4.6 (Solaris has 0.4.1), the older API of the
+same D-Bus service.  gnome-session runs with it through the ConsoleKit
+backend; this patch and 06-consolekit-0.4-session-class.patch fill the gaps.
+
+Log out works as it is, but power off and restart do not: gnome-session
+asks for a delay inhibitor with the ConsoleKit2 Inhibit(ssss) and then
+calls PowerOff(b)/Reboot(b).  ConsoleKit 0.4.6 has a three-argument
+Inhibit and no PowerOff/Reboot, so the call fails and gnome-session
+cancels the end of the session.  Its own Stop/Restart methods are never
+called.
+
+When Inhibit is unknown (ConsoleKit 0.4), report the shutdown as prepared
+and call Stop or Restart in complete_shutdown, after the session has
+ended.
+
+ConsoleKit 0.4 then runs init(8), which updates the boot archive before it
+stops any service (about 45 s on an Ultra 45).  gnome-session must not
+exit in that time: the display manager would show the login screen again
+and the restart would look as if it had failed.  So once Stop/Restart is
+accepted, wait for the system to stop the session (SIGTERM ends the
+process at once); end the session after 5 minutes if it has not.
+
+Upstream status: not for upstream (ConsoleKit 0.4 is not supported
+upstream, and 46 removed the ConsoleKit backend).
+
+--- gnome-session-45.0/gnome-session/gsm-consolekit.c.orig
++++ gnome-session-45.0/gnome-session/gsm-consolekit.c
+@@ -24,6 +24,7 @@
+ #include <unistd.h>
+ #include <sys/types.h>
+ #include <pwd.h>
++#include <signal.h>
+ 
+ #include <glib.h>
+ #include <glib-object.h>
+@@ -57,6 +58,9 @@
+ 
+         gint             delay_inhibit_fd;
+         gboolean         prepare_for_shutdown_expected;
++
++        /* ConsoleKit 0.4: "Stop" or "Restart" once the session has ended */
++        const gchar     *legacy_shutdown_method;
+ };
+ 
+ enum {
+@@ -819,6 +823,14 @@
+         }
+ }
+ 
++static gboolean
++emit_shutdown_prepared_idle (gpointer user_data)
++{
++        g_signal_emit_by_name (user_data, "shutdown-prepared", TRUE);
++        g_object_unref (user_data);
++        return G_SOURCE_REMOVE;
++}
++
+ static void
+ gsm_consolekit_prepare_shutdown (GsmSystem *system,
+                                  gboolean   restart)
+@@ -844,7 +856,15 @@
+                                                         &fd_list,
+                                                         NULL,
+                                                         &error);
+-        if (res == NULL) {
++        if (res == NULL && g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD)) {
++                /* ConsoleKit 0.4 has no Inhibit, PowerOff or Reboot */
++                g_debug ("GsmConsolekit: no delay inhibitors, will call %s at the end of the session",
++                         restart ? "Restart" : "Stop");
++                g_error_free (error);
++                consolekit->priv->legacy_shutdown_method = restart ? "Restart" : "Stop";
++                g_idle_add (emit_shutdown_prepared_idle, g_object_ref (consolekit));
++                return;
++        } else if (res == NULL) {
+                 g_warning ("Failed to get delay inhibitor: %s", error->message);
+                 g_error_free (error);
+                 /* We may fail here with CK and that's ok */
+@@ -871,6 +891,35 @@
+                            consolekit);
+ }
+ 
++/* How long the ended session waits for the system to stop it */
++#define LEGACY_SHUTDOWN_WAIT_SECONDS 300
++
++static void
++wait_for_system_stop (const gchar *method)
++{
++        unsigned int remaining = LEGACY_SHUTDOWN_WAIT_SECONDS;
++
++        /* ConsoleKit 0.4 runs init(8), which first updates the boot
++         * archive (bootadm) and only then stops the services: on slow
++         * disks that takes tens of seconds.  If gnome-session exited now,
++         * the display manager would show the login screen again in the
++         * meantime, and the power off or restart would look as if it had
++         * failed.  The session has ended and nothing is left to do, so
++         * stay until the system stops the session, and let its SIGTERM
++         * end the process at once.  If the system has not stopped in
++         * time, end the session after all, so that the user can log in
++         * again. */
++        signal (SIGTERM, SIG_DFL);
++        signal (SIGINT, SIG_DFL);
++
++        g_debug ("GsmConsolekit: %s accepted, waiting for the system to stop", method);
++        while (remaining > 0)
++                remaining = sleep (remaining);
++
++        g_warning ("The system did not stop within %d seconds after %s",
++                   LEGACY_SHUTDOWN_WAIT_SECONDS, method);
++}
++
+ static void
+ gsm_consolekit_complete_shutdown (GsmSystem *system)
+ {
+@@ -878,6 +927,28 @@
+ 
+         /* remove delay inhibitor, if any */
+         drop_delay_inhibitor (consolekit);
++
++        if (consolekit->priv->legacy_shutdown_method != NULL) {
++                const gchar *method = consolekit->priv->legacy_shutdown_method;
++                GVariant *res;
++                GError *error = NULL;
++
++                consolekit->priv->legacy_shutdown_method = NULL;
++                res = g_dbus_proxy_call_sync (consolekit->priv->ck_proxy,
++                                              method,
++                                              NULL,
++                                              G_DBUS_CALL_FLAGS_NONE,
++                                              -1,
++                                              NULL,
++                                              &error);
++                if (res == NULL) {
++                        g_warning ("Calling %s failed: %s", method, error->message);
++                        g_error_free (error);
++                } else {
++                        g_variant_unref (res);
++                        wait_for_system_stop (method);
++                }
++        }
+ }
+ 
+ static gboolean

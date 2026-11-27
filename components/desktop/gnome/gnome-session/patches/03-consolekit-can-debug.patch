@@ -1,0 +1,55 @@
+Log failed ConsoleKit Can* queries at debug level.
+
+When a client such as GNOME Shell asks whether it may shut down, restart,
+suspend or hibernate, gnome-session queries ConsoleKit (CanRestart,
+CanStop, CanSuspend, CanHibernate).  If a query fails, gnome-session
+treats the action as unavailable, which is the right result, and also
+logs a warning.  Where a query keeps failing (for example while ConsoleKit
+is not running), the same warnings are logged again each time the power
+menu is opened.  Log them at debug level instead.
+
+Taken from Oracle's solaris-userland, which uses ConsoleKit 0.4 as
+OpenIndiana does:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-session/patches/10-29414445.patch
+
+Upstream status: not for upstream (upstream removed the ConsoleKit backend
+in 46).
+
+--- gnome-session-45.0/gnome-session/gsm-consolekit.c.orig
++++ gnome-session-45.0/gnome-session/gsm-consolekit.c
+@@ -493,7 +493,7 @@
+                                       NULL,
+                                       NULL);
+         if (!res) {
+-                g_warning ("Calling CanRestart failed. Check that ConsoleKit is "
++                g_debug ("Calling CanRestart failed. Check that ConsoleKit is "
+                            "properly installed.");
+                 return FALSE;
+         }
+@@ -519,7 +519,7 @@
+                                       NULL,
+                                       NULL);
+         if (!res) {
+-                g_warning ("Calling CanStop failed. Check that ConsoleKit is "
++                g_debug ("Calling CanStop failed. Check that ConsoleKit is "
+                            "properly installed.");
+                 return FALSE;
+         }
+@@ -597,7 +597,7 @@
+                                       NULL,
+                                       NULL);
+         if (!res) {
+-                g_warning ("Calling CanSuspend failed. Check that ConsoleKit is "
++                g_debug ("Calling CanSuspend failed. Check that ConsoleKit is "
+                            "properly installed.");
+                 return FALSE;
+         }
+@@ -629,7 +629,7 @@
+                                       NULL,
+                                       NULL);
+         if (!res) {
+-                g_warning ("Calling CanHibernate failed. Check that ConsoleKit is "
++                g_debug ("Calling CanHibernate failed. Check that ConsoleKit is "
+                            "properly installed.");
+                 return FALSE;
+         }

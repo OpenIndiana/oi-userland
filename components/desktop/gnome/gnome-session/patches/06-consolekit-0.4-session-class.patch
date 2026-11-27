@@ -1,0 +1,48 @@
+Session class with ConsoleKit 0.4.
+
+gnome-session asks ConsoleKit for the session class (GetSessionClass, a
+ConsoleKit2 method) to know whether it runs the login screen.  ConsoleKit
+0.4.6 on OpenIndiana has no such method, so every session logs "Calling
+GetSessionClass failed" / "Could not get session class" and is never
+treated as a greeter.  Fall back to GetSessionType: gdm registers its
+greeter session with type "LoginWindow" in ConsoleKit 0.4.
+See also 05-consolekit-0.4-shutdown.patch.
+
+Upstream status: not for upstream (ConsoleKit 0.4 is not supported
+upstream, and 46 removed the ConsoleKit backend).
+
+--- gnome-session-45.0/gnome-session/gsm-consolekit.c.orig
++++ gnome-session-45.0/gnome-session/gsm-consolekit.c
+@@ -549,12 +549,31 @@
+                                       0,
+                                       -1,
+                                       NULL, NULL);
++        if (res) {
++                g_variant_get (res, "(s)", session_class);
++                g_variant_unref (res);
++                return 0;
++        }
++
++        /* ConsoleKit 0.4 has no session class; its greeter session type
++         * is "LoginWindow" */
++        res = g_dbus_proxy_call_sync (manager->priv->ck_session_proxy,
++                                      "GetSessionType",
++                                      g_variant_new ("()"),
++                                      0,
++                                      -1,
++                                      NULL, NULL);
+         if (!res) {
+                 g_warning ("GsmConsoleKit: Calling GetSessionClass failed.");
+                 return -1;
+         }
+ 
+-        g_variant_get (res, "(s)", session_class);
++        {
++                const gchar *type;
++
++                g_variant_get (res, "(&s)", &type);
++                *session_class = g_strdup (g_strcmp0 (type, "LoginWindow") == 0 ? "greeter" : "user");
++        }
+         g_variant_unref (res);
+ 
+         return 0;
