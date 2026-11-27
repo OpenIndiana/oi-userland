@@ -1,0 +1,18 @@
+FindLCMS2.cmake asks pkg-config for "libLCMS2", but Little CMS installs
+lcms2.pc, so the include directory hint is lost and lcms2.h is not found
+where it is not in a default include directory (OpenIndiana:
+/usr/include/lcms2).
+
+Upstream issue: https://github.com/libjxl/libjxl/issues/5182
+
+--- libjxl-0.12.0/cmake/FindLCMS2.cmake.orig
++++ libjxl-0.12.0/cmake/FindLCMS2.cmake
+@@ -5,7 +5,7 @@
+ 
+ find_package(PkgConfig QUIET)
+ if (PkgConfig_FOUND)
+-  pkg_check_modules(PC_LCMS2 QUIET libLCMS2)
++  pkg_check_modules(PC_LCMS2 QUIET lcms2)
+   set(LCMS2_VERSION ${PC_LCMS2_VERSION})
+ endif ()
+ 
