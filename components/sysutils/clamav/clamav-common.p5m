@@ -39,6 +39,13 @@ group groupname=clamav gid=63
 user ftpuser=false gcos-field="ClamAV Reserved UID" group=clamav password=NL \
     username=clamav uid=63
 
+# (work around symlink dangling PR 28182 breakage):
+# oi-userland/components/sysutils/clamav/build/manifest-i386-clamav-common.depend has unresolved dependency '
+#     depend type=require fmri=__TBD \
+#         pkg.debug.depend.file=var/clamav/../log/clamav \
+#         pkg.debug.depend.reason=var/clamav/log pkg.debug.depend.type=link'.
+<transform link -> default pkg.tmp.allow-dangling true>
+
 # These directories can hold some content generated or downloaded at runtime
 # and can become lost+found when you un/re-install the core packages (if these
 # pkg actions are delivered there instead)
