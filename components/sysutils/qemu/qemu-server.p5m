@@ -68,10 +68,12 @@ file path=usr/share/doc/qemu/system/i386/xenpvh.html
 <transform path=usr/lib/$(MACH64)/libfdt.a -> drop>
 <transform path=usr/lib/$(MACH64)/pkgconfig/libfdt.pc -> drop>
 
-# Add linkes to files in system/qemu/kvm package
+# Add links to files in system/qemu/kvm package
 # (Comment out files in lower section of file)
 link path=usr/share/qemu/dtb/bamboo.dtb target=usr/share/qemu/bamboo.dtb pkg.linted.userland.action002.0=true
 link path=usr/share/qemu/dtb/petalogix-s3adsp1800.dtb target=usr/share/qemu/petalogix-s3adsp1800.dtb pkg.linted.userland.action002.0=true
+# links to files outside of package need allow-dangling
+<transform link -> default pkg.tmp.allow-dangling true>
 
 file files/exec_attr path=etc/security/exec_attr.d/system:qemu
 
