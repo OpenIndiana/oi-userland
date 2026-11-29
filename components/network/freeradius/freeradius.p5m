@@ -141,7 +141,6 @@ file path=etc/raddb/mods-available/replicate owner=radmin group=radius mode=0644
 file path=etc/raddb/mods-available/rest owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/mods-available/smbpasswd owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/mods-available/smsotp owner=radmin group=radius mode=0644 preserve=renamenew
-file path=etc/raddb/mods-available/soh owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/mods-available/sometimes owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/mods-available/sql owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/mods-available/sql_map owner=radmin group=radius mode=0644 preserve=renamenew
@@ -197,14 +196,12 @@ link path=etc/raddb/mods-enabled/proxy_rate_limit target=../mods-available/proxy
 link path=etc/raddb/mods-enabled/radutmp target=../mods-available/radutmp
 link path=etc/raddb/mods-enabled/realm target=../mods-available/realm
 link path=etc/raddb/mods-enabled/replicate target=../mods-available/replicate
-link path=etc/raddb/mods-enabled/soh target=../mods-available/soh
 link path=etc/raddb/mods-enabled/sradutmp target=../mods-available/sradutmp
 link path=etc/raddb/mods-enabled/totp target=../mods-available/totp
 link path=etc/raddb/mods-enabled/unix target=../mods-available/unix
 link path=etc/raddb/mods-enabled/unpack target=../mods-available/unpack
 link path=etc/raddb/mods-enabled/utf8 target=../mods-available/utf8
 file path=etc/raddb/panic.gdb owner=radmin group=radius mode=0644 preserve=renamenew
-file path=etc/raddb/policy.d/abfab-tr owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/policy.d/accounting owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/policy.d/canonicalization owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/policy.d/control owner=radmin group=radius mode=0644 preserve=renamenew
@@ -219,7 +216,6 @@ file path=etc/raddb/policy.d/rfc7542 owner=radmin group=radius mode=0644 preserv
 file path=etc/raddb/proxy.conf owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/radiusd.conf owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/README owner=radmin group=radius mode=0644 preserve=renamenew
-file path=etc/raddb/sites-available/abfab-tls owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/abfab-tr-idp owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/aws-nlb owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/buffered-sql owner=radmin group=radius mode=0644 preserve=renamenew
@@ -241,8 +237,8 @@ file path=etc/raddb/sites-available/inner-tunnel owner=radmin group=radius mode=
 file path=etc/raddb/sites-available/originate-coa owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/proxy-inner-tunnel owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/resource-check owner=radmin group=radius mode=0644 preserve=renamenew
+file path=etc/raddb/sites-available/reverse-coa
 file path=etc/raddb/sites-available/robust-proxy-accounting owner=radmin group=radius mode=0644 preserve=renamenew
-file path=etc/raddb/sites-available/soh owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/status owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/tls owner=radmin group=radius mode=0644 preserve=renamenew
 file path=etc/raddb/sites-available/tls-cache owner=radmin group=radius mode=0644 preserve=renamenew
@@ -364,8 +360,8 @@ file path=usr/lib/$(MACH64)/rlm_attr_filter.so
 file path=usr/lib/$(MACH64)/rlm_cache.so
 file path=usr/lib/$(MACH64)/rlm_cache_memcached.so
 file path=usr/lib/$(MACH64)/rlm_cache_rbtree.so
-file path=usr/lib/$(MACH64)/rlm_cache_redis.a
 file path=usr/lib/$(MACH64)/rlm_cache_redis.so
+file path=usr/lib/$(MACH64)/rlm_cache_sqlite.so
 file path=usr/lib/$(MACH64)/rlm_chap.so
 file path=usr/lib/$(MACH64)/rlm_counter.so
 file path=usr/lib/$(MACH64)/rlm_date.so
@@ -380,6 +376,7 @@ file path=usr/lib/$(MACH64)/rlm_eap_gtc.so
 file path=usr/lib/$(MACH64)/rlm_eap_md5.so
 file path=usr/lib/$(MACH64)/rlm_eap_mschapv2.so
 file path=usr/lib/$(MACH64)/rlm_eap_peap.so
+file path=usr/lib/$(MACH64)/rlm_eap_psk.so
 file path=usr/lib/$(MACH64)/rlm_eap_pwd.so
 file path=usr/lib/$(MACH64)/rlm_eap_sim.so
 file path=usr/lib/$(MACH64)/rlm_eap_teap.so
@@ -405,13 +402,10 @@ file path=usr/lib/$(MACH64)/rlm_proxy_rate_limit.so
 file path=usr/lib/$(MACH64)/rlm_python3.so
 file path=usr/lib/$(MACH64)/rlm_radutmp.so
 file path=usr/lib/$(MACH64)/rlm_realm.so
-file path=usr/lib/$(MACH64)/rlm_redis.a
 file path=usr/lib/$(MACH64)/rlm_redis.so
-file path=usr/lib/$(MACH64)/rlm_rediswho.a
 file path=usr/lib/$(MACH64)/rlm_rediswho.so
 file path=usr/lib/$(MACH64)/rlm_replicate.so
 file path=usr/lib/$(MACH64)/rlm_rest.so
-file path=usr/lib/$(MACH64)/rlm_soh.so
 file path=usr/lib/$(MACH64)/rlm_sometimes.so
 file path=usr/lib/$(MACH64)/rlm_sql.so
 file path=usr/lib/$(MACH64)/rlm_sql_freetds.so
