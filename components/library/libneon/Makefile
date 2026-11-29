@@ -22,34 +22,38 @@
 # Copyright 2022 Friedrich Kink
 #
 
-BUILD_BITS= 64_and_32
-OPENSSL_VERSION= 3.1
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			neon
-COMPONENT_VERSION=		0.32.5
-COMPONENT_REVISION=		1
+COMPONENT_VERSION=		0.37.1
 COMPONENT_SUMMARY=		Neon is a HTTP and WebDAV client library with a C interface
 COMPONENT_PROJECT_URL=	https://notroj.github.io/$(COMPONENT_NAME)
 COMPONENT_SRC= 			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE= 		$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:4872e12f802572dedd4b02f870065814b2d5141f7dbdaf708eedab826b51a58a
+COMPONENT_ARCHIVE_HASH=		sha256:a99b7262525a454d1065cf76dd17240fd808dfc4ef15636990ff83a5d0d9e740
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=			library/neon
 COMPONENT_CLASSIFICATION= System/Libraries
-COMPONENT_LICENSE=		GPLv2
+COMPONENT_LICENSE=		LGPL-2.0-only AND GPL-2.0-only
 
 include $(WS_MAKE_RULES)/common.mk
 
-COMPONENT_PRE_CONFIGURE_ACTION += ( $(CLONEY) $(SOURCE_DIR) $(@D); )
+# helper target
+update-license-file: patch
+	( \
+		$(GSED) -n -e '/licensed/,$$p' $(SOURCE_DIR)/README.md ; \
+		printf '\n\n--- src/COPYING.LIB -------------------------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/COPYING.LIB ; \
+		printf '\n\n--- test/COPYING ----------------------------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/test/COPYING \
+	) > $(COMPONENT_DIR)/$(COMPONENT_LICENSE_FILE)
 
-CPPFLAGS += $(CPP_LARGEFILES)
+# Testing needs GNU date
+PATH = $(PATH.gnu)
 
-CONFIGURE_ENV += CPPFLAGS="$(CPPFLAGS)"
+# https://github.com/notroj/neon/issues/256
+CLONEY_MODE =
 
-CONFIGURE_OPTIONS += --localstatedir=/var
-CONFIGURE_OPTIONS += --mandir=/usr/share/man
-CONFIGURE_OPTIONS += --infodir=/usr/share/info
 CONFIGURE_OPTIONS += --enable-shared
 CONFIGURE_OPTIONS += --disable-static
 CONFIGURE_OPTIONS += --enable-webdav
@@ -65,18 +69,18 @@ CONFIGURE_OPTIONS += --with-libxml2
 CONFIGURE_OPTIONS += --with-expat
 CONFIGURE_OPTIONS += --with-pic
 
-COMPONENT_TEST_ENV += PATH="$(PATH.gnu)"
-COMPONENT_TEST_TRANSFORMS= \
-	' -n ' \
-	' -e "/passed/p" ' \
-	' -e "/FAIL -/p" ' \
-	' -e "/WARNING:/p" ' \
-	' -e "/SKIPPED -/p" '
+# We want verbose test results
+COMPONENT_TEST_ENV += TEST_QUIET=0
+
+# Normalize test results
+COMPONENT_TEST_TRANSFORMS += -n
+COMPONENT_TEST_TRANSFORMS += "-e 's/^.*\\\r[0-9\. ]\{3\}\([^\\\r]*\)$$/   \1/'"
+COMPONENT_TEST_TRANSFORMS += "-e '/^->/,/^<-/p'"
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += library/expat
 REQUIRED_PACKAGES += library/libproxy
-REQUIRED_PACKAGES += library/security/openssl-31
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
