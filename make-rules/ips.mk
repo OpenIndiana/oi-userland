@@ -54,40 +54,40 @@ GENERATE_HISTORY= $(WS_TOOLS)/generate-history
 HISTORY=	history
 
 # Package headers should all pretty much follow the same format
-METADATA_TEMPLATE =		$(WS_TOP)/transforms/manifest-metadata-template
-COPYRIGHT_TEMPLATE =		$(WS_TOP)/transforms/copyright-template
+METADATA_TEMPLATE =		$(WS_TRANSFORMS)/manifest-metadata-template
+COPYRIGHT_TEMPLATE =		$(WS_TRANSFORMS)/copyright-template
 
 # order is important
-GENERATE_TRANSFORMS +=		$(WS_TOP)/transforms/generate-cleanup
+GENERATE_TRANSFORMS +=		$(WS_TRANSFORMS)/generate-cleanup
 ifeq	($(strip $(DROP_STATIC_LIBRARIES)),yes)
-GENERATE_TRANSFORMS +=		$(WS_TOP)/transforms/archive-libraries-drop
+GENERATE_TRANSFORMS +=		$(WS_TRANSFORMS)/archive-libraries-drop
 endif
 
-PKGMOGRIFY_TRANSFORMS +=	$(WS_TOP)/transforms/libtool-drop
-PKGMOGRIFY_TRANSFORMS +=	$(WS_TOP)/transforms/ignore-libs
-PKGMOGRIFY_TRANSFORMS +=	$(WS_TOP)/transforms/ignore-gcc-usr-lib
+PKGMOGRIFY_TRANSFORMS +=	$(WS_TRANSFORMS)/libtool-drop
+PKGMOGRIFY_TRANSFORMS +=	$(WS_TRANSFORMS)/ignore-libs
+PKGMOGRIFY_TRANSFORMS +=	$(WS_TRANSFORMS)/ignore-gcc-usr-lib
 
-LICENSE_TRANSFORMS =		$(WS_TOP)/transforms/license-changes
+LICENSE_TRANSFORMS =		$(WS_TRANSFORMS)/license-changes
 
 # order is important
 PUBLISH_TRANSFORMS +=	$(LICENSE_TRANSFORMS)
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/variant-cleanup
-PUBLISH_TRANSFORMS +=	$(if $(filter-out $(_PYTHON_VERSIONS),$(PYTHON_VERSION)),,$(WS_TOP)/transforms/python-mediator)
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/python
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/autopyc
-PUBLISH_TRANSFORMS +=	$(if $(filter-out $(_PERL_VERSIONS),$(PERL_VERSION)),,$(WS_TOP)/transforms/perl)
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/defaults
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/actuators
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/devel
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/docs
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/locale
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/python-3-soabi
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/python-3-no-32bit
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/symlinks
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/variant-cleanup
+PUBLISH_TRANSFORMS +=	$(if $(filter-out $(_PYTHON_VERSIONS),$(PYTHON_VERSION)),,$(WS_TRANSFORMS)/python-mediator)
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/python
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/autopyc
+PUBLISH_TRANSFORMS +=	$(if $(filter-out $(_PERL_VERSIONS),$(PERL_VERSION)),,$(WS_TRANSFORMS)/perl)
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/defaults
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/actuators
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/devel
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/docs
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/locale
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/python-3-soabi
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/python-3-no-32bit
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/symlinks
 PUBLISH_TRANSFORMS +=	$(PKGMOGRIFY_TRANSFORMS)
-PUBLISH_TRANSFORMS +=	$(WS_TOP)/transforms/publish-cleanup
+PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/publish-cleanup
 
-FINAL_TRANSFORMS += 	$(WS_TOP)/transforms/final-cleanup
+FINAL_TRANSFORMS += 	$(WS_TRANSFORMS)/final-cleanup
 
 define add-limiting-variable
 PKG_VARS += $(1)
@@ -98,7 +98,7 @@ endef
 $(foreach var, $(filter PY3_%_NAMING,$(.VARIABLES)), \
     $(eval $(call add-limiting-variable,$(var))))
 
-AUTOGEN_MANIFEST_TRANSFORMS +=		$(WS_TOP)/transforms/drop-all
+AUTOGEN_MANIFEST_TRANSFORMS +=		$(WS_TRANSFORMS)/drop-all
 
 # For items defined as variables or that may contain whitespace, add
 # them to a list to be expanded into PKG_OPTIONS later.
@@ -174,14 +174,14 @@ CANONICAL_MANIFESTS +=  $(GENERATED_ARCH_MANIFESTS)
 	$(CP) $< $@
 
 define ips-print-depend-require-rule
-$(shell $(CAT) $(1) $(WS_TOP)/transforms/print-depend-require |\
+$(shell $(CAT) $(1) $(WS_TRANSFORMS)/print-depend-require |\
 	$(PKGMOGRIFY) $(PKG_OPTIONS) /dev/fd/0 |\
 	$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | $(SORT) -u)
 endef
 
 define ips-print-depend-require-versioned-rule
 $(foreach v,$($(1)V_VALUES),\
-	$(shell $(CAT) $(2) $(WS_TOP)/transforms/print-pkgs |\
+	$(shell $(CAT) $(2) $(WS_TRANSFORMS)/print-pkgs |\
 	$(PKGMOGRIFY) $(PKG_OPTIONS) -D $($(1)V_FMRI_VERSION)=$(v) /dev/fd/0 |\
 	$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | $(SORT) -u))
 endef
@@ -191,14 +191,14 @@ $(foreach m,$($(1)_MANIFESTS),$(call ips-print-depend-require-versioned-rule,$(1
 endef
 
 define ips-print-names-rule
-$(shell $(CAT) $(1) $(WS_TOP)/transforms/print-pkgs |\
+$(shell $(CAT) $(1) $(WS_TRANSFORMS)/print-pkgs |\
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $(call per-manifest-options,$(1:.p5m=)) /dev/fd/0 |\
 	$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | $(SORT) -u)
 endef
 
 define ips-print-names-versioned-rule
 $(foreach v,$($(1)V_VALUES),\
-	$(shell $(CAT) $(2) $(WS_TOP)/transforms/print-pkgs |\
+	$(shell $(CAT) $(2) $(WS_TRANSFORMS)/print-pkgs |\
 	$(PKGMOGRIFY) $(PKG_OPTIONS) -D $($(1)V_FMRI_VERSION)=$(v) /dev/fd/0 |\
 	$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | $(SORT) -u))
 endef
@@ -208,8 +208,8 @@ endef
 # name of the generic package which pulls in the concrete packages.
 #
 define ips-print-names-generic-rule
-$(shell $(CAT) $(2) $(WS_TOP)/transforms/mkgeneric $(BUILD_DIR)/mkgeneric-python \
-    $(WS_TOP)/transforms/print-pkgs |\
+$(shell $(CAT) $(2) $(WS_TRANSFORMS)/mkgeneric $(BUILD_DIR)/mkgeneric-python \
+    $(WS_TRANSFORMS)/print-pkgs |\
     $(PKGMOGRIFY) $(PKG_OPTIONS) -D $($(1)V_FMRI_VERSION)=\#\#\# /dev/fd/0 |\
     $(GSED) -e '/^$$/d' -e '/^#.*$$/d' | $(SORT) -u)
 endef
@@ -399,7 +399,7 @@ $(BUILD_DIR)/mkgeneric-python: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_
 # Build Python version-wrapping manifests from the generic version.
 $(MANIFEST_BASE)-%.p5m: %-PYVER.p5m $(BUILD_DIR)/mkgeneric-python
 	$(PKGMOGRIFY) -D PYV=### $(BUILD_DIR)/mkgeneric-python \
-		$(WS_TOP)/transforms/mkgeneric $< > $@
+		$(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
 
 # Define and execute a macro that generates a rule to create a manifest for a
@@ -429,7 +429,7 @@ $(BUILD_DIR)/mkgeneric-perl: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PR
 # Build Perl version-wrapping manifests from the generic version.
 $(MANIFEST_BASE)-%.p5m: %-PERLVER.p5m $(BUILD_DIR)/mkgeneric-perl
 	$(PKGMOGRIFY) -D PLV=### $(BUILD_DIR)/mkgeneric-perl \
-		$(WS_TOP)/transforms/mkgeneric $< > $@
+		$(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
 
 # Rule to generate historical manifests from the $(HISTORY) file.
@@ -474,7 +474,7 @@ $(BUILD_DIR)/mkgeneric-ruby: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PR
 #
 $(MANIFEST_BASE)-%.p5m: %-RUBYVER.p5m $(BUILD_DIR)/mkgeneric-ruby
 	$(PKGMOGRIFY) -D RUBYV=### $(BUILD_DIR)/mkgeneric-ruby \
-	        $(WS_TOP)/transforms/mkgeneric $< > $@
+	        $(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
 
 per-manifest-options = $(foreach var,$(PKG_VARS),$(if $($(var).$(1)),-D $(var)="$(strip $($(var).$(1)))")) \
@@ -492,8 +492,8 @@ $(MANIFEST_BASE)-%.mogrified:	$(MANIFEST_BASE)-%.p5m $(BUILD_DIR) $(MAKEFILE_PRE
 		$(PUBLISH_TRANSFORMS) | \
 		$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | uniq >$@
 
-# The transforms/symlinks file generates depend actions for symlink targets,
-# including directories, to ensure that no targets are dangling. Since
+# The $(WS_TRANSFORMS)/symlinks file generates depend actions for symlink
+# targets, including directories, to ensure that no targets are dangling. Since
 # pkgdepend cannot resolve dependencies on directories, we need to handle
 # depend actions for directory targets manually here.
 $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
@@ -675,14 +675,14 @@ print-package-names:	canonical-manifests $(MKGENERIC_SCRIPTS)
 	    | tr ' ' '\n' | $(SORT) -u
 
 print-package-paths:	canonical-manifests
-	@$(CAT) $(CANONICAL_MANIFESTS) $(WS_TOP)/transforms/print-paths | \
+	@$(CAT) $(CANONICAL_MANIFESTS) $(WS_TRANSFORMS)/print-paths | \
 		$(PKGMOGRIFY) $(PKG_OPTIONS) /dev/fd/0 | \
 		$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | \
 		$(SORT) -u
 
 install-packages:	publish
 	@if [ $(IS_GLOBAL_ZONE) = 0 -o x$(ROOT) != x ]; then \
-	    $(CAT) $(VERSIONED_MANIFESTS) $(WS_TOP)/transforms/print-paths | \
+	    $(CAT) $(VERSIONED_MANIFESTS) $(WS_TRANSFORMS)/print-paths | \
 	    $(PKGMOGRIFY) $(PKG_OPTIONS) /dev/fd/0 | \
 	    $(GSED) -e '/^$$/d' -e '/^#.*$$/d' -e 's;/;;' | \
 	    $(SORT) -u | \
