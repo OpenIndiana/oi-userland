@@ -24,9 +24,9 @@ set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
 
 license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
 
-# Illumos provides a bunch of qemu files with system/qemu/kvm. Make sure
-# it is installed
-depend type=require fmri=system/qemu/kvm
+# Illumos provides a bunch of qemu files with system/qemu/kvm.
+# We are making sure the system/qemu/kvm is installed via symlinks pointing to
+# files provided by system/qemu/kvm (see below).
 
 <transform file path=usr/bin/qemu-system- -> set mode 04555>
 <transform file path=usr/bin/qemu-system- -> set owner root>
@@ -69,11 +69,11 @@ file path=usr/share/doc/qemu/system/i386/xenpvh.html
 <transform path=usr/lib/$(MACH64)/pkgconfig/libfdt.pc -> drop>
 
 # Add links to files in system/qemu/kvm package
+# This will ensure that the system/qemu/kvm package becomes a runtime
+# dependency of this package.
 # (Comment out files in lower section of file)
-link path=usr/share/qemu/dtb/bamboo.dtb target=usr/share/qemu/bamboo.dtb pkg.linted.userland.action002.0=true
-link path=usr/share/qemu/dtb/petalogix-s3adsp1800.dtb target=usr/share/qemu/petalogix-s3adsp1800.dtb pkg.linted.userland.action002.0=true
-# links to files outside of package need allow-dangling
-<transform link -> default pkg.tmp.allow-dangling true>
+link path=usr/share/qemu/dtb/bamboo.dtb target=../bamboo.dtb pkg.linted.userland.action002.0=true
+link path=usr/share/qemu/dtb/petalogix-s3adsp1800.dtb target=../petalogix-s3adsp1800.dtb pkg.linted.userland.action002.0=true
 
 file files/exec_attr path=etc/security/exec_attr.d/system:qemu
 
