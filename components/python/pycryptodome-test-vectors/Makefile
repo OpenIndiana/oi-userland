@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pycryptodome_test_vectors
-HUMAN_VERSION =			1.0.34
+HUMAN_VERSION =			1.0.35
 COMPONENT_SUMMARY =		Test vectors for PyCryptodome
 COMPONENT_PROJECT_URL =		https://www.pycryptodome.org
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:d8267b8d4b34166bc4c24eda3d9ac43bd946faa8ce3bb21d49ce37d438513dc0
+	sha256:1e9105783d27c522f8a9853f20fe80cb261b430a8a6d3a5af1a90eb612799466
 COMPONENT_LICENSE =		Apache-2.0 OR BSD-2-Clause
 COMPONENT_LICENSE_FILE =	LICENSE.rst
 
