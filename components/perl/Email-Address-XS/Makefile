@@ -19,18 +19,17 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Email-Address-XS
-HUMAN_VERSION =			1.05
-COMPONENT_REVISION =		4
+HUMAN_VERSION =			1.06
 COMPONENT_SUMMARY =		Parse and format RFC 5322 email addresses and groups
 COMPONENT_CPAN_AUTHOR =		PALI
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:1510b7f10d67201037cd50d22c9d6b26eeca55ededa4cdb46bbca27e59a4ea16
-COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
+	sha256:d8de14fa522bb7467782616114264781876832dbf047de38f2e024ee2e396abe
+COMPONENT_LICENSE =		(Artistic-1.0-Perl OR GPL-1.0-or-later) AND MIT
 
 include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
-PERL_REQUIRED_PACKAGES += library/perl-5/extutils-makemaker
-PERL_REQUIRED_PACKAGES += runtime/perl
 REQUIRED_PACKAGES += system/library
+REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
+REQUIRED_PACKAGES.perl += runtime/perl
 TEST_REQUIRED_PACKAGES.perl += library/perl-5/test-simple
