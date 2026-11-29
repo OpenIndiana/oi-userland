@@ -18,13 +18,13 @@
 #
 # CDDL HEADER END
 #
-# Copyright (c) 2024,2025 Friedrich Kink
+# Copyright (c) 2024-2026 Friedrich Kink
 #
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		freeradius
-COMPONENT_VERSION=	3.2.10
+COMPONENT_VERSION=	3.2.11
 COMPONENT_VERSION_=	$(subst .,_,$(COMPONENT_VERSION))
 COMPONENT_SUMMARY=	The FreeRADIUS server
 COMPONENT_DESCRIPTION=	The FreeRADIUS Server Project is a high performance and highly \
@@ -36,7 +36,7 @@ COMPONENT_SRC=		$(COMPONENT_NAME)-server-release_$(COMPONENT_VERSION_)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
 COMPONENT_PROJECT_URL=	https://freeradius.org/
 COMPONENT_ARCHIVE_URL=	https://github.com/FreeRADIUS/freeradius-server/archive/refs/tags/release_$(COMPONENT_VERSION_).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:3e9f24439ce976c04e4c56441722a3bd18677a61dd17f67bc8863eb4ed36cd4b
+COMPONENT_ARCHIVE_HASH=	sha256:505be573964cec270a9ae1b6d04f57581aa173f2dd48a2d24a8054e89bac3bdb
 COMPONENT_FMRI=		network/radius
 COMPONENT_CLASSIFICATION=	Applications/Internet
 COMPONENT_LICENSE=	GPLv2
