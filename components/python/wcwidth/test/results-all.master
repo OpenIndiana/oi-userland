@@ -1,35 +1,10 @@
-py$(PYV): commands_pre[0]> $(PYTHON) setup.py build_ext --inplace
-
-        ********************************************************************************
-        Please consider removing the following classifiers in favor of a SPDX license expression:
-
-        License :: OSI Approved :: MIT License
-
-        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
-        ********************************************************************************
-
-!!
-  dist._finalize_license_expression()
-
-        ********************************************************************************
-        Please consider removing the following classifiers in favor of a SPDX license expression:
-
-        License :: OSI Approved :: MIT License
-
-        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
-        ********************************************************************************
-
-!!
-  self._finalize_license_expression()
-running build_ext
-copying build/lib.solaris-2.11-i86pc.64bit-cpython-314/wcwidth/_wcwidth_c.abi3.so -> wcwidth
 py$(PYV): commands[0]> $(PYTHON) -m pytest --verbose --junit-xml=.tox/results.py$(PYV).xml --durations=10 '--log-format=%(levelname)s %(relativeCreated)2.2f %(filename)s:%(lineno)d %(message)s' tests wcwidth
 ============================= test session starts ==============================
 platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: tox.ini
-collecting ... collected 1811 items
+collecting ... collected 2047 items
 
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa1-INVERTED_EXCLAMATION] PASSED
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa7-SECTION_SIGN] PASSED
@@ -116,6 +91,10 @@ tests/test_benchmarks.py::test_center_ascii PASSED
 tests/test_benchmarks.py::test_center_mixed PASSED
 tests/test_benchmarks.py::test_wrap_short_ascii PASSED
 tests/test_benchmarks.py::test_wrap_long_text PASSED
+tests/test_benchmarks.py::test_wrap_long_text_ascii_mode PASSED
+tests/test_benchmarks.py::test_iter_line_breaks_ascii PASSED
+tests/test_benchmarks.py::test_iter_line_breaks_long_text PASSED
+tests/test_benchmarks.py::test_wrap_regional_indicators PASSED
 tests/test_benchmarks.py::test_wrap_japanese PASSED
 tests/test_benchmarks.py::test_wrap_with_ansi PASSED
 tests/test_benchmarks.py::test_wrap_with_ansi_no_propagate PASSED
@@ -146,6 +125,11 @@ tests/test_benchmarks.py::test_clip_dense_ansi_no_overtype PASSED
 tests/test_benchmarks.py::test_clip_dense_ansi_no_propagate_no_overtype PASSED
 tests/test_benchmarks.py::test_clip_dense_ansi_overtype PASSED
 tests/test_benchmarks.py::test_clip_long_cjk_overtype PASSED
+tests/test_benchmarks.py::test_clip_overtyping_styled_overwrite PASSED
+tests/test_benchmarks.py::test_clip_overtyping_many_styles PASSED
+tests/test_benchmarks.py::test_clip_overtyping_style_churn PASSED
+tests/test_benchmarks.py::test_clip_overtyping_plain_overwrite PASSED
+tests/test_benchmarks.py::test_propagate_sgr_repeated_styles PASSED
 tests/test_benchmarks.py::test_width_dense_ansi_control_codes_ignore PASSED
 tests/test_benchmarks.py::test_width_complex_ansi_control_codes_ignore PASSED
 tests/test_benchmarks.py::test_clip_dense_ansi_control_codes_ignore PASSED
@@ -209,6 +193,10 @@ tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier
 tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier2-wcwidth-0.9.0-cp310-abi3-win_amd64.whl] PASSED
 tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier3-wcwidth-0.9.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl] PASSED
 tests/test_check_release.py::test_check_artifacts_reports_wrong_python_tag PASSED
+tests/test_check_release.py::test_wait_for_run_retries_until_run_appears PASSED
+tests/test_check_release.py::test_wait_for_run_waits_for_in_progress PASSED
+tests/test_check_release.py::test_wait_for_run_picks_up_a_failed_run_retry PASSED
+tests/test_check_release.py::test_wait_for_run_times_out PASSED
 tests/test_clip.py::test_strip_sequences[-] PASSED
 tests/test_clip.py::test_strip_sequences[hello-hello] PASSED
 tests/test_clip.py::test_strip_sequences[hello world-hello world] PASSED
@@ -351,6 +339,20 @@ tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2D\x1b]8;;http://example.com\x07abcdef\x1b]8;;\x07-parse-0-3-\x1b]8;;http://example.com\x07abc\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2D\x1b]8;;http://example.com\x07a\x1bb\x1b]8;;\x07-parse-0-4-\x1b]8;;http://example.com\x07a\x1bb\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com\x07link\x1b]8;;\x07\x1b[5Chi-strict-0-11-\x1b]8;;http://example.com\x07link\x1b]8;;\x07     hi] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-0-20-a{close}       b{close}-\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-0-20-a{close}       b{close}-\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-1-9-{close}       b{close}-\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-1-9-{close}       b{close}-\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-0-2-a{close} -\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-0-2-a{close} -\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-0-20-c{close}b{close}-\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-0-20-c{close}b{close}-\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-1-9-{close}b{close}-\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-1-9-{close}b{close}-\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-0-2-c{close}b{close}-\x07] PASSED
+tests/test_clip.py::test_clip_redundant_hyperlink_close[ab-\rc-0-2-c{close}b{close}-\x1b\\] PASSED
+tests/test_clip.py::test_clip_redundant_close_before_hyperlink[\x07] PASSED
+tests/test_clip.py::test_clip_redundant_close_before_hyperlink[\x1b\\] PASSED
 tests/test_clip.py::test_clip_sequences_cjk_with_sequences PASSED
 tests/test_clip.py::test_clip_sequences_partial_wide_at_start PASSED
 tests/test_clip.py::test_clip_sequences_between_chars PASSED
@@ -650,8 +652,77 @@ tests/test_clip_overtyping.py::test_clip_zero_width_text_sizing_survives_followi
 tests/test_clip_overtyping.py::test_clip_sequence_past_window_without_captured_sgr[ab\x1b[1Dcdefgh\x1b[31m-0-2-ac\x1b[31m] PASSED
 tests/test_clip_overtyping.py::test_clip_sequence_past_window_without_captured_sgr[ab\rcdefgh\x1b[31mZ-0-2-cd\x1b[31m] PASSED
 tests/test_clip_overtyping.py::test_clip_sequence_past_window_without_captured_sgr[abcdefgh\x1b[31m-0-2-ab\x1b[31m] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-0-3-\x1b[31mab\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-0-3-\x1b[31mab\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-0-3-\x1b[31mab\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-0-3-\x1b[31mab\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-2-3-X-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-2-3-X-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-2-3-X-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-2-3-X-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\rX-0-3-X\x1b[31mbc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\rX-0-3-X\x1b[31mbc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\rX-0-3-X\x1b[31mbc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\rX-0-3-X\x1b[31mbc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2DX-0-3-\x1b[31ma\x1b[0mX\x1b[31mc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2DX-0-3-\x1b[31ma\x1b[0mX\x1b[31mc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2DX-0-3-\x1b[31ma\x1b[0mX\x1b[31mc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2DX-0-3-\x1b[31ma\x1b[0mX\x1b[31mc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2GX-1-3-X\x1b[31mc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2GX-1-3-X\x1b[31mc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2GX-1-3-X\x1b[31mc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x1b[2GX-1-3-X\x1b[31mc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[abc\r\x1b[31mX-0-3-\x1b[31mX\x1b[0mbc-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[abc\r\x1b[31mX-0-3-\x1b[31mX\x1b[0mbc-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[abc\r\x1b[31mX-0-3-\x1b[31mX\x1b[0mbc-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[abc\r\x1b[31mX-0-3-\x1b[31mX\x1b[0mbc-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[32m\rX-0-3-\x1b[32mX\x1b[31mbc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[32m\rX-0-3-\x1b[32mX\x1b[31mbc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[32m\rX-0-3-\x1b[32mX\x1b[31mbc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[32m\rX-0-3-\x1b[32mX\x1b[31mbc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[1;31mabc\x1b[22;39m\x08X-0-3-\x1b[1;31mab\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[1;31mabc\x1b[22;39m\x08X-0-3-\x1b[1;31mab\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[1;31mabc\x1b[22;39m\x08X-0-3-\x1b[1;31mab\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[1;31mabc\x1b[22;39m\x08X-0-3-\x1b[1;31mab\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[44mabc\x1b[49m\x1b[2DX-0-3-\x1b[44ma\x1b[0mX\x1b[44mc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[44mabc\x1b[49m\x1b[2DX-0-3-\x1b[44ma\x1b[0mX\x1b[44mc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[44mabc\x1b[49m\x1b[2DX-0-3-\x1b[44ma\x1b[0mX\x1b[44mc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[44mabc\x1b[49m\x1b[2DX-0-3-\x1b[44ma\x1b[0mX\x1b[44mc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[38;2;1;2;3mabc\x1b[0m\rX-0-3-X\x1b[38;2;1;2;3mbc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[38;2;1;2;3mabc\x1b[0m\rX-0-3-X\x1b[38;2;1;2;3mbc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[38;2;1;2;3mabc\x1b[0m\rX-0-3-X\x1b[38;2;1;2;3mbc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[38;2;1;2;3mabc\x1b[0m\rX-0-3-X\x1b[38;2;1;2;3mbc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31ma\u0301bc\x1b[0m\x08X-0-3-\x1b[31ma\u0301b\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31ma\u0301bc\x1b[0m\x08X-0-3-\x1b[31ma\u0301b\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31ma\u0301bc\x1b[0m\x08X-0-3-\x1b[31ma\u0301b\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31ma\u0301bc\x1b[0m\x08X-0-3-\x1b[31ma\u0301b\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\u4e2dab\x1b[0m\x08X-0-4-\x1b[31m\u4e2da\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\u4e2dab\x1b[0m\x08X-0-4-\x1b[31m\u4e2da\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\u4e2dab\x1b[0m\x08X-0-4-\x1b[31m\u4e2da\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\u4e2dab\x1b[0m\x08X-0-4-\x1b[31m\u4e2da\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\U0001f469\u200d\U0001f4bbab\x1b[0m\x08X-0-4-\x1b[31m\U0001f469\u200d\U0001f4bba\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\U0001f469\u200d\U0001f4bbab\x1b[0m\x08X-0-4-\x1b[31m\U0001f469\u200d\U0001f4bba\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\U0001f469\u200d\U0001f4bbab\x1b[0m\x08X-0-4-\x1b[31m\U0001f469\u200d\U0001f4bba\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31m\U0001f469\u200d\U0001f4bbab\x1b[0m\x08X-0-4-\x1b[31m\U0001f469\u200d\U0001f4bba\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-1--1-\x1b[31mb\x1b[0mX-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-1--1-\x1b[31mb\x1b[0mX-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-1--1-\x1b[31mb\x1b[0mX-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\x08X-1--1-\x1b[31mb\x1b[0mX-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mab\x1b[0m\rXY-0-2-XY-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mab\x1b[0m\rXY-0-2-XY-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mab\x1b[0m\rXY-0-2-XY-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mab\x1b[0m\rXY-0-2-XY-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\r-0-3-\x1b[31mabc\x1b[0m-parse-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\r-0-3-\x1b[31mabc\x1b[0m-parse-True] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\r-0-3-\x1b[31mabc\x1b[0m-strict-None] PASSED
+tests/test_clip_overtyping.py::test_clip_overtyping_preserves_cell_styles[\x1b[31mabc\x1b[0m\r-0-3-\x1b[31mabc\x1b[0m-strict-True] PASSED
+tests/test_clip_overtyping.py::test_clip_fillchar_uses_ambient_style[\x1b[31m\u4e2d-0-1-kwargs0-\x1b[31m \x1b[0m] PASSED
+tests/test_clip_overtyping.py::test_clip_fillchar_uses_ambient_style[\x1b[31m\u4e2d-1-2-kwargs1-\x1b[31m \x1b[0m] PASSED
+tests/test_clip_overtyping.py::test_clip_fillchar_uses_ambient_style[\x1b[31ma\x1b[3Gb-0-3-kwargs2-\x1b[31ma b\x1b[0m] PASSED
+tests/test_clip_overtyping.py::test_clip_fillchar_uses_ambient_style[\x1b[31ma\x1b[32m\x1b[3Gb-0-3-kwargs3-\x1b[31ma\x1b[32m b\x1b[0m] PASSED
 tests/test_core.py::test_package_version PASSED
 tests/test_core.py::test_cmake_and_setuptools_source_lists_parity PASSED
+tests/test_core.py::test_c_extension_assert_mode PASSED
 tests/test_core.py::test_version_matches_pyproject PASSED
 tests/test_core.py::test_version_matches_libwcwidth PASSED
 tests/test_core.py::test_empty_string PASSED
@@ -732,6 +803,7 @@ tests/test_core.py::test_wrap_lone_surrogate_escaped_bytes[\udcbf\udcbf\udcbf] P
 tests/test_core.py::test_python_functions_stay_python PASSED
 tests/test_core.py::test_python_env_var PASSED
 tests/test_core.py::test_import_error_fallback PASSED
+tests/test_core.py::test_partial_extension_fallback PASSED
 tests/test_core.py::test_c_extension_parity PASSED
 tests/test_emojis.py::test_unfinished_zwj_sequence PASSED
 tests/test_emojis.py::test_non_recommended_zwj_sequence PASSED
@@ -739,10 +811,16 @@ tests/test_emojis.py::test_another_emoji_zwj_sequence PASSED
 tests/test_emojis.py::test_longer_emoji_zwj_sequence PASSED
 tests/test_emojis.py::test_recommended_emoji_zwj_sequences SKIPPED
 tests/test_emojis.py::test_recommended_variation_16_sequences SKIPPED
-tests/test_emojis.py::test_regional_indicator_single PASSED
-tests/test_emojis.py::test_regional_indicator_pair PASSED
-tests/test_emojis.py::test_regional_indicator_three PASSED
-tests/test_emojis.py::test_regional_indicator_four PASSED
+tests/test_emojis.py::test_regional_indicator_single_width PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1fa-2] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1fa\U0001f1f8-2] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1fa\U0001f1f8\U0001f1e6-4] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1fa\U0001f1f8\U0001f1e6\U0001f1fa-4] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1fa\U0001f1f8\U0001f1e6\U0001f1fa\U0001f1e7-6] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1e6a\U0001f1e7-5] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1e6\ufe0f\U0001f1e7-4] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1e6\ufe0e\U0001f1e7-4] PASSED
+tests/test_emojis.py::test_regional_indicator_runs[\U0001f1e6\u0903\U0001f1e7-4] PASSED
 tests/test_emojis.py::test_zwj_after_non_emoji PASSED
 tests/test_emojis.py::test_fitzpatrick_standalone PASSED
 tests/test_emojis.py::test_fitzpatrick_after_emoji PASSED
@@ -756,6 +834,7 @@ tests/test_fastcall_args.py::test_argument_spellings_agree[clip] PASSED
 tests/test_fastcall_args.py::test_argument_spellings_agree[strip_sequences] PASSED
 tests/test_fastcall_args.py::test_argument_spellings_agree[propagate_sgr] PASSED
 tests/test_fastcall_args.py::test_argument_spellings_agree[iter_graphemes] PASSED
+tests/test_fastcall_args.py::test_argument_spellings_agree[line_breaks] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[0] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[1] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[2] PASSED
@@ -774,6 +853,11 @@ tests/test_fastcall_args.py::test_rejected_calls_raise[14] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[15] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[16] PASSED
 tests/test_fastcall_args.py::test_rejected_calls_raise[17] PASSED
+tests/test_fastcall_args.py::test_rejected_calls_raise[18] PASSED
+tests/test_fastcall_args.py::test_rejected_calls_raise[19] PASSED
+tests/test_fastcall_args.py::test_rejected_calls_raise[20] PASSED
+tests/test_fastcall_args.py::test_rejected_calls_raise[21] PASSED
+tests/test_fastcall_args.py::test_rejected_calls_raise[22] PASSED
 tests/test_grapheme.py::test_core_grapheme[-expected0] PASSED
 tests/test_grapheme.py::test_core_grapheme[a-expected1] PASSED
 tests/test_grapheme.py::test_core_grapheme[abc-expected2] PASSED
@@ -891,6 +975,10 @@ tests/test_grapheme.py::test_iter_graphemes_reverse_edge_cases[a\u0301\u0301\u03
 tests/test_grapheme.py::test_iter_graphemes_reverse_non_str PASSED
 tests/test_grapheme.py::test_iter_graphemes_window_extension[a\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301-0-expected0] PASSED
 tests/test_grapheme.py::test_iter_graphemes_window_extension[aba\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301\u0301-2-expected1] PASSED
+tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600a\u0301] PASSED
+tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600\u0600a\u0301] PASSED
+tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600a\u0301\u0308] PASSED
+tests/test_grapheme.py::test_reverse_prepend_before_delete_control PASSED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_valid[\x1b]8;;http://example.com\x07-http://example.com--\x07] PASSED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_valid[\x1b]8;id=a;http://example.com\x1b\\-http://example.com-id=a-\x1b\\] PASSED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_invalid[not an escape] PASSED
@@ -914,6 +1002,58 @@ tests/test_hyperlink.py::test_hyperlink_display_width PASSED
 tests/test_justify.py::test_ljust PASSED
 tests/test_justify.py::test_rjust PASSED
 tests/test_justify.py::test_center PASSED
+tests/test_linebreak.py::test_line_break_test_fixture_version SKIPPED
+tests/test_linebreak.py::test_linebreak_class[\u200b-7] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u2060-6] PASSED
+tests/test_linebreak.py::test_linebreak_class[\ufeff-6] PASSED
+tests/test_linebreak.py::test_linebreak_class[\xa0-8] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u202f-8] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u2007-8] PASSED
+tests/test_linebreak.py::test_linebreak_class[\xad-15] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u1680-12] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u3000-12] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u2000-12] PASSED
+tests/test_linebreak.py::test_linebreak_class[\u200a-12] PASSED
+tests/test_linebreak.py::test_linebreak_class[--14] PASSED
+tests/test_linebreak.py::test_linebreak_class[ -9] PASSED
+tests/test_linebreak.py::test_linebreak_class_out_of_range PASSED
+tests/test_linebreak.py::test_break_positions_empty PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_contexts PASSED
+tests/test_linebreak.py::test_iter_line_breaks[-expected0] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[abc-expected1] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u200bb-expected2] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u2060b-expected3] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\ufeffb-expected4] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\xa0b-expected5] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u202fb-expected6] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u2007b-expected7] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u3000b-expected8] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u1680b-expected9] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u2000b-expected10] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a\u200ab-expected11] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a-b-expected12] PASSED
+tests/test_linebreak.py::test_iter_line_breaks[a b-expected13] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_without_hyphens[a-b-expected0] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_without_hyphens[a\xadb-expected1] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_without_hyphens[a\u2010b-expected2] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\nb-expected0] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\r\nb-expected1] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\rb-expected2] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\x85b-expected3] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\u2028b-expected4] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_mandatory[a\u2029b-expected5] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_regional_indicators PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[aa-expected0] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[\x00%-expected1] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[( a-expected2] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[\u2018 b-expected3] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[a\u2018 b-expected4] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[\u4e2d\u4e2d-expected5] PASSED
+tests/test_linebreak.py::test_iter_line_breaks_rule_shortcuts[\u4e2d\u200d\u4e2d-expected6] PASSED
+tests/test_linebreak.py::test_linebreak_unicode_version_stable PASSED
+tests/test_linebreak.py::test_unicode_line_break_test[NOTSET] SKIPPED
+tests/test_linebreak.py::test_c_extension_matches_python PASSED
+tests/test_setup.py::test_release_build_rejects_asserts PASSED
 tests/test_setup.py::test_compile_failure[False] PASSED
 tests/test_setup.py::test_compile_failure[True] PASSED
 tests/test_setup.py::test_no_cpython[False] PASSED
@@ -933,6 +1073,24 @@ tests/test_sgr_state.py::test_sgr_state_parse_boolean_attributes_off PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_colors PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_colors_colon_format PASSED
 tests/test_sgr_state.py::test_propagate_sgr_colon_format_color_is_restored PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38:2::255:0:0-\x1b[38:2:0:255:0:0m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;48:2::0:0:255-\x1b[48:2:0:0:0:255m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[31;38:5:196-\x1b[38;5;196m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[39;38;5:196-\x1b[38;5;196m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38;5;196;38:5;46-\x1b[38;5;46m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38:5:196;38;5;46-\x1b[38;5;46m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38:5:196;0-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;5:196-\x1b[38;5;196m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2:1:2:3-\x1b[38;2;1;2;3m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2:255:0:0-\x1b[38;2;255;0;0m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2:0:255:0:0-\x1b[38:2:0:255:0:0m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;48;5:22-\x1b[48;5;22m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;48;2:0:0:0:255-\x1b[48:2:0:0:0:255m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;5:196:197-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2:1:2-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2;1:2:3-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;5;196:197-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[0;38;3:1:2:3-] PASSED
 tests/test_sgr_state.py::test_sgr_state_color_override PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_default_colors PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_compound_and_reset PASSED
@@ -1073,7 +1231,8 @@ tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u1000\u1031-alacr
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0c05\u0c02-False-2] PASSED
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0c05\u0c02-kitty-1] PASSED
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0e01\u0e33-False-2] PASSED
-tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0e01\u0e33-kitty-1] PASSED
+tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0d31\u0d46-False-2] PASSED
+tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0d31\u0d46-kitty-1] PASSED
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0985\u0982-False-2] PASSED
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0985\u0982-kitty-1] PASSED
 tests/test_term_overrides.py::test_wcswidth_language_grapheme[\u0915\u093e-False-2] PASSED
@@ -1110,9 +1269,9 @@ tests/test_term_overrides.py::test_width_cluster_text_override_mid_string[\u1000
 tests/test_term_overrides.py::test_width_cluster_text_override_mid_string[X\u1000\u1031-kitty-2] PASSED
 tests/test_term_overrides.py::test_width_cluster_text_override_mid_string[\u1000\u1031\u1000\u1031-kitty-2] PASSED
 tests/test_term_overrides.py::test_width_cluster_text_override_mid_string[\u0915\u093eX-kitty-2] PASSED
-tests/test_term_overrides.py::test_width_candidate_override_mid_string[\u0e01\u0e33X-kitty-2] PASSED
-tests/test_term_overrides.py::test_width_candidate_override_mid_string[X\u0e01\u0e33-kitty-2] PASSED
-tests/test_term_overrides.py::test_width_candidate_override_mid_string[\u0e01\u0e33\u0e01\u0e33-kitty-2] PASSED
+tests/test_term_overrides.py::test_width_candidate_override_mid_string[\U0001f1e6\U0001f1e8X-bobcat-5] PASSED
+tests/test_term_overrides.py::test_width_candidate_override_mid_string[X\U0001f1e6\U0001f1e8-bobcat-5] PASSED
+tests/test_term_overrides.py::test_width_candidate_override_mid_string[\U0001f1e6\U0001f1e8\U0001f1e6\U0001f1e8-bobcat-8] PASSED
 tests/test_term_overrides.py::test_width_epilogue_max_extent_update[\r\u1000\u1031-xterm-2] PASSED
 tests/test_term_overrides.py::test_width_epilogue_max_extent_update[\r\u0915\u093e-xterm-2] PASSED
 tests/test_term_overrides.py::test_width_epilogue_max_extent_update[XX\x08\x08\u1000\u1031-xterm-2] PASSED
@@ -1306,6 +1465,7 @@ tests/test_textwrap.py::test_wrap_hyphen_breaks[You should use the -n option, or
 tests/test_textwrap.py::test_wrap_hyphen_breaks[You should use the -n option, or --dry-run in its long form.-42-True-expected15] PASSED
 tests/test_textwrap.py::test_wrap_hyphenated_words[this-is-a-useful-feature-for-reformatting-posts-from-tim-peters'ly-40-expected0] PASSED
 tests/test_textwrap.py::test_wrap_hyphenated_words[this-is-a-useful-feature-for-reformatting-posts-from-tim-peters'ly-42-expected1] PASSED
+tests/test_textwrap.py::test_wrap_hyphen_break_maps_past_sequences PASSED
 tests/test_textwrap.py::test_wrap_long_hyphenated_words[We used enyzme 2-succinyl-6-hydroxy-2,4-cyclohexadiene-1-carboxylate synthase.\n-50-kwargs0-expected0] PASSED
 tests/test_textwrap.py::test_wrap_long_hyphenated_words[We used enyzme 2-succinyl-6-hydroxy-2,4-cyclohexadiene-1-carboxylate synthase.\n-50-kwargs1-expected1] PASSED
 tests/test_textwrap.py::test_wrap_long_hyphenated_words[We used enyzme 2-succinyl-6-hydroxy-2,4-cyclohexadiene-1-carboxylate synthase.\n-50-kwargs2-expected2] PASSED
@@ -1509,6 +1669,31 @@ tests/test_textwrap.py::test_wrap_unicode[cafe\u0301-latte-4-expected2] PASSED
 tests/test_textwrap.py::test_wrap_unicode[\U0001f469\u200d\U0001f469\u200d\U0001f467 ab-4-expected3] PASSED
 tests/test_textwrap.py::test_wrap_unicode[\u263a\ufe0f ab-3-expected4] PASSED
 tests/test_textwrap.py::test_wrap_unicode[\U0001f469\U0001f467\U0001f466-4-expected5] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[foo\u200bbar-expected0] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[aaa\u3000bbb-expected1] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[aaa\u1680bbb-expected2] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[aaa\u2000bbb-expected3] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[aaa\u200abbb-expected4] PASSED
+tests/test_textwrap.py::test_wrap_uax14_break_opportunities[aaa\u2010bbb-expected5] PASSED
+tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\xa0bbb] PASSED
+tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\u202fbbb] PASSED
+tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\u2007bbb] PASSED
+tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\u2060bbb] PASSED
+tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\ufeffbbb] PASSED
+tests/test_textwrap.py::test_wrap_soft_hyphen_break_opportunity PASSED
+tests/test_textwrap.py::test_wrap_line_break_ascii_opt_out PASSED
+tests/test_textwrap.py::test_wrap_invalid_line_break PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\nb-expected0] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\nb-expected1] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\rb-expected2] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\nb-expected3] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2028b-expected4] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2029b-expected5] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected6] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected7] PASSED
+tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\x85b-expected0] PASSED
+tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\u2028b-expected1] PASSED
+tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\u2029b-expected2] PASSED
 tests/test_textwrap.py::test_wrap_sequences[\x1b[31mred\x1b[0m blue-4-expected0] PASSED
 tests/test_textwrap.py::test_wrap_sequences[hello\x1b[31m world-6-expected1] PASSED
 tests/test_textwrap.py::test_wrap_sequences[\x1b[31m\x1b[0m-10-expected2] PASSED
@@ -1547,8 +1732,10 @@ tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;id=first;https:
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;http://example.com\x1b\\abcdefgh\x1b]8;;\x1b\\-3-expected16] PASSED
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;foo=bar;http://example.com\x1b\\Click here\x1b]8;;\x1b\\-6-expected17] PASSED
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;foo=bar:id=mylink;http://example.com\x1b\\Click here\x1b]8;;\x1b\\-6-expected18] PASSED
-tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;u\x07\U0001f600-1-expected19] PASSED
-tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;u\x07\u3042-1-expected20] PASSED
+tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;other_id=label;http://example.com\x1b\\Click here\x1b]8;;\x1b\\-6-expected19] PASSED
+tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;custom=id=value;http://example.com\x07Click here\x1b]8;;\x07-6-expected20] PASSED
+tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;u\x07\U0001f600-1-expected21] PASSED
+tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;u\x07\u3042-1-expected22] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_matches_stdlib[The quick brown fox jumps over the lazy dog-kwargs0] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_matches_stdlib[1234567890 1234567890 extra-kwargs1] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_matches_stdlib[1234567890 1234567890-kwargs2] PASSED
@@ -1579,9 +1766,10 @@ tests/test_textwrap.py::test_wrap_stdlib_params[a\t b\n c-kwargs3] PASSED
 tests/test_textwrap.py::test_wrap_stdlib_params[Hello world. This is a test.  More text.-kwargs4] PASSED
 tests/test_textwrap.py::test_wrap_stdlib_params[Dr. Smith went to Washington. He left.-kwargs5] PASSED
 tests/test_textwrap.py::test_wrap_expand_tabs_false_with_sequences PASSED
-tests/test_textwrap.py::test_wrap_replace_whitespace_false_newlines_zero_width PASSED
+tests/test_textwrap.py::test_wrap_replace_whitespace_false_newlines_are_mandatory PASSED
 tests/test_textwrap.py::test_wrap_bare_esc PASSED
-tests/test_textwrap.py::test_wrap_bare_esc_at_line_start PASSED
+tests/test_textwrap.py::test_wrap_bare_esc_before_wide_char PASSED
+tests/test_textwrap.py::test_wrap_bare_esc_starts_no_sequence PASSED
 tests/test_textwrap.py::test_wrap_embedded_nul PASSED
 tests/test_textwrap.py::test_wrap_tab_expansion_counts_codepoints PASSED
 tests/test_textwrap.py::test_wrap_osc_boundaries PASSED
@@ -1593,6 +1781,28 @@ tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[ hello] PA
 tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[  hello] PASSED
 tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[    hello] PASSED
 tests/test_textwrap.py::test_iter_graphemes_import_error_fallback PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[True-\x1b[31m a\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[True-\x1b[31m a-b\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[True- \x1b[31ma-b\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[False-\x1b[31m a\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[False-\x1b[31m a-b\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[False- \x1b[31ma-b\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_dropped_styled_space_keeps_initial_indent PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[True-2] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[True-3] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[True-5] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[True-10] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[True-20] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[False-2] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[False-3] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[False-5] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[False-10] PASSED
+tests/test_textwrap.py::test_wrap_dropped_leading_space_retains_color_at_wider_widths[False-20] PASSED
+tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[2] PASSED
+tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[3] PASSED
+tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[5] PASSED
+tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[10] PASSED
+tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[20] PASSED
 tests/test_ucslevel.py::test_list_versions_single PASSED
 tests/test_ucslevel.py::test_latest PASSED
 tests/test_ucslevel.py::test_auto PASSED
@@ -1839,6 +2049,7 @@ wcwidth/grapheme.py::wcwidth.grapheme.iter_graphemes_reverse PASSED
 wcwidth/hyperlink.py::wcwidth.hyperlink.Hyperlink.display_width PASSED
 wcwidth/hyperlink.py::wcwidth.hyperlink.Hyperlink.parse PASSED
 wcwidth/hyperlink.py::wcwidth.hyperlink.HyperlinkParams.parse PASSED
+wcwidth/linebreak.py::wcwidth.linebreak.iter_line_breaks PASSED
 wcwidth/sgr_state.py::wcwidth.sgr_state.propagate_sgr PASSED
 wcwidth/text_sizing.py::wcwidth.text_sizing.TextSizing.from_match PASSED
 wcwidth/text_sizing.py::wcwidth.text_sizing.TextSizingParams.from_params PASSED
@@ -1847,6 +2058,6 @@ wcwidth/textwrap.py::wcwidth.textwrap.wrap PASSED
 
 - generated xml file: $(@D)/.tox/results.py$(PYV).xml -
 ============================= slowest 10 durations =============================
-======== 1800 passed, 11 skipped ========
+======== 2034 passed, 13 skipped ========
   py$(PYV): OK
   congratulations :)
