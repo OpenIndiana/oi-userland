@@ -1,0 +1,26 @@
+Reported upstream as https://bugzilla.mindrot.org/show_bug.cgi?id=4069
+(registration required); fix submitted through
+https://github.com/openssh/openssh-portable/pull/749.
+
+Fix was accepted: https://github.com/openssh/openssh-portable/commit/ea8b8989cc7a6a27b2ce1797fc6be1988280c036
+
+commit ea8b8989cc7a6a27b2ce1797fc6be1988280c036
+Author: Bill Sommerfeld <sommerfeld@hamachi.org>
+Date:   Fri Nov 27 09:57:21 2026 -0800
+
+    configure: test for HEADER.ac fails spuriously
+
+diff --git a/configure.ac b/configure.ac
+index 7e0ed3344..43d1bd482 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -4889,7 +4889,8 @@ AC_SEARCH_LIBS([getrrsetbyname], [resolv],
+ 		AC_CHECK_MEMBER([HEADER.ad],
+ 			[AC_DEFINE([HAVE_HEADER_AD], [1],
+ 			    [Define if HEADER.ad exists in arpa/nameser.h])], ,
+-			[#include <arpa/nameser.h>])
++			[#include <sys/types.h>
++			#include <arpa/nameser.h>])
+ 	])
+ 
+ AC_MSG_CHECKING([if struct __res_state _res is an extern])
