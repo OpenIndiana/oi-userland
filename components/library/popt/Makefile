@@ -29,6 +29,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=				popt
 COMPONENT_VERSION=			1.19
+COMPONENT_REVISION=			1
 COMPONENT_SUMMARY=			Command line parsing library
 COMPONENT_PROJECT_URL=		https://github.com/rpm-software-management/popt
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
