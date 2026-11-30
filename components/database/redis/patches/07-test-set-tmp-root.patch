@@ -1,0 +1,16 @@
+Problem with gmake test
+
+168901:M 28 Nov 2026 20:08:02.658 # Failed opening Unix socket: unix socket path too long (113), must be under 108
+168901:M 28 Nov 2026 20:08:02.658 # Failed listening on port 0 (unix), aborting.
+
+Depending on environment, directory path could exceed 113 characters.  Make sure it does not.
+
+--- redis-8.12.0/tests/support/tmpfile.tcl.old
++++ redis-8.12.0/tests/support/tmpfile.tcl
+@@ -1,5 +1,5 @@
+ set ::tmpcounter 0
+-set ::tmproot "./tests/tmp"
++set ::tmproot "/tmp"
+ file mkdir $::tmproot
+ 
+ # returns a dirname unique to this process to write to

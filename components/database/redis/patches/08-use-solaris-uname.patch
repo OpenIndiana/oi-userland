@@ -1,0 +1,21 @@
+
+Solaris uname -m not in list.  Assume this should be 64-bit
+
+--- redis-8.12.0/modules/common.mk.old	2026-11-28 23:53:21.265789675 -0500
++++ redis-8.12.0/modules/common.mk	2026-11-28 23:54:22.937004633 -0500
+@@ -1,4 +1,4 @@
+-PREFIX ?= /usr/local
++PREFIX = /usr
+ INSTALL_DIR ?= $(DESTDIR)$(PREFIX)/lib/redis/modules
+ INSTALL ?= install
+ 
+@@ -22,6 +22,9 @@
+ # This logic *partially* follows the current module build system. It is a bit awkward and
+ # should be changed if/when the modules' build process is refactored.
+ 
++# Solaris assume to be 64-bit
++ARCH_MAP_i86pc := x64
++
+ ARCH_MAP_x86_64 := x64
+ ARCH_MAP_i386 := x86
+ ARCH_MAP_i686 := x86

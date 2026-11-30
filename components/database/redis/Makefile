@@ -19,21 +19,19 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= redis
-COMPONENT_VERSION= 8.6.1
+COMPONENT_VERSION= 8.12.0
 COMPONENT_SUMMARY= Redis in-memory data structure store
 COMPONENT_PROJECT_URL= https://redis.io/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_URL=  https://download.redis.io/releases/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH= sha256:6873fc933eeb7018aa329e868beac7228695f50c0d46f236a4ff1a6d7f7bb5b6
+COMPONENT_ARCHIVE_HASH= sha256:b0100a879b2d45dc97d8fda941127609d648f8913008db1b65a2f72a8ae36c8b
 COMPONENT_FMRI= database/redis
 COMPONENT_CLASSIFICATION= System/Databases
 COMPONENT_LICENSE= BSD
 COMPONENT_LICENSE_FILE= LICENSE.txt
 
 include $(WS_MAKE_RULES)/common.mk
-
-#CFLAGS += $(XPG6MODE)
 
 COMPONENT_ENV += PATH="$(PATH.illumos)"
 COMPONENT_ENV += CC="$(CC)"
@@ -43,6 +41,10 @@ COMPONENT_ENV += LDFLAGS="$(LDFLAGS)"
 COMPONENT_BUILD_ENV = $(COMPONENT_ENV)
 COMPONENT_INSTALL_ENV = $(COMPONENT_ENV)
 COMPONENT_INSTALL_ENV += PREFIX=/usr
+
+# Only build/install/test redis server (skip all modules)
+COMPONENT_BUILD_CMD = gmake build redis
+COMPONENT_INSTALL_CMD = gmake install redis
 
 COMPONENT_TEST_ENV = $(COMPONENT_ENV)
 # Tests are not reliable - replica tests often fail with rdb child didn't terminate
@@ -70,7 +72,6 @@ endif
 TEST_REQUIRED_PACKAGES += runtime/tcl-8
 
 # Auto-generated dependencies
-REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
 REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/math
