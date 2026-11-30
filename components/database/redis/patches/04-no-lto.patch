@@ -1,13 +1,13 @@
 diff --git a/src/Makefile b/src/Makefile
 index 0d9f8f8..1acd5b9 100644
---- a/src/Makefile
-+++ b/src/Makefile
-@@ -29,7 +29,7 @@ ifeq ($(OPTIMIZATION),-O3)
+--- redis-8.12.0/src/Makefile.old
++++ redis-8.12.0/src/Makefile
+@@ -30,7 +30,7 @@
  	ifeq (clang,$(CLANG))
- 		OPTIMIZATION+=-flto
+ 		ENABLE_LTO=-flto
  	else
--		OPTIMIZATION+=-flto=auto
-+		OPTIMIZATION+=-flto
+-		ENABLE_LTO=-flto=auto -ffat-lto-objects
++		ENABLE_LTO=
  	endif
+ 	OPTIMIZATION+=$(ENABLE_LTO)
  endif
- ifneq ($(OPTIMIZATION),-O0)

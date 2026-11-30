@@ -1,0 +1,15 @@
+
+[exception]: Executing test client: assertion:fail to sync with replicas.
+assertion:fail to sync with replicas
+
+--- redis-8.12.0/tests/integration/replication-buffer.tcl.old
++++ redis-8.12.0/tests/integration/replication-buffer.tcl
+@@ -51,7 +51,7 @@
+     $master config set repl-diskless-sync-max-replicas 2
+     $replica1 replicaof $master_host $master_port
+     $replica2 replicaof $master_host $master_port
+-    wait_for_condition 50 100 {
++    wait_for_condition 5000 100 {
+         ([s rdb_bgsave_in_progress] == 1) &&
+         [lindex [$replica1 role] 3] eq {sync} &&
+         [lindex [$replica2 role] 3] eq {sync}

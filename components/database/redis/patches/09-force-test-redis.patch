@@ -1,0 +1,29 @@
+
+gmake test should not test modules
+
+--- redis-8.12.0/scripts/test.sh.~2~
++++ redis-8.12.0/scripts/test.sh
+@@ -20,21 +20,11 @@
+ MAKE_BIN="${MAKE:-make}"
+ test_var="${TEST:-}"
+ 
+-if [ "$#" -eq 0 ]; then
+-  echo "==> Running Redis tests (src/)"
+-  exec "$MAKE_BIN" -C src test
+-fi
+-
+-target="$1"; shift
+-cloned="$(cloned_modules)"
++target="redis"; shift
++cloned=""
+ 
+ case "$target" in
+   redis|none)
+-    if [ "$#" -gt 0 ] || [ -n "$test_var" ]; then
+-      echo "ERROR: cannot pass a test name together with '$target'"
+-      echo "       ('$target' selects Redis tests only — no module test name applies)"
+-      exit 1
+-    fi
+     echo "==> Running Redis tests (src/)"
+     exec "$MAKE_BIN" -C src test
+     ;;

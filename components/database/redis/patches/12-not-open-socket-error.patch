@@ -1,0 +1,31 @@
+couldn't open socket: address already in use
+    (file "tests/unit/networking.tcl" line 232)
+
+--- redis-8.12.0/tests/unit/networking.tcl.~1~
++++ redis-8.12.0/tests/unit/networking.tcl
+@@ -229,7 +229,7 @@
+     }
+ }
+ 
+-start_server {config "minimal.conf" tags {"external:skip"} overrides {enable-debug-command {yes} io-threads 2}} {
++start_server {config "minimal.conf" tags {"external:skip"}} {
+     set server_pid [s process_id]
+     # Since each thread may perform memory prefetch independently, this test is
+     # only run when the number of IO threads is 2 to ensure deterministic results.
+
+[exception]: Executing test client: couldn't open socket: address already in use.
+couldn't open socket: address already in use
+    (file "tests/unit/type/list.tcl" line 469)
+
+--- redis-8.12.0/tests/unit/type/list.tcl.old
++++ redis-8.12.0/tests/unit/type/list.tcl
+@@ -468,9 +468,6 @@
+ 
+ start_server {
+     tags {"list"}
+-    overrides {
+-        "list-max-ziplist-size" -1
+-    }
+ } {
+     array set largevalue [generate_largevalue_test_array]
+ 

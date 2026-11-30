@@ -29,10 +29,10 @@ index 5d06c8c..8cbc6d3 100644
          exec kill -SIGCONT $pid
  
          incr attempt
-@@ -752,8 +752,8 @@ proc resume_process {pid} {
+@@ -1058,8 +1058,8 @@
+         set max_attempts 150
      }
- 
-     wait_for_condition 50 1000 {
+     wait_for_condition $max_attempts 1000 {
 -        [string match "R*" [exec ps -o state= -p $pid]] ||
 -        [string match "S*" [exec ps -o state= -p $pid]]
 +        [string match "R*" [exec ps -o s= -p $pid]] ||
