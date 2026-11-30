@@ -1,0 +1,19 @@
+Pass the full path of Locations.xml to xmllint in the lint test.
+
+The test passes Locations.xml as a relative name together with --path,
+but xmllint from libxml2 2.15 does not search --path for the input file,
+so the test fails with "Can't open Locations.xml" when meson runs it
+from the build directory.
+https://gitlab.gnome.org/GNOME/gweather-locations/-/merge_requests/50
+
+--- gweather-locations-2026.2/data/meson.build.orig
++++ gweather-locations-2026.2/data/meson.build
+@@ -11,7 +11,7 @@
+     xmllint,
+     args: [
+       xmllint_flags,
+-      'Locations.xml',
++      meson.current_source_dir() / 'Locations.xml',
+     ],
+     suite: ['lint'],
+   )
