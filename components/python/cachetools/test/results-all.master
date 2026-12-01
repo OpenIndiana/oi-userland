@@ -4,8 +4,9 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 480 items
+collecting ... collected 497 items
 
+tests/test_cache.py::CacheTest::test_cache_getsizeof PASSED
 tests/test_cache.py::CacheTest::test_clear PASSED
 tests/test_cache.py::CacheTest::test_clear_empty PASSED
 tests/test_cache.py::CacheTest::test_clear_getsizeof PASSED
@@ -30,7 +31,9 @@ tests/test_cache.py::CacheTest::test_maxsize_negative PASSED
 tests/test_cache.py::CacheTest::test_maxsize_zero PASSED
 tests/test_cache.py::CacheTest::test_missing PASSED
 tests/test_cache.py::CacheTest::test_missing_getsizeof PASSED
+tests/test_cache.py::CacheTest::test_pickle 
 tests/test_cache.py::CacheTest::test_pickle PASSED
+tests/test_cache.py::CacheTest::test_pickle_maxsize 
 tests/test_cache.py::CacheTest::test_pickle_maxsize PASSED
 tests/test_cache.py::CacheTest::test_pop PASSED
 tests/test_cache.py::CacheTest::test_popitem PASSED
@@ -173,6 +176,7 @@ tests/test_cachedmethod.py::DictMethodTest::test_decorator_wrapped PASSED
 tests/test_cachedmethod.py::DictMethodTest::test_decorator_wrapper_error PASSED
 tests/test_cachedmethod.py::WeakRefMethodTest::test_weakref PASSED
 tests/test_cachedmethod.py::NoneMethodTest::test_decorator PASSED
+tests/test_cachedmethod.py::NoneMethodTest::test_none PASSED
 tests/test_cachedmethod.py::NoneMethodTest::test_none_info PASSED
 tests/test_cachedmethod.py::UnboundMethodTest::test_autospec PASSED
 tests/test_cachedmethod.py::UnboundMethodTest::test_base_class_call PASSED
@@ -187,8 +191,11 @@ tests/test_cachedmethod.py::UnboundMethodTest::test_class_call_info PASSED
 tests/test_cachedmethod.py::UnboundMethodTest::test_class_call_keyword_receiver PASSED
 tests/test_cachedmethod.py::UnboundMethodTest::test_class_call_without_instance PASSED
 tests/test_cachedmethod.py::UnboundMethodTest::test_wrapped_method PASSED
-tests/test_cachedmethod.py::ClassMethodTest::test_classmethod PASSED
-tests/test_cachedmethod.py::ClassMethodTest::test_outer_decorator PASSED
+tests/test_cachedmethod.py::DecoratedMethodTest::test_classmethod PASSED
+tests/test_cachedmethod.py::DecoratedMethodTest::test_inner_decorator 
+tests/test_cachedmethod.py::DecoratedMethodTest::test_inner_decorator PASSED
+tests/test_cachedmethod.py::DecoratedMethodTest::test_outer_decorator PASSED
+tests/test_cachedmethod.py::DecoratedMethodTest::test_property PASSED
 tests/test_fifo.py::FIFOCacheTest::test_clear PASSED
 tests/test_fifo.py::FIFOCacheTest::test_clear_empty PASSED
 tests/test_fifo.py::FIFOCacheTest::test_clear_getsizeof PASSED
@@ -201,7 +208,6 @@ tests/test_fifo.py::FIFOCacheTest::test_deepcopy_maxsize PASSED
 tests/test_fifo.py::FIFOCacheTest::test_defaults PASSED
 tests/test_fifo.py::FIFOCacheTest::test_delete PASSED
 tests/test_fifo.py::FIFOCacheTest::test_fifo PASSED
-tests/test_fifo.py::FIFOCacheTest::test_fifo_getsizeof PASSED
 tests/test_fifo.py::FIFOCacheTest::test_fifo_update_existing PASSED
 tests/test_fifo.py::FIFOCacheTest::test_getsizeof_negative PASSED
 tests/test_fifo.py::FIFOCacheTest::test_getsizeof_param PASSED
@@ -216,7 +222,9 @@ tests/test_fifo.py::FIFOCacheTest::test_maxsize_negative PASSED
 tests/test_fifo.py::FIFOCacheTest::test_maxsize_zero PASSED
 tests/test_fifo.py::FIFOCacheTest::test_missing PASSED
 tests/test_fifo.py::FIFOCacheTest::test_missing_getsizeof PASSED
+tests/test_fifo.py::FIFOCacheTest::test_pickle 
 tests/test_fifo.py::FIFOCacheTest::test_pickle PASSED
+tests/test_fifo.py::FIFOCacheTest::test_pickle_maxsize 
 tests/test_fifo.py::FIFOCacheTest::test_pickle_maxsize PASSED
 tests/test_fifo.py::FIFOCacheTest::test_pop PASSED
 tests/test_fifo.py::FIFOCacheTest::test_popitem PASSED
@@ -224,6 +232,7 @@ tests/test_fifo.py::FIFOCacheTest::test_popitem_exception_context PASSED
 tests/test_fifo.py::FIFOCacheTest::test_update PASSED
 tests/test_func.py::FIFODecoratorTest::test_decorator PASSED
 tests/test_func.py::FIFODecoratorTest::test_decorator_clear PASSED
+tests/test_func.py::FIFODecoratorTest::test_decorator_lock PASSED
 tests/test_func.py::FIFODecoratorTest::test_decorator_method PASSED
 tests/test_func.py::FIFODecoratorTest::test_decorator_needs_rlock PASSED
 tests/test_func.py::FIFODecoratorTest::test_decorator_nocache PASSED
@@ -234,6 +243,7 @@ tests/test_func.py::FIFODecoratorTest::test_method_typed PASSED
 tests/test_func.py::FIFODecoratorTest::test_stacked_decorators PASSED
 tests/test_func.py::LFUDecoratorTest::test_decorator PASSED
 tests/test_func.py::LFUDecoratorTest::test_decorator_clear PASSED
+tests/test_func.py::LFUDecoratorTest::test_decorator_lock PASSED
 tests/test_func.py::LFUDecoratorTest::test_decorator_method PASSED
 tests/test_func.py::LFUDecoratorTest::test_decorator_needs_rlock PASSED
 tests/test_func.py::LFUDecoratorTest::test_decorator_nocache PASSED
@@ -243,6 +253,7 @@ tests/test_func.py::LFUDecoratorTest::test_decorator_user_function PASSED
 tests/test_func.py::LFUDecoratorTest::test_stacked_decorators PASSED
 tests/test_func.py::LRUDecoratorTest::test_decorator PASSED
 tests/test_func.py::LRUDecoratorTest::test_decorator_clear PASSED
+tests/test_func.py::LRUDecoratorTest::test_decorator_lock PASSED
 tests/test_func.py::LRUDecoratorTest::test_decorator_method PASSED
 tests/test_func.py::LRUDecoratorTest::test_decorator_needs_rlock PASSED
 tests/test_func.py::LRUDecoratorTest::test_decorator_nocache PASSED
@@ -252,6 +263,7 @@ tests/test_func.py::LRUDecoratorTest::test_decorator_user_function PASSED
 tests/test_func.py::LRUDecoratorTest::test_stacked_decorators PASSED
 tests/test_func.py::RRDecoratorTest::test_decorator PASSED
 tests/test_func.py::RRDecoratorTest::test_decorator_clear PASSED
+tests/test_func.py::RRDecoratorTest::test_decorator_lock PASSED
 tests/test_func.py::RRDecoratorTest::test_decorator_method PASSED
 tests/test_func.py::RRDecoratorTest::test_decorator_needs_rlock PASSED
 tests/test_func.py::RRDecoratorTest::test_decorator_nocache PASSED
@@ -262,6 +274,7 @@ tests/test_func.py::RRDecoratorTest::test_rr_choice PASSED
 tests/test_func.py::RRDecoratorTest::test_stacked_decorators PASSED
 tests/test_func.py::TTLDecoratorTest::test_decorator PASSED
 tests/test_func.py::TTLDecoratorTest::test_decorator_clear PASSED
+tests/test_func.py::TTLDecoratorTest::test_decorator_lock PASSED
 tests/test_func.py::TTLDecoratorTest::test_decorator_method PASSED
 tests/test_func.py::TTLDecoratorTest::test_decorator_needs_rlock PASSED
 tests/test_func.py::TTLDecoratorTest::test_decorator_nocache PASSED
@@ -299,8 +312,8 @@ tests/test_lfu.py::LFUCacheTest::test_insert PASSED
 tests/test_lfu.py::LFUCacheTest::test_iter_update PASSED
 tests/test_lfu.py::LFUCacheTest::test_lfu PASSED
 tests/test_lfu.py::LFUCacheTest::test_lfu_clear PASSED
+tests/test_lfu.py::LFUCacheTest::test_lfu_copy_use_counts 
 tests/test_lfu.py::LFUCacheTest::test_lfu_copy_use_counts PASSED
-tests/test_lfu.py::LFUCacheTest::test_lfu_getsizeof PASSED
 tests/test_lfu.py::LFUCacheTest::test_lfu_tie PASSED
 tests/test_lfu.py::LFUCacheTest::test_lfu_tie_insert_only PASSED
 tests/test_lfu.py::LFUCacheTest::test_lfu_update_existing PASSED
@@ -309,7 +322,9 @@ tests/test_lfu.py::LFUCacheTest::test_maxsize_negative PASSED
 tests/test_lfu.py::LFUCacheTest::test_maxsize_zero PASSED
 tests/test_lfu.py::LFUCacheTest::test_missing PASSED
 tests/test_lfu.py::LFUCacheTest::test_missing_getsizeof PASSED
+tests/test_lfu.py::LFUCacheTest::test_pickle 
 tests/test_lfu.py::LFUCacheTest::test_pickle PASSED
+tests/test_lfu.py::LFUCacheTest::test_pickle_maxsize 
 tests/test_lfu.py::LFUCacheTest::test_pickle_maxsize PASSED
 tests/test_lfu.py::LFUCacheTest::test_pop PASSED
 tests/test_lfu.py::LFUCacheTest::test_popitem PASSED
@@ -336,14 +351,15 @@ tests/test_lru.py::LRUCacheTest::test_insert PASSED
 tests/test_lru.py::LRUCacheTest::test_iter_update PASSED
 tests/test_lru.py::LRUCacheTest::test_lru PASSED
 tests/test_lru.py::LRUCacheTest::test_lru_clear PASSED
-tests/test_lru.py::LRUCacheTest::test_lru_getsizeof PASSED
 tests/test_lru.py::LRUCacheTest::test_lru_update_existing PASSED
 tests/test_lru.py::LRUCacheTest::test_maxsize_infinite PASSED
 tests/test_lru.py::LRUCacheTest::test_maxsize_negative PASSED
 tests/test_lru.py::LRUCacheTest::test_maxsize_zero PASSED
 tests/test_lru.py::LRUCacheTest::test_missing PASSED
 tests/test_lru.py::LRUCacheTest::test_missing_getsizeof PASSED
+tests/test_lru.py::LRUCacheTest::test_pickle 
 tests/test_lru.py::LRUCacheTest::test_pickle PASSED
+tests/test_lru.py::LRUCacheTest::test_pickle_maxsize 
 tests/test_lru.py::LRUCacheTest::test_pickle_maxsize PASSED
 tests/test_lru.py::LRUCacheTest::test_pop PASSED
 tests/test_lru.py::LRUCacheTest::test_popitem PASSED
@@ -373,7 +389,9 @@ tests/test_rr.py::RRCacheTest::test_maxsize_negative PASSED
 tests/test_rr.py::RRCacheTest::test_maxsize_zero PASSED
 tests/test_rr.py::RRCacheTest::test_missing PASSED
 tests/test_rr.py::RRCacheTest::test_missing_getsizeof PASSED
+tests/test_rr.py::RRCacheTest::test_pickle 
 tests/test_rr.py::RRCacheTest::test_pickle PASSED
+tests/test_rr.py::RRCacheTest::test_pickle_maxsize 
 tests/test_rr.py::RRCacheTest::test_pickle_maxsize PASSED
 tests/test_rr.py::RRCacheTest::test_pop PASSED
 tests/test_rr.py::RRCacheTest::test_popitem PASSED
@@ -435,26 +453,35 @@ tests/test_tlru.py::TLRUCacheTest::test_maxsize_zero PASSED
 tests/test_tlru.py::TLRUCacheTest::test_missing PASSED
 tests/test_tlru.py::TLRUCacheTest::test_missing_getsizeof PASSED
 tests/test_tlru.py::TLRUCacheTest::test_overwrite_existing_with_expired PASSED
+tests/test_tlru.py::TLRUCacheTest::test_pickle 
 tests/test_tlru.py::TLRUCacheTest::test_pickle PASSED
+tests/test_tlru.py::TLRUCacheTest::test_pickle_maxsize 
 tests/test_tlru.py::TLRUCacheTest::test_pickle_maxsize PASSED
 tests/test_tlru.py::TLRUCacheTest::test_pop PASSED
 tests/test_tlru.py::TLRUCacheTest::test_popitem PASSED
 tests/test_tlru.py::TLRUCacheTest::test_popitem_exception_context PASSED
-tests/test_tlru.py::TLRUCacheTest::test_tlru_clear PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_atomic PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_clear PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_copy PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_datetime PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_datetime_overflow PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_deepcopy_timer PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_expire PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_expire_repr_currsize PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_iter_atomic PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_iter_expired PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_iter_modify PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_lru PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_timer PASSED
+tests/test_tlru.py::TLRUCacheTest::test_timed_tuple_key PASSED
 tests/test_tlru.py::TLRUCacheTest::test_tlru_copy PASSED
-tests/test_tlru.py::TLRUCacheTest::test_tlru_datetime PASSED
-tests/test_tlru.py::TLRUCacheTest::test_tlru_deepcopy_timer PASSED
+tests/test_tlru.py::TLRUCacheTest::test_tlru_datetime_stubs PASSED
 tests/test_tlru.py::TLRUCacheTest::test_tlru_default_timer_stubs PASSED
-tests/test_tlru.py::TLRUCacheTest::test_tlru_iter_modify PASSED
 tests/test_tlru.py::TLRUCacheTest::test_ttu PASSED
-tests/test_tlru.py::TLRUCacheTest::test_ttu_atomic PASSED
-tests/test_tlru.py::TLRUCacheTest::test_ttu_expire PASSED
 tests/test_tlru.py::TLRUCacheTest::test_ttu_expired PASSED
 tests/test_tlru.py::TLRUCacheTest::test_ttu_heap_cleanup PASSED
-tests/test_tlru.py::TLRUCacheTest::test_ttu_iter_expired PASSED
-tests/test_tlru.py::TLRUCacheTest::test_ttu_lru PASSED
 tests/test_tlru.py::TLRUCacheTest::test_ttu_reverse_insert PASSED
-tests/test_tlru.py::TLRUCacheTest::test_ttu_tuple_key PASSED
 tests/test_tlru.py::TLRUCacheTest::test_update PASSED
 tests/test_ttl.py::TTLCacheTest::test_clear PASSED
 tests/test_ttl.py::TTLCacheTest::test_clear_empty PASSED
@@ -480,27 +507,33 @@ tests/test_ttl.py::TTLCacheTest::test_maxsize_negative PASSED
 tests/test_ttl.py::TTLCacheTest::test_maxsize_zero PASSED
 tests/test_ttl.py::TTLCacheTest::test_missing PASSED
 tests/test_ttl.py::TTLCacheTest::test_missing_getsizeof PASSED
+tests/test_ttl.py::TTLCacheTest::test_pickle 
 tests/test_ttl.py::TTLCacheTest::test_pickle PASSED
+tests/test_ttl.py::TTLCacheTest::test_pickle_maxsize 
 tests/test_ttl.py::TTLCacheTest::test_pickle_maxsize PASSED
 tests/test_ttl.py::TTLCacheTest::test_pop PASSED
 tests/test_ttl.py::TTLCacheTest::test_popitem PASSED
 tests/test_ttl.py::TTLCacheTest::test_popitem_exception_context PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_atomic PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_clear PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_copy PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_datetime PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_datetime_overflow PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_deepcopy_timer PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_expire PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_expire_repr_currsize PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_iter_atomic PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_iter_expired PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_iter_modify PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_lru PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_timer PASSED
+tests/test_ttl.py::TTLCacheTest::test_timed_tuple_key PASSED
 tests/test_ttl.py::TTLCacheTest::test_ttl PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_atomic PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_clear PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_copy PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_datetime PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_datetime_overflow PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_deepcopy_timer PASSED
+tests/test_ttl.py::TTLCacheTest::test_ttl_datetime_stubs PASSED
 tests/test_ttl.py::TTLCacheTest::test_ttl_default_timer_stubs PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_expire PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_iter_expired PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_iter_modify PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_lru PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_timer PASSED
-tests/test_ttl.py::TTLCacheTest::test_ttl_tuple_key PASSED
 tests/test_ttl.py::TTLCacheTest::test_update PASSED
 
-======== 480 passed, 32 subtests passed ========
+======== 497 passed, 150 subtests passed ========
   py$(PYV): OK
   congratulations :)
