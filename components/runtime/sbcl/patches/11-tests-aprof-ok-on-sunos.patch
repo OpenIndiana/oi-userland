@@ -1,0 +1,21 @@
+illumos/Solaris: aprof smoketest passes on illumos/x86-64.
+
+APROF-SMOKETEST-STRUCT is marked expected-to-fail for plain
+gencgc builds, but the allocation-instruction reverse engineering
+works on illumos/x86-64 (consistently across full-suite runs);
+scope the expectation to non-sunos platforms so the suite does not
+count the pass as an unexpected success here.
+
+--- a/tests/aprof.impure.lisp
++++ b/tests/aprof.impure.lisp
+@@ -15,7 +15,9 @@
+ (with-test (:name :aprof-smoketest-struct
+                   :skipped-on :darwin
+             ;; reverse-engineering the allocation instructions fails but should not
+-            :fails-on (and (not :immobile-space) (not :mark-region-gc)))
++            ;; (it works on illumos/x86-64, so do not expect failure there)
++            :fails-on (and (not :immobile-space) (not :mark-region-gc)
++                           (not :sunos)))
+   (let ((nbytes
+          (sb-aprof:aprof-run
+             (checked-compile

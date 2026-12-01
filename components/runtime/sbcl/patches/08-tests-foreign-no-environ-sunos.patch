@@ -1,0 +1,28 @@
+illumos/Solaris port: skip environ assertion in tests/foreign.test.sh.
+
+On illumos the 'environ' symbol is provided by crt to the main
+executable only; inside shared objects it does not resolve to the
+process environment (the loaded .so sees NULL), so the assertion
+cannot hold.
+
+Note: implemented as a single merged feature expression rather than a
+nested #-sunos guard, because of an SBCL reader bug: a nested
+feature expression whose skipped form is the last form in the file
+triggers a spurious END-OF-FILE reader error in the enclosing form.
+
+--- a/tests/foreign.test.sh
++++ b/tests/foreign.test.sh
+@@ -147,7 +147,12 @@
+   ;;
+   ;; This cannot be tested in a saved core, as there is no guarantee
+   ;; that the location will be the same.
+-  #+unix
++  #+(and unix (not sunos))
++  ;; On illumos/Solaris the 'environ' symbol is provided by crt to the
++  ;; main executable only; inside shared objects it does not resolve to
++  ;; the process environment, so the assertion below cannot hold.
++  ;; (A nested #-sunos guard cannot be used here: an SBCL reader corner
++  ;; case mishandles a skipped nested feature form at end of file.)
+   (assert (= (sb-sys:sap-int (alien-sap *environ*))
+              (sb-sys:sap-int (alien-sap environ))))
+ EOF

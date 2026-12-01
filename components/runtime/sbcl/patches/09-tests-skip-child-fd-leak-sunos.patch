@@ -1,0 +1,20 @@
+illumos/Solaris port: skip RUN-PROGRAM :CHILD-FD-LEAK test on sunos.
+
+illumos' /dev/fd behaves like OpenBSD's for this test: nodes for any
+valid descriptor number exist whether or not the descriptor is open,
+so the child always sees the path. Upstream skips the test on
+OpenBSD for the same reason.
+
+--- a/tests/run-program.impure.lisp
++++ b/tests/run-program.impure.lisp
+@@ -488,7 +488,9 @@
+     (mapc #'sb-thread:join-thread threads)))
+ 
+ (with-test (:name (run-program :child-fd-leak)
+-            :skipped-on (or :openbsd :win32))
++            ;; illumos' /dev/fd is not sufficiently magical: nodes exist
++            ;; even when the descriptor is not open (as on OpenBSD).
++            :skipped-on (or :openbsd :sunos :win32))
+   (when (probe-file "/dev/fd")
+     (with-open-file (stream "/dev/null")
+       (let* ((fd (sb-sys:fd-stream-fd stream))
