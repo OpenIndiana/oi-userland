@@ -18,6 +18,17 @@ DEPEND_TEST_FILES += $(INSTALL_$(MK_BITS):%.installed=%.depend-test-pyproject)
 
 include $(WS_MAKE_RULES)/setup.py.mk
 
+# Move all modules from default site-packages directory to vendor-packages
+# directory where we place modules shipped by the OS but not included in the
+# core Python distribution.  Once moved we need to recompile to update the
+# embedded path in .pyc files.
+COMPONENT_POST_INSTALL_ACTION += \
+	if [ -d $(PROTOPYTHONSITEDIR) ] ; then \
+		$(RM) -r $(PROTOPYTHONVENDORDIR) ; \
+		$(MV) $(PROTOPYTHONSITEDIR) $(PROTOPYTHONVENDORDIR) ; \
+		$(PYTHON) -m compileall -f -s $(PROTO_DIR) -p / $(PROTOPYTHONVENDORDIR) ; \
+	fi ;
+
 ifeq ($(strip $(PYTHON_BOOTSTRAP)),yes)
 # To bootstrap the bootstrapper we need to make sure it finds its own modules
 ifeq ($(strip $(COMPONENT_NAME)),pyproject_installer)
@@ -32,9 +43,9 @@ COMPONENT_INSTALL_ARGS =
 COMPONENT_INSTALL_ARGS +=	--destdir $(PROTO_DIR)
 
 # pyproject_installer does not bytecompile after the install.  Since we need
-# pyc files we need to force that.
+# pyc files we need to compile manually.
 COMPONENT_POST_INSTALL_ACTION += \
-	$(PYTHON) -m compileall $(PROTOPYTHONSITEDIR) $(PROTOPYTHONVENDORDIR) ;
+	$(PYTHON) -m compileall -s $(PROTO_DIR) -p / $(PROTOPYTHONVENDORDIR) ;
 else
 COMPONENT_BUILD_CMD =		$(PYTHON) -m build
 COMPONENT_BUILD_ARGS =
@@ -49,15 +60,6 @@ COMPONENT_INSTALL_ARGS +=	$(@D)$(COMPONENT_SUBDIR:%=/%)/dist/*.whl
 USERLAND_REQUIRED_PACKAGES.python += library/python/build
 USERLAND_REQUIRED_PACKAGES.python += library/python/installer
 endif
-
-# Move all modules from default site-packages directory to vendor-packages
-# directory where we place modules shipped by the OS but not included in the
-# core Python distribution.
-COMPONENT_POST_INSTALL_ACTION += \
-	if [ -d $(PROTOPYTHONSITEDIR) ] ; then \
-		$(RM) -r $(PROTOPYTHONVENDORDIR) ; \
-		$(MV) $(PROTOPYTHONSITEDIR) $(PROTOPYTHONVENDORDIR) ; \
-	fi ;
 
 # Generate raw list of hatch, pdm, pep735, pipenv, and poetry test dependencies
 # per Python version.
