@@ -1,3 +1,9 @@
+The -Wl,-soname probe links an executable, which the illumos link-editor
+rejects ("soname option (-h, -soname) is incompatible with building a dynamic
+executable"), so --soname=... would fail. gcc passes -soname through to our
+ld for shared objects. Taken from OmniOS (build/sqlite3/patches/soname.patch).
+Upstream: https://sqlite.org/forum/forumpost/c89e1d3167
+
 diff -wpruN --no-dereference '--exclude=*.orig' a~/autosetup/proj.tcl a/autosetup/proj.tcl
 --- a~/autosetup/proj.tcl	1970-01-01 00:00:00
 +++ a/autosetup/proj.tcl	1970-01-01 00:00:00

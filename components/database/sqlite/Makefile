@@ -30,7 +30,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         sqlite
 COMPONENT_VERSION=      3.53.4
-COMPONENT_REVISION=     1
+COMPONENT_REVISION=     2
 TARBALL_VERSION=        3530400
 COMPONENT_SUMMARY=      in-process SQL database engine library
 COMPONENT_SRC=          sqlite-src-$(TARBALL_VERSION)
@@ -50,6 +50,10 @@ include $(WS_MAKE_RULES)/common.mk
 # bumped 32-bit is fine, however on 64-bit the whole test suite crashes.
 COMPONENT_PRE_CONFIGURE_ACTION += $(RM) $(SOURCE_DIR)/test/oserror.test ;
 
+# The library is used from threads: without _REENTRANT, <errno.h> on illumos
+# reads the global errno instead of the per-thread ___errno(), and e.g. the
+# first database opened from a non-main thread fails with SQLITE_CANTOPEN.
+CFLAGS	+= -D_REENTRANT
 CFLAGS	+= -D_POSIX_PTHREAD_SEMANTICS
 CFLAGS	+= -DNDEBUG
 CFLAGS	+= -DSQLITE_SECURE_DELETE 
@@ -80,6 +84,12 @@ CONFIGURE_OPTIONS		+= --enable-json
 CONFIGURE_OPTIONS		+= --enable-update-limit
 CONFIGURE_OPTIONS		+= --enable-rtree
 CONFIGURE_OPTIONS		+= --enable-threadsafe 
+# Since the switch to autosetup (3.49) libsqlite3.so gets no SONAME unless
+# asked for (https://sqlite.org/src/forumpost/5a3b44f510df8ded), so consumers
+# record NEEDED libsqlite3.so or a full path. "legacy" restores the SONAME
+# libsqlite3.so.0 of the libtool builds up to 3.47. The configure probe for
+# -Wl,-soname needs patches/08-soname.patch on illumos.
+CONFIGURE_OPTIONS		+= --soname=legacy
 
 CONFIGURE_ENV.64 += TCLLIBDIR=$(USRLIBDIR)/tcl8.6/sqlite3/$(MACH64)
 
