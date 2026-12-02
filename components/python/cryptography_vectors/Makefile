@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		cryptography_vectors
-HUMAN_VERSION =			50.0.2
+HUMAN_VERSION =			51.0.0
 COMPONENT_SUMMARY =		Test vectors for the cryptography package.
 COMPONENT_PROJECT_URL =		https://github.com/pyca/cryptography
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:d99111fe5dd5a8d40650e300aad34b6e6910ca198c674b8008450ca69f8f05c4
+	sha256:bd06fa03e7ef225dbd793f9ca4301511d3473db187577fb5620b74b07256c688
 COMPONENT_LICENSE =		Apache-2.0 OR BSD-3-Clause
 
 TEST_STYLE = none
