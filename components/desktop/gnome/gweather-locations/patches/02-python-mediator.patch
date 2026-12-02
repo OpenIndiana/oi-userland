@@ -1,0 +1,32 @@
+Do not depend on python mediator.
+
+Use the Python that runs meson (find_installation() without a name)
+instead of python3 from PATH, and run gen_locations_variant.py with it
+instead of through its "#!/usr/bin/env python3" line.  Both followed
+the python mediator, so Locations.bin was built with whatever python3
+was set there.
+
+Upstream: https://gitlab.gnome.org/GNOME/gweather-locations/-/work_items/75
+
+--- gweather-locations-2026.2/meson.build.orig
++++ gweather-locations-2026.2/meson.build
+@@ -9,7 +9,7 @@
+ 
+ GETTEXT_PACKAGE = 'gweather-locations'
+ 
+-py = import('python').find_installation('python3', modules: ['gi'])
++py = import('python').find_installation(modules: ['gi'])
+ gen_locations_variant = find_program('build-aux/gen_locations_variant.py')
+ 
+ subdir('data')
+--- gweather-locations-2026.2/data/meson.build.orig
++++ gweather-locations-2026.2/data/meson.build
+@@ -43,7 +43,7 @@
+ 
+ # The generated file is architecture dependent (i.e. host endianness)
+ locations_bin = custom_target('locations-db',
+-  command: [gen_locations_variant, '@INPUT@', '@OUTPUT@' ],
++  command: [py, gen_locations_variant, '@INPUT@', '@OUTPUT@' ],
+   input: files('Locations.xml'),
+   output: '@BASENAME@.bin',
+   install: true,
