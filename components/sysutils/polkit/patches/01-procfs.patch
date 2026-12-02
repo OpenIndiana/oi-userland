@@ -1,0 +1,95 @@
+Read process uid and start time from /proc/<pid>/psinfo on illumos.
+
+Upstream already has get_pid_psinfo() (built since 00-have-sunos.patch),
+but nothing uses it: get_start_time_for_pid() and
+polkit_unix_process_get_racy_uid__() fall through to the Linux
+/proc/<pid>/stat and /proc/<pid>/status text parsers, which do not work
+on illumos.  Use psinfo there, report an error when the process is gone
+(instead of returning uid 0), open the file close-on-exec and reject
+short reads.
+
+Based on solaris-userland components/desktop/polkit/patches/01-34135740-procfs.patch.
+Upstream issue: https://github.com/polkit-org/polkit/issues/737
+Upstream PR: https://github.com/polkit-org/polkit/pull/742
+
+--- a/src/polkit/polkitunixprocess.c
++++ b/src/polkit/polkitunixprocess.c
+@@ -1196,11 +1196,11 @@
+   int  procfd;
+ 
+   (void) snprintf(pname, sizeof(pname), "/proc/%d/psinfo", pid);
+-  if ((procfd = open(pname, O_RDONLY)) == -1)
++  if ((procfd = open(pname, O_RDONLY | O_CLOEXEC)) == -1)
+     {
+       return -1;
+     }
+-  if (read(procfd, ps, sizeof(struct psinfo)) < 0)
++  if (read(procfd, ps, sizeof(struct psinfo)) != sizeof(struct psinfo))
+     {
+       (void) close(procfd);
+       return -1;
+@@ -1268,7 +1268,8 @@
+                         GError **error)
+ {
+   guint64 start_time;
+-#if !defined(HAVE_FREEBSD) && !defined(HAVE_NETBSD) && !defined(HAVE_OPENBSD)
++#if !defined(HAVE_FREEBSD) && !defined(HAVE_NETBSD) && !defined(HAVE_OPENBSD) \
++    && !defined(HAVE_SUNOS)
+   gchar *filename;
+   gchar *contents;
+   size_t length;
+@@ -1340,6 +1341,24 @@
+  out:
+   g_free (filename);
+   g_free (contents);
++#elif defined(HAVE_SUNOS)
++  psinfo_t psinfo;
++
++  start_time = 0;
++
++  if (get_pid_psinfo (pid, &psinfo) != 0)
++    {
++      g_set_error (error,
++                   POLKIT_ERROR,
++                   POLKIT_ERROR_FAILED,
++                   "Error obtaining start time for %d (%s)",
++                   (gint) pid,
++                   g_strerror (errno));
++    }
++  else
++    {
++      start_time = (guint64) psinfo.pr_start.tv_sec;
++    }
+ #else
+ #ifdef HAVE_NETBSD
+   struct kinfo_proc2 p;
+@@ -1819,6 +1838,8 @@
+   struct kinfo_proc p;
+ #elif defined(HAVE_NETBSD)
+   struct kinfo_proc2 p;
++#elif defined(HAVE_SUNOS)
++  psinfo_t psinfo;
+ #else
+   gchar filename[64];
+   guint n;
+@@ -1861,6 +1882,20 @@
+   result = p.p_uid;
+   start_time = (guint64) p.p_ustart_sec;
+ #endif
++#elif defined(HAVE_SUNOS)
++  if (get_pid_psinfo (pid, &psinfo) != 0)
++    {
++      g_set_error (error,
++                   POLKIT_ERROR,
++                   POLKIT_ERROR_FAILED,
++                   "Error reading /proc/%d/psinfo: %s",
++                   pid,
++                   g_strerror (errno));
++      goto out;
++    }
++
++  result = psinfo.pr_uid;
++  start_time = (guint64) psinfo.pr_start.tv_sec;
+ #else
+ 
+   /* see 'man proc' for layout of the status file

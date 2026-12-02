@@ -1,0 +1,60 @@
+pkexec refuses to run when SHELL is set and /etc/shells cannot be read.
+illumos does not ship /etc/shells; its getusershell(3C) falls back to a
+built-in list of standard shells then.  Use getusershell() instead of
+reading the file directly.
+
+Upstream issue: https://github.com/polkit-org/polkit/issues/738
+Upstream PR: https://github.com/polkit-org/polkit/pull/743
+
+--- a/src/programs/pkexec.c
++++ b/src/programs/pkexec.c
+@@ -375,40 +375,24 @@
+ is_valid_shell (const gchar *shell)
+ {
+   gboolean ret;
+-  gchar *contents;
+-  gchar **shells;
+-  GError *error;
+-  guint n;
++  const char *s;
+ 
+   ret = FALSE;
+ 
+-  contents = NULL;
+-  shells = NULL;
+-
+-  error = NULL;
+-  if (!g_file_get_contents ("/etc/shells",
+-                            &contents,
+-                            NULL, /* gsize *length */
+-                            &error))
+-    {
+-      g_printerr ("Error getting contents of /etc/shells: %s\n", error->message);
+-      g_error_free (error);
+-      goto out;
+-    }
+-
+-  shells = g_strsplit (contents, "\n", 0);
+-  for (n = 0; shells != NULL && shells[n] != NULL; n++)
++  /* getusershell() reads /etc/shells, or uses the C library's list of
++   * standard shells when the file does not exist (illumos has none).
++   */
++  setusershell ();
++  while ((s = getusershell ()) != NULL)
+     {
+-      if (shells[n][0] == '/' && g_strcmp0 (shell, shells[n]) == 0)
++      if (s[0] == '/' && g_strcmp0 (shell, s) == 0)
+         {
+           ret = TRUE;
+-          goto out;
++          break;
+         }
+     }
++  endusershell ();
+ 
+- out:
+-  g_free (contents);
+-  g_strfreev (shells);
+   return ret;
+ }
+ 

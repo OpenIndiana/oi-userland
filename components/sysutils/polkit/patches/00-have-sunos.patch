@@ -1,0 +1,43 @@
+The illumos code in the sources is guarded by HAVE_SOLARIS, which only the
+old autotools build defined (configure.ac, *solaris* host).  meson.build
+defines HAVE_<host_machine.system()>, which is HAVE_SUNOS on illumos and
+Solaris, so that code (the procfs includes and get_pid_psinfo() in
+src/polkit/polkitunixprocess.c, LOG_AUTHPRIV in
+src/polkitagent/polkitagenthelperprivate.h) is never compiled.  Use
+HAVE_SUNOS, as the FreeBSD/NetBSD/OpenBSD code uses the meson names.
+
+Upstream issue: https://github.com/polkit-org/polkit/issues/734, fixed by
+https://github.com/polkit-org/polkit/pull/735 after 128; drop this patch
+with the next release.
+
+--- a/src/polkit/polkitunixprocess.c
++++ b/src/polkit/polkitunixprocess.c
+@@ -27,7 +27,7 @@
+ #include <sys/vfs.h>
+ #endif
+ #include <sys/types.h>
+-#ifdef HAVE_SOLARIS
++#ifdef HAVE_SUNOS
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <procfs.h>
+@@ -1188,7 +1188,7 @@
+   subject_iface->exists_sync   = polkit_unix_process_exists_sync;
+ }
+ 
+-#ifdef HAVE_SOLARIS
++#ifdef HAVE_SUNOS
+ static int
+ get_pid_psinfo (pid_t pid, struct psinfo *ps)
+ {
+--- a/src/polkitagent/polkitagenthelperprivate.h
++++ b/src/polkitagent/polkitagenthelperprivate.h
+@@ -31,7 +31,7 @@
+ #undef PAH_DEBUG
+ /* #define PAH_DEBUG */
+ 
+-#ifdef HAVE_SOLARIS
++#ifdef HAVE_SUNOS
+ #  define LOG_AUTHPRIV    (10<<3)
+ #endif
+ 

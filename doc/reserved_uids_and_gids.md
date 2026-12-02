@@ -41,6 +41,7 @@ UID   | User name
 53    | named
 54    | lightdm
 55    | mongodb
+56    | polkitd
 57    | elasticsearch
 58    | redis
 60    | xvm
@@ -48,7 +49,6 @@ UID   | User name
 62    | dnscrypt
 63    | clamav
 64    | slurm
-65    | \_polkitd
 66    | hacluster
 67    | jenkins
 68    | zookeeper
@@ -117,6 +117,7 @@ GID   | Group name
 53    | named
 54    | lightdm
 55    | mongodb
+56    | polkitd
 57    | elasticsearch
 58    | redis
 59    | vboxsf
