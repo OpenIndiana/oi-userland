@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 732 items
+collecting ... collected 750 items
 
 tests/test_api.py::TestSoupSieve::test_cache PASSED
 tests/test_api.py::TestSoupSieve::test_closest_match_complex_parent PASSED
@@ -11,6 +11,7 @@ tests/test_api.py::TestSoupSieve::test_closest_match_parent PASSED
 tests/test_api.py::TestSoupSieve::test_closest_match_self PASSED
 tests/test_api.py::TestSoupSieve::test_closest_must_be_parent PASSED
 tests/test_api.py::TestSoupSieve::test_copy_pickle PASSED
+tests/test_api.py::TestSoupSieve::test_document_strings_not_retained PASSED
 tests/test_api.py::TestSoupSieve::test_equal_hash_collision PASSED
 tests/test_api.py::TestSoupSieve::test_equal_shared PASSED
 tests/test_api.py::TestSoupSieve::test_escape_ctrl PASSED
@@ -36,6 +37,9 @@ tests/test_api.py::TestSoupSieve::test_ignore_escaped_and_cased_names PASSED
 tests/test_api.py::TestSoupSieve::test_immutable_dict_size PASSED
 tests/test_api.py::TestSoupSieve::test_iselect PASSED
 tests/test_api.py::TestSoupSieve::test_iselect_order PASSED
+tests/test_api.py::TestSoupSieve::test_keyword_limit PASSED
+tests/test_api.py::TestSoupSieve::test_long_values_not_copied PASSED
+tests/test_api.py::TestSoupSieve::test_lowercase_names_not_copied PASSED
 tests/test_api.py::TestSoupSieve::test_match PASSED
 tests/test_api.py::TestSoupSieve::test_nocache_tree_changes_during_iselect PASSED
 tests/test_api.py::TestSoupSieve::test_pickle_nested PASSED
@@ -49,6 +53,7 @@ tests/test_api.py::TestSoupSieve::test_select_one_none PASSED
 tests/test_api.py::TestSoupSieve::test_select_order PASSED
 tests/test_api.py::TestSoupSieve::test_unescaped_non_ascii_identifiers PASSED
 tests/test_api.py::TestSoupSieve::test_uses_scope PASSED
+tests/test_api.py::TestSoupSieve::test_util_lower_not_cached PASSED
 tests/test_api.py::TestInvalid::test_excessive_custom_and_normal_selectors PASSED
 tests/test_api.py::TestInvalid::test_excessive_custom_selectors PASSED
 tests/test_api.py::TestInvalid::test_excessive_group_selectors PASSED
@@ -219,6 +224,7 @@ tests/test_level1/test_pseudo_element.py::TestPseudoElement::test_pseudo_element
 tests/test_level1/test_type.py::TestType::test_basic_type PASSED
 tests/test_level1/test_type.py::TestType::test_invalid_syntax PASSED
 tests/test_level1/test_type.py::TestType::test_long_tag PASSED
+tests/test_level1/test_type.py::TestType::test_type_case_foreign SKIPPED
 tests/test_level1/test_type.py::TestType::test_type_html PASSED
 tests/test_level1/test_type.py::TestType::test_type_xhtml PASSED
 tests/test_level1/test_type.py::TestType::test_type_xml PASSED
@@ -243,6 +249,7 @@ tests/test_level2/test_attribute.py::TestAttribute::test_attribute_escaped_newli
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values_are_ascii_only SKIPPED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values_foreign SKIPPED
+tests/test_level2/test_attribute.py::TestAttribute::test_attribute_name_case_foreign SKIPPED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_start_dash PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_start_dash_trailing_newline PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_type_html PASSED
@@ -350,6 +357,8 @@ tests/test_level3/test_last_of_type.py::TestLastOfType::test_last_of_type_at_end
 tests/test_level3/test_last_of_type.py::TestLastOfType::test_last_of_type_at_middle PASSED
 tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace SKIPPED
 tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace_escapes SKIPPED
+tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace_wildcard SKIPPED
+tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace_wildcard_several SKIPPED
 tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace_xhtml PASSED
 tests/test_level3/test_namespace.py::TestNamespace::test_attribute_namespace_xml PASSED
 tests/test_level3/test_namespace.py::TestNamespace::test_invalid_namespace_attribute SKIPPED
@@ -399,6 +408,7 @@ tests/test_level3/test_root.py::TestRoot::test_iframe PASSED
 tests/test_level3/test_root.py::TestRoot::test_no_iframe PASSED
 tests/test_level3/test_root.py::TestRoot::test_no_root_cdata PASSED
 tests/test_level3/test_root.py::TestRoot::test_no_root_double_tag PASSED
+tests/test_level3/test_root.py::TestRoot::test_no_root_non_ascii_space PASSED
 tests/test_level3/test_root.py::TestRoot::test_no_root_text PASSED
 tests/test_level3/test_root.py::TestRoot::test_root PASSED
 tests/test_level3/test_root.py::TestRoot::test_root_complex PASSED
@@ -514,10 +524,18 @@ tests/test_level4/test_default.py::TestDefault::test_nested_form_template PASSED
 tests/test_level4/test_default.py::TestDefault::test_nested_form_xhtml PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_customized_builtin PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_html PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_html_foreign SKIPPED
+tests/test_level4/test_defined.py::TestDefined::test_defined_html_foreign_no_namespace PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_html_names PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_html_reserved_names PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_iframe_combinators PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_is_attribute_foreign SKIPPED
 tests/test_level4/test_defined.py::TestDefined::test_defined_namespaces SKIPPED
 tests/test_level4/test_defined.py::TestDefined::test_defined_xhtml PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_xhtml_customized_builtin PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_xhtml_default_namespace PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_xhtml_names PASSED
+tests/test_level4/test_defined.py::TestDefined::test_defined_xhtml_namespaces PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_xml PASSED
 tests/test_level4/test_defined.py::TestDefined::test_defined_xml_only_applies_to_compound PASSED
 tests/test_level4/test_dir.py::TestDir::test_auto_iframe_elements PASSED
@@ -742,4 +760,4 @@ tests/test_versions.py::TestVersion::test_version_comparison PASSED
 tests/test_versions.py::TestVersion::test_version_output PASSED
 tests/test_versions.py::TestVersion::test_version_parsing PASSED
 
-======== 670 passed, 62 skipped, 12 subtests passed ========
+======== 683 passed, 67 skipped, 12 subtests passed ========
