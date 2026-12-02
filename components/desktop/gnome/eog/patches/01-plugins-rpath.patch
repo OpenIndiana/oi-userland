@@ -1,0 +1,17 @@
+The plugins link libeog.so, which is installed in $(libdir)/eog, but meson
+does not give them a RUNPATH for it (libtool used to).  Set the same
+install_rpath as the eog executable has, so the plugins resolve libeog.so on
+their own.
+
+Upstream: https://gitlab.gnome.org/GNOME/eog/-/issues/159 (open, same fix)
+
+--- eog-49.3/plugins/meson.build
++++ eog-49.3/plugins/meson.build
+@@ -15,6 +15,7 @@
+     dependencies: libeog_dep,
+     install: true,
+     install_dir: eog_pluginsdir,
++    install_rpath: eog_prefix / eog_pkglibdir,
+   )
+ 
+ 
