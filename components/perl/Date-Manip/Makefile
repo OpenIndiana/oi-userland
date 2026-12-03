@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Date-Manip
-HUMAN_VERSION =			7.00
+HUMAN_VERSION =			7.01
 COMPONENT_SUMMARY =		Date manipulation routines
 COMPONENT_CPAN_AUTHOR =		SBECK
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:37133eeb09d36da6d461546cc216b8f6a2297a43331c680a6848f3fff925975c
+	sha256:f08a6e49b7ae3541510d5911fe1f4611e548202fb07bbea246fc142ce5736bc4
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
