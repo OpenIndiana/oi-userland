@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 119 items
+collecting ... collected 184 items
 
 tests/test_dicttoxml.py::test_root PASSED
 tests/test_dicttoxml.py::test_simple_cdata PASSED
@@ -18,6 +18,31 @@ tests/test_dicttoxml.py::test_multiple_roots PASSED
 tests/test_dicttoxml.py::test_no_root_nofulldoc PASSED
 tests/test_dicttoxml.py::test_multiple_roots_nofulldoc PASSED
 tests/test_dicttoxml.py::test_nested PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-None-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-None-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-None-mappingproxy] PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-item-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-item-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_values[False-item-mappingproxy] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-None-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-None-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-None-mappingproxy] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-item-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-item-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_values[True-item-mappingproxy] PASSED
+tests/test_dicttoxml.py::test_userdict_constructor_roundtrip[<root><child>value</child></root>] PASSED
+tests/test_dicttoxml.py::test_userdict_constructor_roundtrip[<root id="7"><child>one</child><child>two</child></root>] PASSED
+tests/test_dicttoxml.py::test_userdict_constructor_roundtrip[<root><child active="true">value</child><empty/></root>] PASSED
+tests/test_dicttoxml.py::test_userdict_constructor_namespace_roundtrip PASSED
+tests/test_dicttoxml.py::test_mapping_namespace_declarations[UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_namespace_declarations[ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_namespace_declarations[mappingproxy] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[bad>name-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[bad>name-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[bad>name-mappingproxy] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[@bad>name-UserDict] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[@bad>name-ChainMap] PASSED
+tests/test_dicttoxml.py::test_mapping_names_are_validated[@bad>name-mappingproxy] PASSED
 tests/test_dicttoxml.py::test_semistructured PASSED
 tests/test_dicttoxml.py::test_preprocessor PASSED
 tests/test_dicttoxml.py::test_preprocessor_skipkey PASSED
@@ -41,6 +66,30 @@ tests/test_dicttoxml.py::test_non_string_attr PASSED
 tests/test_dicttoxml.py::test_short_empty_elements PASSED
 tests/test_dicttoxml.py::test_namespace_support PASSED
 tests/test_dicttoxml.py::test_xmlns_values_use_consistent_boolean_coercion PASSED
+tests/test_dicttoxml.py::test_xmlns_dict_honors_custom_attr_prefix PASSED
+tests/test_dicttoxml.py::test_namespace_roundtrip_honors_custom_attr_prefix PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-@-urn:example@] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-@@-urn:example@@] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-_-urn:example_] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-attr_-urn:test] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-http-http://example.com/http] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-urn-urn:example] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-u_-urn:example] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[False-@-http://example.com/] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-@-urn:example@] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-@@-urn:example@@] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-_-urn:example_] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-attr_-urn:test] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-http-http://example.com/http] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-urn-urn:example] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-u_-urn:example] PASSED
+tests/test_dicttoxml.py::test_namespace_uri_preserved_with_attr_prefix[True-@-http://example.com/] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[@-urn:example@] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[@@-urn:example@@] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[_-urn:example_] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[attr_-urn:test] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[u_-urn:example] PASSED
+tests/test_dicttoxml.py::test_nested_namespace_uri_preserved_with_attr_prefix[@-http://example.com/] PASSED
 tests/test_dicttoxml.py::test_xmlns_values_decode_bytes_with_output_encoding PASSED
 tests/test_dicttoxml.py::test_xmlns_values_replace_invalid_bytes_by_default PASSED
 tests/test_dicttoxml.py::test_xmlns_values_reject_invalid_bytes_with_strict PASSED
@@ -77,6 +126,12 @@ tests/test_dicttoxml.py::test_empty_dict_vs_empty_list_behavior PASSED
 tests/test_dicttoxml.py::test_non_string_text_with_attributes PASSED
 tests/test_dicttoxml.py::test_none_text_with_short_empty_elements_and_attributes PASSED
 tests/test_dicttoxml.py::test_none_attribute_serializes_as_empty_string PASSED
+tests/test_dicttoxml.py::test_unparse_skips_none_comment PASSED
+tests/test_dicttoxml.py::test_unparse_skips_empty_comment PASSED
+tests/test_dicttoxml.py::test_unparse_filters_none_and_empty_comments_in_list PASSED
+tests/test_dicttoxml.py::test_pretty_print_element_comments PASSED
+tests/test_dicttoxml.py::test_pretty_print_top_level_comment_with_int_indent PASSED
+tests/test_dicttoxml.py::test_unparse_comment_does_not_escape_special_chars PASSED
 tests/test_xmltodict.py::test_string_vs_file PASSED
 tests/test_xmltodict.py::test_minimal PASSED
 tests/test_xmltodict.py::test_simple PASSED
@@ -102,6 +157,13 @@ tests/test_xmltodict.py::test_streaming PASSED
 tests/test_xmltodict.py::test_streaming_interrupt PASSED
 tests/test_xmltodict.py::test_streaming_generator PASSED
 tests/test_xmltodict.py::test_streaming_returns_none PASSED
+tests/test_xmltodict.py::test_streaming_text_with_attrs PASSED
+tests/test_xmltodict.py::test_streaming_text_postprocessor PASSED
+tests/test_xmltodict.py::test_streaming_text_with_children PASSED
+tests/test_xmltodict.py::test_streaming_text_whitespace PASSED
+tests/test_xmltodict.py::test_streaming_force_cdata_and_cdata_key PASSED
+tests/test_xmltodict.py::test_streaming_matches_nonstreaming PASSED
+tests/test_xmltodict.py::test_streaming_random_docs_match_nonstreaming PASSED
 tests/test_xmltodict.py::test_postprocessor PASSED
 tests/test_xmltodict.py::test_postprocessor_attribute PASSED
 tests/test_xmltodict.py::test_postprocessor_skip PASSED
@@ -124,5 +186,8 @@ tests/test_xmltodict.py::test_streaming_with_comments_and_attrs PASSED
 tests/test_xmltodict.py::test_streaming_memory_usage PASSED
 tests/test_xmltodict.py::test_streaming_attrs PASSED
 tests/test_xmltodict.py::test_namespace_on_root_without_other_attrs PASSED
+tests/test_xmltodict.py::test_force_list_true_applies_to_all_keys PASSED
+tests/test_xmltodict.py::test_defaultdict_constructor_does_not_create_missing_values PASSED
+tests/test_xmltodict.py::test_defaultdict_constructor_with_force_list_and_postprocessor PASSED
 
-======== 119 passed ========
+======== 184 passed ========
