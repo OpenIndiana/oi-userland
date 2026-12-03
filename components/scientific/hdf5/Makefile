@@ -20,14 +20,13 @@ USE_PARALLEL_BUILD = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=           hdf5
-COMPONENT_VERSION=		2.2.0
-COMPONENT_REVISION=		1
+COMPONENT_VERSION=		2.3.0
 COMPONENT_SUMMARY=        HDF5 - Data model, library, and file format for storing and managing data
 COMPONENT_PROJECT_URL=    https://www.hdfgroup.org
 COMPONENT_SRC=            $(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=        $(COMPONENT_VERSION).tar.gz
 COMPONENT_ARCHIVE_URL=    https://github.com/HDFGroup/hdf5/archive/refs/tags/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH=   sha256:5b8d75125ae7b4fef55d3b39e8d3dbfd238cdf63b6518afd67fa69ac80f06542
+COMPONENT_ARCHIVE_HASH=   sha256:573b08cf98e95254bf6782e5278f9a8fed32fb7d9d0d5cb94c984e2afd9ed8d9
 COMPONENT_CLASSIFICATION= System/Libraries
 COMPONENT_FMRI=           library/c++/hdf5
 COMPONENT_LICENSE=        NCSA
