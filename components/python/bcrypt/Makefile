@@ -20,17 +20,16 @@ CARGO_VENDOR = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		bcrypt
-HUMAN_VERSION =			5.0.0
-COMPONENT_REVISION =		1
+HUMAN_VERSION =			5.1.0
 COMPONENT_SUMMARY =		Modern password hashing for your software and your servers
 COMPONENT_PROJECT_URL =		https://github.com/pyca/bcrypt/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:f748f7c2d6fd375cc93d3fba7ef4a9e3a092421b8dbf34d8d4dc06be9492dfdd
+	sha256:2af663381d5f8846b05b05b375ec6f86f6d483990f4b902e95cf287ed86a8e77
 COMPONENT_LICENSE =		Apache-2.0
 COMPONENT_LICENSE_FILE =	LICENSE
 
 TEST_STYLE = pytest
-CARGO_TOML_SUBDIR =src/_bcrypt
+CARGO_TOML_SUBDIR = src/_bcrypt
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -43,6 +42,5 @@ REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES.python += library/python/setuptools
 REQUIRED_PACKAGES.python += library/python/setuptools-rust
-REQUIRED_PACKAGES.python += library/python/wheel
 REQUIRED_PACKAGES.python += runtime/python
 TEST_REQUIRED_PACKAGES.python += library/python/pytest
