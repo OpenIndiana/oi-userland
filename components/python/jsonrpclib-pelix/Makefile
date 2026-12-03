@@ -20,19 +20,15 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		jsonrpclib_pelix
-HUMAN_VERSION =			1.2.0
+HUMAN_VERSION =			1.2.1
 COMPONENT_SUMMARY =		JSON-RPC v2.0 client and server for Python 2.7 and Python 3.6+ usable with Pelix/iPOPO remote services.
 COMPONENT_PROJECT_URL =		https://github.com/tcalmant/jsonrpclib/
-COMPONENT_ARCHIVE_URL =		\
-	https://github.com/tcalmant/jsonrpclib/archive/refs/tags/v$(HUMAN_VERSION).tar.gz
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:2707598d9e5fd844421006a94012827ae39ad3a54a926414cf7dfe436d3ddf10
+	sha256:f673454144b154ff814e8698f32c88685b551f5c94ec8b77c4dab0728befa5ae
 COMPONENT_LICENSE =		Apache-2.0
 COMPONENT_LICENSE_FILE =	LICENSE
 
 TEST_STYLE = pytest
-
-COMPONENT_SRC =			jsonrpclib-$(HUMAN_VERSION)
 
 include $(WS_MAKE_RULES)/common.mk
 
