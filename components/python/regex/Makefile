@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		regex
-HUMAN_VERSION =			2026.11.30
+HUMAN_VERSION =			2026.12.2
 COMPONENT_SUMMARY =		Alternative regular expression module, to replace re.
 COMPONENT_PROJECT_URL =		https://github.com/mrabarnett/mrab-regex
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:6f40525f29f780b384f85511d83c4be4ae3832ed1a5eb786cc13cf3d62a7fef4
+	sha256:1d7cb427e5d86beb77bfa298a648f6079a31b261baec467b15b134b33c31fed1
 COMPONENT_LICENSE =		Apache-2.0
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 
