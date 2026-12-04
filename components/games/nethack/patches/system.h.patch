@@ -1,0 +1,14 @@
+diff -Nru NetHack-3.6.7.orig/include/system.h NetHack-3.6.7/include/system.h
+--- NetHack-3.6.7.orig/include/system.h
++++ NetHack-3.6.7/include/system.h
+@@ -59,7 +59,9 @@
+ #define SIG_RET_TYPE void(__cdecl *)(int)
+ #endif
+ #ifndef SIG_RET_TYPE
+-#if defined(NHSTDC) || defined(POSIX_TYPES) || defined(OS2) || defined(__DECC)
++#if defined(POSIX_TYPES) || defined(SVR4) /* handlers get the signal number */
++#define SIG_RET_TYPE void (*)(int)
++#elif defined(NHSTDC) || defined(OS2) || defined(__DECC)
+ #define SIG_RET_TYPE void (*)()
+ #endif
+ #endif

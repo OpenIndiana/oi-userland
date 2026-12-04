@@ -30,6 +30,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		nethack
 COMPONENT_VERSION=	3.6.7
+COMPONENT_REVISION=	1
 COMPONENT_PROJECT_URL=	https://www.nethack.org
 COMPONENT_SRC=		NetHack-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_NAME)-367-src.tgz
