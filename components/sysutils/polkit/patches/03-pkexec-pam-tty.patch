@@ -1,0 +1,40 @@
+illumos pam_unix_session(7) returns PAM_SESSION_ERR when PAM_TTY is not
+set, so pkexec fails with "pam_open_session() failed: Can not make/remove
+entry for session" even after successful authorization.  Set PAM_TTY to
+the controlling terminal, or to "" when pkexec has none (graphical agent).
+
+Upstream issue: https://github.com/polkit-org/polkit/issues/739
+Upstream PR: https://github.com/polkit-org/polkit/pull/744
+
+--- a/src/programs/pkexec.c
++++ b/src/programs/pkexec.c
+@@ -167,6 +167,7 @@
+   pam_handle_t *pam_h;
+   char **envlist;
+   struct pam_conv conversation;
++  const char *tty;
+ 
+   ret = FALSE;
+ 
+@@ -186,6 +187,21 @@
+       goto out;
+     }
+ 
++  /* illumos pam_unix_session refuses to open a session without PAM_TTY;
++   * use the controlling terminal if there is one, "" otherwise.
++   */
++  tty = ttyname (STDIN_FILENO);
++  if (tty == NULL)
++    tty = ttyname (STDOUT_FILENO);
++  if (tty == NULL)
++    tty = ttyname (STDERR_FILENO);
++  rc = pam_set_item (pam_h, PAM_TTY, tty != NULL ? tty : "");
++  if (rc != PAM_SUCCESS)
++    {
++      g_printerr ("pam_set_item(PAM_TTY) failed: %s\n", pam_strerror (pam_h, rc));
++      goto out;
++    }
++
+   /* open a session */
+   rc = pam_open_session (pam_h,
+                          0); /* flags */
