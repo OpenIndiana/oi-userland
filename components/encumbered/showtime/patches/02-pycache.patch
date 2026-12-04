@@ -1,0 +1,24 @@
+Install the Python modules with install_sources(), so that meson
+byte-compiles them (with the installed path, not the DESTDIR one).
+
+Backport of upstream commit bff005ab4d04 ("meson: compile and install
+pycache files", https://gitlab.gnome.org/GNOME/showtime/-/merge_requests/84,
+https://gitlab.gnome.org/GNOME/showtime/-/issues/256), adjusted to the 48.1
+file layout.  Drop it when updating to Showtime 50 or newer.
+
+--- showtime-48.1/showtime/meson.build
++++ showtime-48.1/showtime/meson.build
+@@ -51,5 +51,11 @@
+   configure_file(input: 'shared.py.in', output: 'shared.py', configuration: conf),
+ ]
+ 
+-install_data(showtime_sources, install_dir: moduledir)
+-install_subdir('logging', install_dir: moduledir)
++showtime_logging_sources = [
++  'logging/color_log_formatter.py',
++  'logging/session_file_handler.py',
++  'logging/setup.py',
++]
++
++py_installation.install_sources(showtime_logging_sources, subdir: 'showtime/logging')
++py_installation.install_sources(showtime_sources, subdir: 'showtime')
