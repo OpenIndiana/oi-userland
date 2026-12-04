@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Filter
-HUMAN_VERSION =			1.65
+HUMAN_VERSION =			1.66
 COMPONENT_SUMMARY =		Source Filters
 COMPONENT_CPAN_AUTHOR =		RURBAN
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:cb70da7ae5e19138a0b22fb3b6387c3ae697a3cd3f3f6ecde425152e9124d1e6
+	sha256:7967425c80c5aba27f38dfdbd508744cf30e9841c3b8deb28fa09105b2e7df6e
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
