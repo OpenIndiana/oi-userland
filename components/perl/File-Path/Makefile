@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		File-Path
-HUMAN_VERSION =			2.19
+HUMAN_VERSION =			2.20
 COMPONENT_SUMMARY =		Create or remove directory trees
 COMPONENT_CPAN_AUTHOR =		JKEENAN
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:e3b04ca1e1aa1ce4344907b7476cb8da33f1be603eb01fc5c9efc59d7b8de86d
+	sha256:1dbcd9fcb32042a1deb2f36df3972932bc69f62632bc6d36b856123db613be1a
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
