@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: tox.ini
-collecting ... collected 2047 items
+collecting ... collected 2087 items
 
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa1-INVERTED_EXCLAMATION] PASSED
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa7-SECTION_SIGN] PASSED
@@ -1106,6 +1106,13 @@ tests/test_sgr_state.py::test_propagate_sgr_preserves_embedded_nul[lines0-expect
 tests/test_sgr_state.py::test_propagate_sgr_preserves_embedded_nul[lines1-expected1] PASSED
 tests/test_sgr_state.py::test_propagate_sgr_preserves_embedded_nul[lines2-expected2] PASSED
 tests/test_term_overrides.py::test_resolve_terminal_aliases PASSED
+tests/test_term_overrides.py::test_resolve_terminal_enq_software_name[PuTTY-putty] PASSED
+tests/test_term_overrides.py::test_resolve_terminal_enq_software_name[GUACAMOLE-guacamole] PASSED
+tests/test_term_overrides.py::test_resolve_terminal_enq_software_name[Extraterm-extraterm] PASSED
+tests/test_term_overrides.py::test_resolve_terminal_rejects_raw_enq_response[Extraterm 0.81.4] PASSED
+tests/test_term_overrides.py::test_resolve_terminal_rejects_raw_enq_response[>|Extraterm] PASSED
+tests/test_term_overrides.py::test_resolve_terminal_rejects_raw_enq_response[\x1bP>|GUACAMOLE\x1b\\] PASSED
+tests/test_term_overrides.py::test_wcstwidth_enq_software_name PASSED
 tests/test_term_overrides.py::test_resolve_terminal_unknown PASSED
 tests/test_term_overrides.py::test_resolve_terminal_auto_detect PASSED
 tests/test_term_overrides.py::test_wcswidth_no_override PASSED
@@ -1683,14 +1690,36 @@ tests/test_textwrap.py::test_wrap_uax14_no_break[aaa\ufeffbbb] PASSED
 tests/test_textwrap.py::test_wrap_soft_hyphen_break_opportunity PASSED
 tests/test_textwrap.py::test_wrap_line_break_ascii_opt_out PASSED
 tests/test_textwrap.py::test_wrap_invalid_line_break PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\nb-expected0] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\nb-expected1] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\rb-expected2] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\nb-expected3] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2028b-expected4] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2029b-expected5] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected6] PASSED
-tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected7] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\nb-expected0-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\nb-expected0-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\nb-expected1-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\nb-expected1-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\rb-expected2-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\rb-expected2-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x0bb-expected3-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x0bb-expected3-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x0cb-expected4-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x0cb-expected4-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x85b-expected5-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x85b-expected5-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\nb-expected6-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\nb-expected6-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2028b-expected7-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2028b-expected7-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2029b-expected8-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\u2029b-expected8-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected9-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected9-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected10-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected10-strict] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\nb] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\rb] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\r\nb] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\x0bb] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\x0cb] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\x85b] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_unicode_separators_do_not_raise[a\u2028b] PASSED
+tests/test_textwrap.py::test_wrap_ascii_strict_unicode_separators_do_not_raise[a\u2029b] PASSED
 tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\x85b-expected0] PASSED
 tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\u2028b-expected1] PASSED
 tests/test_textwrap.py::test_wrap_unicode_mandatory_breaks_collapse_by_default[a\u2029b-expected2] PASSED
@@ -1780,6 +1809,17 @@ tests/test_textwrap.py::test_wrap_virama_conjunct_known_limitation[\u0d9a\u0dca\
 tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[ hello] PASSED
 tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[  hello] PASSED
 tests/test_textwrap.py::test_wrap_drops_leading_whitespace_only_lines[    hello] PASSED
+tests/test_textwrap.py::test_wrap_drops_trailing_space_before_style[True-expected0-unicode] PASSED
+tests/test_textwrap.py::test_wrap_drops_trailing_space_before_style[True-expected0-ascii] PASSED
+tests/test_textwrap.py::test_wrap_drops_trailing_space_before_style[False-expected1-unicode] PASSED
+tests/test_textwrap.py::test_wrap_drops_trailing_space_before_style[False-expected1-ascii] PASSED
+tests/test_textwrap.py::test_wrap_keeps_trailing_space_when_requested[True-unicode] PASSED
+tests/test_textwrap.py::test_wrap_keeps_trailing_space_when_requested[True-ascii] PASSED
+tests/test_textwrap.py::test_wrap_keeps_trailing_space_when_requested[False-unicode] PASSED
+tests/test_textwrap.py::test_wrap_keeps_trailing_space_when_requested[False-ascii] PASSED
+tests/test_textwrap.py::test_wrap_keeps_sequence_only_input[True-\x1b[31m\x1b[0m] PASSED
+tests/test_textwrap.py::test_wrap_keeps_sequence_only_input[False-\x1b[31m] PASSED
+tests/test_textwrap.py::test_wrap_keeps_style_after_word_without_trailing_space PASSED
 tests/test_textwrap.py::test_iter_graphemes_import_error_fallback PASSED
 tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[True-\x1b[31m a\x1b[0m] PASSED
 tests/test_textwrap.py::test_wrap_preserves_color_after_dropped_leading_space[True-\x1b[31m a-b\x1b[0m] PASSED
@@ -2058,6 +2098,6 @@ wcwidth/textwrap.py::wcwidth.textwrap.wrap PASSED
 
 - generated xml file: $(@D)/.tox/results.py$(PYV).xml -
 ============================= slowest 10 durations =============================
-======== 2034 passed, 13 skipped ========
+======== 2074 passed, 13 skipped ========
   py$(PYV): OK
   congratulations :)
