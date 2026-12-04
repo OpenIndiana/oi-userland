@@ -30,14 +30,14 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= erlang
-COMPONENT_VERSION= 28.5
+COMPONENT_VERSION= 29.1.3
 COMPONENT_VERSION_SHORT= $(shell echo $(COMPONENT_VERSION) | cut -d'.' -f1-2)
 COMPONENT_SUMMARY= Erlang programming language and OTP libraries
 COMPONENT_PROJECT_URL= https://erlang.org/
 COMPONENT_SRC_NAME= otp_src
 COMPONENT_SRC= $(COMPONENT_SRC_NAME)_$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE= ${COMPONENT_SRC}.tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:2c7e8ca23e6864eb20eff5d44738bfa123aed8cd21ed6d98e533d751eee28d9c
+COMPONENT_ARCHIVE_HASH= sha256:44d8ee7f0964537ddb328fe2f6307d3338c3fdd1b2826938d490907771ba70d2
 COMPONENT_ARCHIVE_URL= https://github.com/erlang/otp/releases/download/OTP-${COMPONENT_VERSION}/${COMPONENT_ARCHIVE}
 COMPONENT_FMRI= runtime/erlang
 COMPONENT_CLASSIFICATION= Development/Other Languages
@@ -48,13 +48,19 @@ COMPONENT_LICENSE_FILE= LICENSE.txt
 COMPONENT_NAME_1= otp_doc_man
 COMPONENT_SRC_1= $(COMPONENT_NAME_1)_$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE_1= $(COMPONENT_SRC_1).tar.gz
-COMPONENT_ARCHIVE_HASH_1= sha256:0e062da36709c3cd095bcf1cbb21d3512518cf74dce7fec07cfe980485c29acf
+COMPONENT_ARCHIVE_HASH_1= sha256:551f5c02eac10f4c670584b738981dfeaaf558000e67842ba8b39c051ccaaf34
 COMPONENT_ARCHIVE_URL_1= https://github.com/erlang/otp/releases/download/OTP-$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE_1)
 UNPACK_ARGS_1= -r $(COMPONENT_SRC_1)
 
 include $(WS_MAKE_RULES)/common.mk
 
-COMPONENT_POST_UNPACK_ACTION= ( $(RM) -r $(COMPONENT_SRC)/lib/wx )
+# OTP 29 tracks the dependency of debugger/et/observer/reltool on
+# lib/wx/include/wx.hrl (via make/dep.mk), so the wx sources must stay in the
+# source tree. The wx application itself is not built: lib/Makefile filters the
+# applications named in SKIP_APPLICATIONS out of SUB_DIRECTORIES, and a
+# command-line variable takes precedence over that assignment.
+COMPONENT_BUILD_ARGS += SKIP_APPLICATIONS=wx
+COMPONENT_INSTALL_ARGS += SKIP_APPLICATIONS=wx
 
 # Fix 64-bit linking.
 LDFLAGS += $(CC_BITS)

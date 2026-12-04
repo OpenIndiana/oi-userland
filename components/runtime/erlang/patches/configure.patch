@@ -1,7 +1,7 @@
---- otp_src_28.0.1/lib/crypto/configure.orig
-+++ otp_src_28.0.1/lib/crypto/configure
-@@ -6926,21 +6926,8 @@
- 
+--- otp_src_29.1.3/lib/crypto/configure.orig	2026-11-23 21:09:04.000000000 +0100
++++ otp_src_29.1.3/lib/crypto/configure	2026-12-04 22:56:18.262568230 +0100
+@@ -6934,21 +6934,7 @@
+ fi
  
  
 -std_ssl_locations="\
@@ -20,11 +20,10 @@
 -/usr/ssl \
 -/"
 +std_ssl_locations="/usr"
-+
  
  
  # Check whether --with-ssl was given.
-@@ -7076,7 +7063,7 @@
+@@ -7083,7 +7069,7 @@
  # Setup subdirectories to search in...
  search_subdirs="lib"
  if test "$ac_cv_sizeof_void_p" = "8"; then
@@ -33,7 +32,7 @@
  else
     search_subdirs="$search_subdirs lib32 lib/32"
  fi
-@@ -8618,7 +8605,7 @@
+@@ -8671,7 +8657,7 @@
                        # If none of the above links, we skip runtime
                        # library path...
                        #
@@ -42,19 +41,11 @@
  
                            ded_ld_rpath="$ded_ld_rflg$SSL_RUNTIME_LIBDIR"
                            rpath="$SSL_RUNTIME_LIBDIR"
---- otp_src_28.0.1/lib/crypto/configure.ac.orig
-+++ otp_src_28.0.1/lib/crypto/configure.ac
-@@ -59,6 +59,7 @@
- LM_WINDOWS_ENVIRONMENT
- 
- ERL_DED
-+DED_EXT=so
- 
- AC_MSG_CHECKING([for multiarch directory])
- multiarch_dir=
-@@ -86,21 +87,7 @@
- 
- AC_CHECK_SIZEOF(void *)
+--- otp_src_29.1.3/erts/crypto.ac.orig	2026-11-23 21:09:04.000000000 +0100
++++ otp_src_29.1.3/erts/crypto.ac	2026-12-04 22:56:18.262737448 +0100
+@@ -51,21 +51,7 @@
+ dnl If set to --with-ssl=PATH we use that path as the prefix, i.e. we
+ dnl use "PATH/include" and "PATH/lib".
  
 -std_ssl_locations="\
 -/usr/local \
@@ -75,7 +66,7 @@
  			
  AC_ARG_WITH(ssl,
  AS_HELP_STRING([--with-ssl=PATH], [base location of OpenSSL include and lib directories])
-@@ -400,7 +387,7 @@
+@@ -383,7 +369,7 @@
  # Setup subdirectories to search in...
  search_subdirs="lib"
  if test "$ac_cv_sizeof_void_p" = "8"; then
@@ -84,7 +75,7 @@
  else
     search_subdirs="$search_subdirs lib32 lib/32"
  fi
-@@ -752,7 +739,7 @@
+@@ -735,7 +721,7 @@
                        # If none of the above links, we skip runtime
                        # library path...
                        #

@@ -1,0 +1,11 @@
+--- otp_src_29.1.3/erts/emulator/nifs/common/prim_tty_nif.c.orig
++++ otp_src_29.1.3/erts/emulator/nifs/common/prim_tty_nif.c
+@@ -892,7 +892,7 @@
+ #endif
+ static unsigned char *tputs_buffer;
+ 
+-#if defined(__sun) && defined(__SVR4) /* Solaris */
++#if defined(__sun) && defined(__SVR4) && !defined(__illumos__) /* Solaris */
+ static int tty_puts_putc(char c) {
+ #else
+ static int tty_puts_putc(int c) {
