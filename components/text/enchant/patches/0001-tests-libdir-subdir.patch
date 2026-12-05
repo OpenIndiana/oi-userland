@@ -1,0 +1,23 @@
+tests: always compute libdir_subdir from libdir
+
+The test harness installs the mock provider modules into
+$(libdir_subdir)/enchant-$(ENCHANT_MAJOR_VERSION) (see CopyProvider() in
+tests/EnchantBrokerTestFixture.h) while libenchant looks for them in
+relocate(PKGLIBDIR + "-2").  With the fallback value "lib" the two
+directories differ on a 64-bit illumos build (libdir = /usr/lib/amd64), so
+no provider is ever found and main.test crashes with
+"enchant_dict_add: assertion 'self != NULL' failed".
+
+--- enchant-2.8.21/tests/Makefile.am
++++ enchant-2.8.21/tests/Makefile.am
+@@ -12,11 +12,7 @@
+ # along with this program; if not, see <https://www.gnu.org/licenses/>.
+ 
+ # Get libdir suffix
+-if GNU_MAKE
+ libdir_subdir=$(shell echo "$(libdir)" | sed -e 's|^$(exec_prefix)/||' | sed -e 's|^/||')
+-else
+-libdir_subdir=lib
+-endif
+ 
+ AM_CPPFLAGS = -I$(top_srcdir)/lib $(GLIB_CFLAGS) -DENCHANT_MAJOR_VERSION=\"@ENCHANT_MAJOR_VERSION@\"
