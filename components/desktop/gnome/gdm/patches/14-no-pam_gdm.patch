@@ -1,0 +1,19 @@
+Do not build pam_gdm: it is a Linux-PAM module (it needs
+<security/pam_ext.h>, <security/pam_modutil.h> and the kernel keyring)
+that passes a disk unlock password on to the login.  illumos PAM has none
+of these.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0021-bypass-pam_gdm.patch
+Not for upstream.
+
+--- gdm-45.0.1/meson.build.orig
++++ gdm-45.0.1/meson.build
+@@ -247,7 +247,6 @@
+ subdir('daemon')
+ subdir('libgdm')
+ subdir('utils')
+-subdir('pam_gdm')
+ subdir('po')
+ if libcheck_dep.found()
+   subdir('tests')

@@ -1,0 +1,27 @@
+gdm sets PAM_TTY only in set_up_for_current_vt(), which it calls only
+when logind says that seat0 has VTs.  illumos' pam_unix_session refuses a
+session without PAM_TTY ("Can not make/remove entry for session"), and the
+greeter then never starts ("Session never registered").  Without logind,
+set PAM_TTY, XDISPLAY and XAUTHDATA from ConsoleKit's display device for
+every session that reuses the VT.
+
+OpenIndiana only (without logind); not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -2732,6 +2732,15 @@
+         g_assert (worker->state == GDM_SESSION_WORKER_STATE_ACCOUNT_DETAILS_SAVED);
+         g_assert (geteuid () == 0);
+ 
++#ifndef WITH_SYSTEMD
++        /* illumos: no logind to report VTs on "seat0"; the display device
++         * comes from ConsoleKit, and pam_unix_session needs it as PAM_TTY. */
++        if (worker->display_mode == GDM_SESSION_DISPLAY_MODE_REUSE_VT &&
++            !set_up_for_current_vt (worker, error)) {
++                return FALSE;
++        }
++#endif
++
+         if (g_strcmp0 (worker->display_seat_id, "seat0") == 0 && worker->seat0_has_vts) {
+                 switch (worker->display_mode) {
+                 case GDM_SESSION_DISPLAY_MODE_REUSE_VT:
