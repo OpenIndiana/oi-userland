@@ -1,0 +1,51 @@
+The tests that need localsearch's test sandbox are disabled upstream
+(tracker_tests = []), but meson still stops when the localsearch command
+is not found.  Look for it only when there are such tests, so the other
+tests can run without localsearch.
+
+Upstream treats localsearch as a required dependency:
+https://gitlab.gnome.org/GNOME/nautilus/-/issues/943
+
+--- nautilus-47.6/test/automated/displayless/meson.build.orig
++++ nautilus-47.6/test/automated/displayless/meson.build
+@@ -1,17 +1,3 @@
+-trackertestutils = dependency('tracker-testutils-3.0', required: false)
+-
+-if not trackertestutils.found()
+-  tracker_sandbox = find_program('localsearch')
+-  subcommand = ['test-sandbox']
+-else
+-   tracker_sandbox = find_program(trackertestutils.get_pkgconfig_variable('command'))
+-   subcommand = []
+-endif
+-
+-if not tracker_sandbox.found()
+-  error('Either tracker-testutils-3.0 dependency or localsearch command are necessary')
+-endif
+-
+ tests = [
+   ['test-directory', [
+     'test-directory.c'
+@@ -67,6 +53,22 @@
+ # within the sandbox are resolved
+ tracker_tests = []
+ 
++if tracker_tests.length() > 0
++  trackertestutils = dependency('tracker-testutils-3.0', required: false)
++
++  if not trackertestutils.found()
++    tracker_sandbox = find_program('localsearch')
++    subcommand = ['test-sandbox']
++  else
++     tracker_sandbox = find_program(trackertestutils.get_pkgconfig_variable('command'))
++     subcommand = []
++  endif
++
++  if not tracker_sandbox.found()
++    error('Either tracker-testutils-3.0 dependency or localsearch command are necessary')
++  endif
++endif
++
+ foreach t: tests
+   test(
+     t[0],
