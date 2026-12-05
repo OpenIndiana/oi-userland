@@ -49,6 +49,11 @@ CONFIGURE_OPTIONS +=	-Dpython.purelibdir=$(PYTHON_VENDOR_PACKAGES)
 # the blueprint UI files
 REQUIRED_PACKAGES += developer/blueprint-compiler
 
+# Manually added build dependencies
+# see meson.build
+REQUIRED_PACKAGES += library/desktop/gtk4
+REQUIRED_PACKAGES += library/desktop/libadwaita
+
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/pygobject
 REQUIRED_PACKAGES.python += runtime/python
