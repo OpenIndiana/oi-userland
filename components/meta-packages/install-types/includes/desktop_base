@@ -1,0 +1,113 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+#
+# Copyright 2025 Klaus Ziegler
+# Copyright 2026 isoriano1968
+#
+
+#
+# The system part of a graphical desktop, independent of the desktop
+# environment: the X server and its drivers, D-Bus, ConsoleKit, fonts,
+# sound, printing, removable media and the freedesktop.org services and data
+# that GTK applications and the session read at run time.  Every desktop
+# install type includes this; the applications are in desktop_apps.
+#
+
+# X server, input and video drivers, keyboard maps, core fonts and cursors.
+# desktop-startup delivers the Xsession scripts the display managers run;
+# they call xrdb, xset and the other server utilities.
+depend type=require fmri=driver/graphics/av1394
+depend type=require fmri=driver/graphics/dcam1394
+depend type=require fmri=driver/graphics/dcam1394/devfsadm-dcam1394
+depend type=require fmri=driver/graphics/usbvc
+depend type=require fmri=service/opengl/ogl-select
+depend type=require fmri=system/display-manager/desktop-startup
+depend type=require fmri=system/font/xorg/iso8859-1
+depend type=require fmri=system/font/xorg/xorg-core
+depend type=require fmri=system/keyboard/kbd_mode
+depend type=require fmri=terminal/fbconsole
+depend type=require fmri=x11/compatibility/links-svid
+depend type=require fmri=x11/compatibility/links-xorg
+depend type=require fmri=x11/data/xcursor-themes
+depend type=require fmri=x11/font-utilities
+depend type=require fmri=x11/iceauth
+depend type=require fmri=x11/keyboard/data-xkb
+depend type=require fmri=x11/keyboard/xkb-utilities
+depend type=require fmri=x11/keyboard/xkbcomp
+depend type=require fmri=x11/server/xorg
+depend type=require fmri=x11/server/xorg/driver/xorg-input-hotkey
+depend type=require fmri=x11/server/xorg/driver/xorg-input-keyboard
+depend type=require fmri=x11/server/xorg/driver/xorg-input-mouse
+depend type=require fmri=x11/server/xorg/driver/xorg-input-synaptics
+depend type=require fmri=x11/server/xorg/driver/xorg-video
+depend type=require fmri=x11/server/xserver-common
+depend type=require fmri=x11/session/sessreg
+depend type=require fmri=x11/session/winsysck
+depend type=require fmri=x11/session/xauth
+depend type=require fmri=x11/session/xinit
+depend type=require fmri=x11/trusted/libxtsol
+depend type=require fmri=x11/x11-server-utilities
+
+# Session services: D-Bus for X sessions, ConsoleKit for seats and device
+# access, the keyring, GIO's virtual file systems and TLS, removable media
+# (HAL) and the desktop caches (icons, MIME types, GSettings schemas).
+depend type=require fmri=gnome/gnome-keyring
+depend type=require fmri=library/glib-networking
+depend type=require fmri=library/gnome/gvfs
+depend type=require fmri=library/xdg/consolekit
+depend type=require fmri=service/gnome/desktop-cache
+depend type=require fmri=service/storage/media-volume-manager
+depend type=require fmri=system/library/dbus/dbus-x11
+depend type=require fmri=system/network/avahi
+
+# freedesktop.org base: menus, MIME and user directories, the fallback icon
+# theme and the event sound theme (Ogg Vorbis files, hence libogg and
+# libvorbis).  GTK 3 is the toolkit of every current desktop on OpenIndiana.
+depend type=require fmri=desktop/xdg/xdg-user-dirs-gtk
+depend type=require fmri=desktop/xdg/xdg-utils
+depend type=require fmri=gnome/theme/hicolor-icon-theme
+depend type=require fmri=gnome/theme/sound/xdg-sound-theme
+depend type=require fmri=library/desktop/desktop-file-utils
+depend type=require fmri=library/desktop/gtk3
+depend type=require fmri=library/libogg
+depend type=require fmri=library/libvorbis
+depend type=require fmri=library/xdg/xdg-user-dirs
+
+# Sound: the mixer utilities and the audio drivers.
+depend type=require fmri=audio/audio-utilities
+depend type=require fmri=driver/audio/audiols
+depend type=require fmri=driver/audio/audiop16x
+
+# Text fonts with a wide character coverage, and the input method framework
+# that GTK and GNOME Shell use for every keyboard layout.
+depend type=require fmri=system/font/truetype/dejavu
+depend type=require fmri=system/font/truetype/liberation
+depend type=require fmri=system/input-method/ibus
+
+# Printing: CUPS, the Ghostscript filter and fonts, and the printer drivers.
+depend type=require fmri=print/cups
+depend type=require fmri=print/filter/ghostscript
+depend type=require fmri=print/filter/ghostscript/fonts/gnu-gs-fonts-other
+depend type=require fmri=print/filter/ghostscript/fonts/gnu-gs-fonts-std
+depend type=require fmri=print/filter/gutenprint
+depend type=require fmri=print/filter/hplip
+
+# The user environment that OpenIndiana's documentation and the default
+# PATH (/usr/gnu/bin first) assume on a desktop: sudo and the GNU tools.
+depend type=require fmri=archiver/gnu-tar
+depend type=require fmri=file/gnu-coreutils
+depend type=require fmri=file/gnu-findutils
+depend type=require fmri=security/sudo
+depend type=require fmri=shell/which
+depend type=require fmri=text/gawk
+depend type=require fmri=text/gnu-diffutils
+depend type=require fmri=text/gnu-grep
+depend type=require fmri=text/gnu-sed
