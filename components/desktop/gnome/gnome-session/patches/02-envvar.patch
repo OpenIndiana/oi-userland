@@ -1,0 +1,32 @@
+Set GNOME_DESKTOP_SESSION_ID in the session environment.
+
+Upstream removed the variable in 3.29.90 (commit 00e0e622,
+https://bugzilla.gnome.org/show_bug.cgi?id=790387), after a first removal
+in 3.27 had been reverted.  Keep setting it, with the value it had before.
+
+On OpenIndiana the only remaining consumer is OpenJDK 8
+(runtime/java/openjdk8): jdk/src/solaris/native/java/lang/java_props_md.c
+sets sun.desktop=gnome only when GNOME_DESKTOP_SESSION_ID is set, which
+selects the GTK look and feel and the GNOME tray check.  Newer JDKs fall
+back to XDG_CURRENT_DESKTOP since JDK-8247753, which was never backported
+to 8u.  This patch can be dropped once openjdk8 carries that backport.
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-session/patches/09-envvar.patch
+
+Upstream status: not for upstream (removed on purpose upstream).
+
+--- gnome-session-45.0/gnome-session/main.c.orig
++++ gnome-session-45.0/gnome-session/main.c
+@@ -622,6 +622,11 @@
+                 g_free (ibus_path);
+         }
+ 
++        /* Some third-party programs rely on GNOME_DESKTOP_SESSION_ID to
++         * detect if GNOME is running. We keep this for compatibility reasons.
++         */
++        gsm_util_setenv ("GNOME_DESKTOP_SESSION_ID", "this-is-deprecated");
++
+         /* We want to use the GNOME menus which has the designed categories.
+          */
+         gsm_util_setenv ("XDG_MENU_PREFIX", "gnome-");

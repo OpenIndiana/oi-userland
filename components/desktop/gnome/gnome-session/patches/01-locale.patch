@@ -1,0 +1,42 @@
+Start the session in a UTF-8 locale.
+
+gnome-session.in exports the region from the GSettings key
+org.gnome.system.locale region as LC_NUMERIC, LC_TIME and the other format
+categories.  Upstream expects the system (on Linux, systemd) to have set a
+UTF-8 locale before the session starts, and supports UTF-8 locales only.
+On OpenIndiana nothing does that: when LANG is unset the session runs in
+the C locale, and GNOME applications that need UTF-8 fail (gnome-terminal
+does not start).
+
+Map the region to its UTF-8 variant (C, POSIX, an empty or unknown region
+to C.UTF-8) and set LANG to it when LANG is unset.
+
+Taken from Oracle's solaris-userland (Solaris 11.4 ships the same
+gnome-session 45.0):
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-session/patches/05-locale.patch
+
+Upstream status: not for upstream (upstream supports UTF-8 locales only).
+
+--- gnome-session-45.0/gnome-session/gnome-session.in.orig
++++ gnome-session-45.0/gnome-session/gnome-session.in
+@@ -17,6 +17,20 @@
+ REGION=${SETTING#\'}
+ REGION=${REGION%\'}
+ 
++# Ensure GNOME is started in a UTF-8 locale
++case "${REGION}" in
++    *.UTF-8*)	;;
++    C|POSIX)	REGION="C.UTF-8" ;;
++    *.*@*)	REGION="${REGION/.*@/.UTF-8@}" ;;
++    *.*)	REGION="${REGION/%.*/.UTF-8}" ;;
++    *_*)	REGION="${REGION}.UTF-8" ;;
++    *)		REGION="C.UTF-8" ;;
++esac
++
++if [ -z "$LANG" ]; then
++  export LANG="$REGION"
++fi
++
+ if [ -n "$REGION" ]; then
+   unset LC_TIME LC_NUMERIC LC_MONETARY LC_MEASUREMENT LC_PAPER
+ 

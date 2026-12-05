@@ -1,0 +1,23 @@
+Start GNOME Shell with MUTTER_SYNC=1.
+
+MUTTER_SYNC=1 makes mutter use its X11 connection synchronously.  Oracle
+set it in Solaris after the update to mutter and GNOME Shell 3.38, where
+windows sometimes stopped redrawing (seen with xterm while scrolling; the
+same symptom as https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/3369),
+and still sets it with mutter 45, because the stalls were still seen
+without it.  OpenIndiana runs the same mutter 45, on X11 only.
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-session/patches/12-34592575.patch
+
+Upstream status: not for upstream (a workaround, not a fix).
+
+--- gnome-session-45.0/gnome-session/gnome-session.in.orig
++++ gnome-session-45.0/gnome-session/gnome-session.in
+@@ -50,4 +50,6 @@
+   fi
+ fi
+ 
++export MUTTER_SYNC=1 
++
+ exec @libexecdir@/gnome-session-binary "$@"
