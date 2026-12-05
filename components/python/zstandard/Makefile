@@ -19,39 +19,20 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		zstandard
-HUMAN_VERSION =			0.25.0
-COMPONENT_REVISION =		1
+HUMAN_VERSION =			0.26.0
 COMPONENT_SUMMARY =		Zstandard bindings for Python
 COMPONENT_PROJECT_URL =		https://github.com/indygreg/python-zstandard
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:7713e1179d162cf5c7906da876ec2ccb9c3a9dcbdffef0cc7f70c3667a205f0b
+	sha256:f8512a3ab00919f3a0352a02478b342bf33f6e71909a07e68a30a87b16c96471
 COMPONENT_LICENSE =		BSD-3-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
 TEST_STYLE = pytest
 
-include $(WS_MAKE_RULES)/common.mk
+# Python 3.9 is not supported by zstandard >= 0.26.0
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
-#
-# Tests are run from build directory that contains cloned copy of sdist.  We
-# try to ask Python to find tested modules in the proto area (the PYTHONPATH is
-# set accordingly), but Python (< 3.11) always adds the current directory to
-# sys.path and there is no known (simple) way how to avoid that.  Except -I,
-# but that would cause Python to ignore PYTHONPATH too so we would not have
-# access to the proto area either.  The -P option together with PYTHONSAFEPATH
-# environment variable were added to Python 3.11 only so we cannot use them yet
-# for all Python versions we support.
-#
-# Since sdist for this project contains the main module in the top-level
-# directory we cannot force Python to skip it.  But, unfortunately, this module
-# does not contain built dynamic libraries, so Python cannot find them while
-# testing.
-#
-# To workaround this we rename the main module in the build directory during
-# testing so Python will need to defer to PYTHONPATH.
-#
-COMPONENT_PRE_TEST_ACTION +=	$(MV) $(@D)/zstandard $(@D)/zstandard-RENAMED ;
-COMPONENT_POST_TEST_ACTION +=	$(MV) $(@D)/zstandard-RENAMED $(@D)/zstandard ;
+include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += system/library
