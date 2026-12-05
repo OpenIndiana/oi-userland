@@ -1,0 +1,264 @@
+Build without UDisks and gudev, which OpenIndiana does not have.
+- About: the disk capacity shows "Unknown" and the memory size comes from
+  libgtop, as when these lookups fail.
+- Mouse & Touchpad: gsd-device-manager finds input devices through udev
+  only; without gudev, list the X server's pointing devices through
+  XInput 2 instead, a device with a touchpad property counting as a
+  touchpad.  Without this the panel finds no mouse and hides its settings.
+
+OpenIndiana-specific: upstream has no code for systems without udev
+(https://gitlab.gnome.org/GNOME/gnome-control-center/-/issues/606).
+
+--- gnome-control-center-45.5/meson.build.orig
++++ gnome-control-center-45.5/meson.build
+@@ -178,7 +178,12 @@
+ pulse_dep = dependency('libpulse', version: pulse_req_version)
+ pulse_mainloop_dep = dependency('libpulse-mainloop-glib', version: pulse_req_version)
+ upower_glib_dep = dependency('upower-glib', version: '>= 0.99.8')
+-gudev_dep = dependency('gudev-1.0', version: '>= 232')
++gudev_dep = dependency('gudev-1.0', version: '>= 232', required: false)
++config_h.set('HAVE_GUDEV', gudev_dep.found(),
++              description: 'Define to 1 if gudev is available')
++udisks2_dep = dependency('udisks2', version: '>= 2.8.2', required: false)
++config_h.set('HAVE_UDISKS', udisks2_dep.found(),
++              description: 'Define to 1 if UDisks is available')
+ x11_dep = dependency('x11', version: '>= 1.8')
+ xi_dep = dependency('xi', version: '>= 1.2')
+ epoxy_dep = dependency('epoxy')
+--- gnome-control-center-45.5/panels/common/gsd-device-manager.c.orig
++++ gnome-control-center-45.5/panels/common/gsd-device-manager.c
+@@ -22,7 +22,9 @@
+ #include "config.h"
+ 
+ #include <string.h>
++#ifdef HAVE_GUDEV
+ #include <gudev/gudev.h>
++#endif
+ 
+ #include "gsd-device-manager.h"
+ #include "gsd-common-enums.h"
+@@ -31,6 +33,7 @@
+ 
+ #ifdef GDK_WINDOWING_X11
+ #include <gdk/x11/gdkx.h>
++#include <X11/extensions/XInput2.h>
+ #endif
+ #ifdef GDK_WINDOWING_WAYLAND
+ #include <gdk/wayland/gdkwayland.h>
+@@ -54,7 +57,9 @@
+ {
+         GObject parent_instance;
+ 	GHashTable *devices;
++#ifdef HAVE_GUDEV
+ 	GUdevClient *udev_client;
++#endif
+ } GsdDeviceManagerPrivate;
+ 
+ enum {
+@@ -75,6 +80,7 @@
+ 	N_SIGNALS
+ };
+ 
++#ifdef HAVE_GUDEV
+ /* Index matches GsdDeviceType */
+ const gchar *udev_ids[] = {
+ 	"ID_INPUT_MOUSE",
+@@ -84,6 +90,7 @@
+ 	"ID_INPUT_TOUCHSCREEN",
+ 	"ID_INPUT_TABLET_PAD",
+ };
++#endif
+ 
+ static guint signals[N_SIGNALS] = { 0 };
+ 
+@@ -274,7 +281,9 @@
+         GsdDeviceManagerPrivate *priv = gsd_device_manager_get_instance_private (manager);
+ 
+ 	g_hash_table_destroy (priv->devices);
++#ifdef HAVE_GUDEV
+ 	g_object_unref (priv->udev_client);
++#endif
+ 
+ 	G_OBJECT_CLASS (gsd_device_manager_parent_class)->finalize (object);
+ }
+@@ -372,6 +381,7 @@
+ 			      GSD_TYPE_DEVICE | G_SIGNAL_TYPE_STATIC_SCOPE);
+ }
+ 
++#ifdef HAVE_GUDEV
+ static GsdDeviceType
+ udev_device_get_device_type (GUdevDevice *device)
+ {
+@@ -487,18 +497,88 @@
+ 	}
+ }
+ 
++#elif defined(GDK_WINDOWING_X11)
++static gboolean
++xdevice_has_property (Display     *xdisplay,
++		      int          deviceid,
++		      const gchar *property_name)
++{
++	Atom property, *properties;
++	gboolean found = FALSE;
++	int i, n_properties;
++
++	property = XInternAtom (xdisplay, property_name, True);
++	if (property == None)
++		return FALSE;
++
++	properties = XIListProperties (xdisplay, deviceid, &n_properties);
++	for (i = 0; i < n_properties; i++) {
++		if (properties[i] == property)
++			found = TRUE;
++	}
++	XFree (properties);
++
++	return found;
++}
++
++/* Without udev, list the pointing devices the X server has */
++static void
++add_x11_devices (GsdDeviceManager *manager)
++{
++	GsdDeviceManagerPrivate *priv = gsd_device_manager_get_instance_private (manager);
++	GdkDisplay *display = gdk_display_get_default ();
++	Display *xdisplay;
++	XIDeviceInfo *info;
++	int i, n_devices;
++
++	if (!GDK_IS_X11_DISPLAY (display))
++		return;
++
++	xdisplay = gdk_x11_display_get_xdisplay (display);
++	info = XIQueryDevice (xdisplay, XIAllDevices, &n_devices);
++	if (!info)
++		return;
++
++	for (i = 0; i < n_devices; i++) {
++		GsdDeviceType type = GSD_DEVICE_TYPE_MOUSE;
++		GsdDevice *device;
++
++		if (info[i].use != XISlavePointer ||
++		    strstr (info[i].name, "XTEST") != NULL)
++			continue;
++
++		if (xdevice_has_property (xdisplay, info[i].deviceid, "libinput Tapping Enabled") ||
++		    xdevice_has_property (xdisplay, info[i].deviceid, "Synaptics Off"))
++			type = GSD_DEVICE_TYPE_TOUCHPAD;
++
++		device = g_object_new (GSD_TYPE_DEVICE,
++				       "name", info[i].name,
++				       "type", type,
++				       NULL);
++		g_hash_table_insert (priv->devices,
++				     g_strdup_printf ("xinput-%d", info[i].deviceid),
++				     device);
++	}
++
++	XIFreeDeviceInfo (info);
++}
++#endif
++
+ static void
+ gsd_device_manager_init (GsdDeviceManager *manager)
+ {
+         GsdDeviceManagerPrivate *priv = gsd_device_manager_get_instance_private (manager);
++#ifdef HAVE_GUDEV
+ 	const gchar *subsystems[] = { "input", NULL };
+ 	g_autoptr(GList) devices = NULL;
+ 	GList *l;
++#endif
+ 
+ 	priv->devices = g_hash_table_new_full (g_str_hash, g_str_equal,
+ 					       (GDestroyNotify) g_free,
+ 					       (GDestroyNotify) g_object_unref);
+ 
++#ifdef HAVE_GUDEV
+ 	priv->udev_client = g_udev_client_new (subsystems);
+ 	g_signal_connect (priv->udev_client, "uevent",
+ 			  G_CALLBACK (udev_event_cb), manager);
+@@ -512,6 +592,9 @@
+ 		if (device_is_evdev (device))
+ 			add_device (manager, device);
+ 	}
++#elif defined(GDK_WINDOWING_X11)
++	add_x11_devices (manager);
++#endif
+ }
+ 
+ GsdDeviceManager *
+--- gnome-control-center-45.5/panels/common/meson.build.orig
++++ gnome-control-center-45.5/panels/common/meson.build
+@@ -96,7 +96,10 @@
+ 
+ sources = common_sources + files(gsd_sources)
+ 
+-deps = common_deps + [ gudev_dep ]
++deps = common_deps
++if gudev_dep.found()
++  deps += gudev_dep
++endif
+ 
+ libdevice = static_library(
+   'device',
+--- gnome-control-center-45.5/panels/info-overview/cc-system-details-window.c.orig
++++ gnome-control-center-45.5/panels/info-overview/cc-system-details-window.c
+@@ -33,8 +33,12 @@
+ #include <glibtop/mountlist.h>
+ #include <glibtop/mem.h>
+ #include <glibtop/sysinfo.h>
++#ifdef HAVE_UDISKS
+ #include <udisks/udisks.h>
++#endif
++#ifdef HAVE_GUDEV
+ #include <gudev/gudev.h>
++#endif
+ 
+ #include <gdk/gdk.h>
+ 
+@@ -348,6 +352,7 @@
+ char *
+ get_primary_disk_info (void)
+ {
++#ifdef HAVE_UDISKS
+   g_autoptr(UDisksClient) client = NULL;
+   GDBusObjectManager *manager;
+   g_autolist(GDBusObject) objects = NULL;
+@@ -386,6 +391,7 @@
+ 
+   if (total_size > 0)
+       return g_format_size (total_size);
++#endif
+ 
+   return NULL;
+ }
+@@ -647,6 +653,7 @@
+ guint64
+ get_ram_size_dmi (void)
+ {
++#ifdef HAVE_GUDEV
+   g_autoptr(GUdevClient) client = NULL;
+   g_autoptr(GUdevDevice) dmi = NULL;
+   const gchar * const subsystems[] = {"dmi", NULL };
+@@ -666,6 +673,9 @@
+     ram_total += g_udev_device_get_property_as_uint64 (dmi, prop);
+   }
+   return ram_total;
++#else
++  return 0;
++#endif
+ }
+ 
+ static char *
+--- gnome-control-center-45.5/panels/info-overview/meson.build.orig
++++ gnome-control-center-45.5/panels/info-overview/meson.build
+@@ -30,7 +30,7 @@
+ )
+ 
+ deps = common_deps + [
+-  dependency('udisks2', version: '>= 2.8.2'),
++  udisks2_dep,
+   dependency('libgtop-2.0'),
+   gudev_dep,
+ ]
