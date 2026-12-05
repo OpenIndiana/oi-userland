@@ -1,0 +1,45 @@
+Start without localsearch (the Tracker 3 file indexer), which is not
+packaged for OpenIndiana: g_settings_new() aborts the program when the
+org.freedesktop.Tracker3.Miner.Files schema is missing.  Look the schema
+up first and treat a missing one as "no indexed folders"; search then
+uses Nautilus' own search engines.
+
+Upstream treats localsearch as a required run-time dependency:
+https://gitlab.gnome.org/GNOME/nautilus/-/issues/943
+
+--- nautilus-47.6/src/nautilus-global-preferences.c.orig
++++ nautilus-47.6/src/nautilus-global-preferences.c
+@@ -107,7 +107,17 @@
+     gnome_lockdown_preferences = g_settings_new ("org.gnome.desktop.lockdown");
+     gnome_interface_preferences = g_settings_new ("org.gnome.desktop.interface");
+     gnome_privacy_preferences = g_settings_new ("org.gnome.desktop.privacy");
+-    localsearch_preferences = g_settings_new ("org.freedesktop.Tracker3.Miner.Files");
++    {
++        /* localsearch (the Tracker 3 file indexer) may not be installed:
++         * without its schema, g_settings_new() aborts the program. */
++        g_autoptr (GSettingsSchema) schema = g_settings_schema_source_lookup (
++            g_settings_schema_source_get_default (),
++            "org.freedesktop.Tracker3.Miner.Files", TRUE);
++
++        localsearch_preferences = (schema != NULL) ?
++                                  g_settings_new ("org.freedesktop.Tracker3.Miner.Files") :
++                                  NULL;
++    }
+ 
+     g_signal_connect_swapped (nautilus_preferences,
+                               "changed::" NAUTILUS_PREFERENCES_MOUSE_BACK_BUTTON,
+--- nautilus-47.6/src/nautilus-tracker-utilities.c.orig
++++ nautilus-47.6/src/nautilus-tracker-utilities.c
+@@ -219,6 +219,12 @@
+     gint idx;
+     GFile *location;
+ 
++    if (localsearch_preferences == NULL)
++    {
++        /* no localsearch installed: nothing is indexed */
++        return NULL;
++    }
++
+     locations = g_settings_get_strv (localsearch_preferences, key);
+ 
+     for (idx = 0; locations[idx] != NULL; idx++)
