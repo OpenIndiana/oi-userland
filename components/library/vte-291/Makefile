@@ -22,10 +22,10 @@ include ../../../make-rules/shared-macros.mk
 ABIVER = 2.91
 
 COMPONENT_NAME=			vte
-HUMAN_VERSION=			0.84.2
+HUMAN_VERSION=			0.84.3
 COMPONENT_SUMMARY=		Virtual terminal widget for GTK applications
 COMPONENT_ARCHIVE_HASH= \
-	sha256:ff79a833c0faba8d6888db788dbe850f6ffd1ff916c799e6ffdb30c782537abf
+	sha256:eb3cfccf16d394956ab3f339115aa20b0c736ffbd279daf980a660deb70f985d
 COMPONENT_FMRI=			library/desktop/vte-291
 COMPONENT_CLASSIFICATION=	Desktop (GNOME)/Libraries
 COMPONENT_LICENSE=		CC-BY-4.0 AND GPL-3.0-only AND LGPL-3.0-only AND MIT
