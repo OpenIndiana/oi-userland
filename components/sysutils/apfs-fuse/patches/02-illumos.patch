@@ -1,0 +1,338 @@
+Port to illumos / Solaris (__sun):
+- DeviceSolaris: raw disks, block devices and image files; the logical
+  block size comes from DKIOCGMEDIAINFO, the size of a slice from
+  DKIOCEXTPARTINFO (of a whole disk from the media info). Block devices
+  (/dev/dsk, as HAL passes them) take no ioctls: those go to the character
+  device behind them (/devices node + ",raw"). Reads use pread().
+- Endian.h: byte order helpers from <endian.h> and <sys/byteorder.h>.
+- The termios, signal, struct stat time and FUSE 2 getxattr code paths that
+  were Linux-only also apply to illumos (libfuse 2.7 low-level API).
+
+Upstream report: https://github.com/sgan81/apfs-fuse/issues/232
+
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsDump/Apfs.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsDump/Apfs.cpp
+@@ -31,7 +31,7 @@
+ 
+ #include "Dumper.h"
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__sun)
+ #include <signal.h>
+ #endif
+ 
+@@ -272,7 +272,7 @@
+ 
+ 	g_debug = 255;
+ 
+-#if defined(__linux__) || defined(__APPLE__)
++#if defined(__linux__) || defined(__APPLE__) || defined(__sun)
+ 	signal(SIGINT, ctrl_c_handler);
+ #endif
+ 
+@@ -415,7 +415,7 @@
+ 
+ 	g_debug = 255;
+ 
+-#if defined(__linux__) || defined(__APPLE__)
++#if defined(__linux__) || defined(__APPLE__) || defined(__sun)
+ 	signal(SIGINT, ctrl_c_handler);
+ #endif
+ 
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Device.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Device.cpp
+@@ -24,6 +24,7 @@
+ #include "DeviceWinFile.h"
+ #include "DeviceWinPhys.h"
+ #include "DeviceLinux.h"
++#include "DeviceSolaris.h"
+ #include "DeviceMac.h"
+ #include "DeviceDMG.h"
+ #include "DeviceSparseImage.h"
+@@ -94,6 +95,9 @@
+ #ifdef __linux__
+ 		dev = new DeviceLinux();
+ #endif
++#ifdef __sun
++		dev = new DeviceSolaris();
++#endif
+ #ifdef __APPLE__
+ 		dev = new DeviceMac();
+ #endif
+--- /dev/null
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/DeviceSolaris.cpp
+@@ -0,0 +1,139 @@
++/*
++This file is part of apfs-fuse, a read-only implementation of APFS
++(Apple File System) for FUSE.
++Copyright (C) 2026 isoriano1968
++
++Apfs-fuse is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 2 of the License, or
++(at your option) any later version.
++
++Apfs-fuse is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with apfs-fuse.  If not, see <http://www.gnu.org/licenses/>.
++*/
++
++#ifdef __sun
++
++#include <unistd.h>
++#include <limits.h>
++#include <stdlib.h>
++#include <fcntl.h>
++#include <sys/types.h>
++#include <sys/stat.h>
++#include <sys/dkio.h>
++#include <errno.h>
++#include <string.h>
++#include <iostream>
++
++#include "DeviceSolaris.h"
++#include "Global.h"
++
++DeviceSolaris::DeviceSolaris()
++{
++	m_device = -1;
++	m_size = 0;
++}
++
++DeviceSolaris::~DeviceSolaris()
++{
++	Close();
++}
++
++bool DeviceSolaris::Open(const char* name)
++{
++	m_device = open(name, O_RDONLY);
++
++	if (m_device == -1)
++	{
++		std::cout << "Opening device " << name << " failed with error " << strerror(errno) << std::endl;
++		return false;
++	}
++
++	struct stat st;
++
++	if (fstat(m_device, &st) != 0)
++	{
++		std::cout << "Cannot stat " << name << ": " << strerror(errno) << std::endl;
++		Close();
++		return false;
++	}
++
++	if (S_ISREG(st.st_mode))
++	{
++		m_size = st.st_size;
++	}
++	else if (S_ISCHR(st.st_mode) || S_ISBLK(st.st_mode))
++	{
++		// Disks are character (rdsk) or block (dsk) devices.  The
++		// media info gives the logical block size and the size of the
++		// whole disk; a slice (partition) is only as large as its
++		// partition info says, in units of the logical block size.
++		// Block devices take no ioctls: ask the character device
++		// behind them, the /devices node of the same name + ",raw".
++		struct dk_minfo mi;
++		struct extpart_info epi;
++		int ctl = m_device;
++		bool ok;
++
++		if (S_ISBLK(st.st_mode))
++		{
++			char path[PATH_MAX];
++
++			ctl = -1;
++			if (realpath(name, path) != nullptr && strlen(path) + 5 <= sizeof(path))
++			{
++				strcat(path, ",raw");
++				ctl = open(path, O_RDONLY | O_NDELAY);
++			}
++		}
++
++		ok = ctl != -1 && ioctl(ctl, DKIOCGMEDIAINFO, &mi) == 0;
++		if (ok)
++		{
++			if (ioctl(ctl, DKIOCEXTPARTINFO, &epi) == 0 && epi.p_length != 0)
++				m_size = static_cast<uint64_t>(epi.p_length) * mi.dki_lbsize;
++			else
++				m_size = static_cast<uint64_t>(mi.dki_capacity) * mi.dki_lbsize;
++		}
++		else
++		{
++			std::cout << "Cannot get the size of " << name << ": " << strerror(errno) << std::endl;
++		}
++		if (ctl != -1 && ctl != m_device)
++			close(ctl);
++		if (!ok)
++		{
++			Close();
++			return false;
++		}
++	}
++
++	if (g_debug & Dbg_Info)
++		std::cout << "Device " << name << " opened. Size is " << m_size << std::endl;
++
++	return true;
++}
++
++void DeviceSolaris::Close()
++{
++	if (m_device != -1)
++		close(m_device);
++	m_device = -1;
++	m_size = 0;
++}
++
++bool DeviceSolaris::Read(void* data, uint64_t offs, uint64_t len)
++{
++	ssize_t nread;
++
++	nread = pread(m_device, data, len, offs);
++
++	return nread >= 0 && static_cast<uint64_t>(nread) == len;
++}
++
++#endif
+--- /dev/null
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/DeviceSolaris.h
+@@ -0,0 +1,46 @@
++/*
++This file is part of apfs-fuse, a read-only implementation of APFS
++(Apple File System) for FUSE.
++Copyright (C) 2026 isoriano1968
++
++Apfs-fuse is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 2 of the License, or
++(at your option) any later version.
++
++Apfs-fuse is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with apfs-fuse.  If not, see <http://www.gnu.org/licenses/>.
++*/
++
++#pragma once
++
++#ifdef __sun
++
++#include <cstddef>
++#include "Device.h"
++
++// Raw disk, block device or image file on illumos / Solaris.
++class DeviceSolaris : public Device
++{
++public:
++	DeviceSolaris();
++	~DeviceSolaris();
++
++	bool Open(const char *name) override;
++	void Close() override;
++
++	bool Read(void *data, uint64_t offs, uint64_t len) override;
++
++	uint64_t GetSize() const override { return m_size; }
++
++private:
++	int m_device;
++	uint64_t m_size;
++};
++
++#endif
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Endian.h.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Endian.h
+@@ -58,6 +58,14 @@
+ #include <byteswap.h>
+ #include <endian.h>
+ #endif
++#ifdef __sun
++// Definitions for illumos / Solaris
++#include <endian.h>
++#include <sys/byteorder.h>
++#define bswap_16(x) BSWAP_16(x)
++#define bswap_32(x) BSWAP_32(x)
++#define bswap_64(x) BSWAP_64(x)
++#endif
+ #ifdef __APPLE__
+ // Definitions for macOS
+ #include <libkern/OSByteOrder.h>
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Util.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Util.cpp
+@@ -26,7 +26,7 @@
+ #include <iomanip>
+ #include <vector>
+ #include <sstream>
+-#if defined(__linux__) || defined(__APPLE__)
++#if defined(__linux__) || defined(__APPLE__) || defined(__sun)
+ #include <termios.h>
+ #endif
+ #include <stdio.h>
+@@ -401,7 +401,7 @@
+ 
+ bool GetPassword(std::string &pw)
+ {
+-#if defined(__linux__) || defined(__APPLE__)
++#if defined(__linux__) || defined(__APPLE__) || defined(__sun)
+ 	struct termios told, tnew;
+ 	FILE *stream = stdin;
+ 
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/CMakeLists.txt.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/CMakeLists.txt
+@@ -93,6 +93,8 @@
+ 	ApfsLib/DeviceLinux.h
+ 	ApfsLib/DeviceMac.cpp
+ 	ApfsLib/DeviceMac.h
++	ApfsLib/DeviceSolaris.cpp
++	ApfsLib/DeviceSolaris.h
+ 	ApfsLib/DeviceSparseImage.cpp
+ 	ApfsLib/DeviceSparseImage.h
+ 	ApfsLib/DeviceWinFile.cpp
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/apfsfuse/ApfsFuse.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/apfsfuse/ApfsFuse.cpp
+@@ -23,7 +23,7 @@
+ #define FUSE_USE_VERSION 30
+ #endif
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__sun)
+ #ifdef USE_FUSE2
+ #include <fuse/fuse.h>
+ #include <fuse/fuse_lowlevel.h>
+@@ -202,7 +202,7 @@
+ 			st.st_size = rec.nchildren_nlink;
+ 		}
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__sun)
+ 		// What about this?
+ 		// st.st_birthtime.tv_sec = rec.ino->create_time / div_nsec;
+ 		// st.st_birthtime.tv_nsec = rec.ino->create_time % div_nsec;
+@@ -298,7 +298,7 @@
+ 	}
+ }
+ #endif
+-#ifdef __linux__
++#if defined(__linux__) || defined(__sun)
+ static void apfs_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name, size_t size)
+ {
+ 	ApfsDir dir(*g_volume);
+@@ -735,7 +735,7 @@
+ 	// ops.bmap = apfs_bmap;
+ 	// ops.destroy = apfs_destroy;
+ 	ops.getattr = apfs_getattr;
+-#ifdef __linux__
++#if defined(__linux__) || defined(__sun)
+ 	ops.getxattr = apfs_getxattr;
+ #endif
+ #ifdef __APPLE__
