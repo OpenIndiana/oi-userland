@@ -1,0 +1,146 @@
+Track the session through ConsoleKit when systemd-logind is not running.
+
+gnome-shell 45 knows only systemd-logind and otherwise falls back to a
+dummy login manager, so locking, the session's Lock/Unlock signals,
+suspend and the inhibitor do not work.  This adds a ConsoleKit login
+manager (ConsoleKit's D-Bus interfaces come from files/), as older
+GNOME Shell releases had.  Unlike the solaris-userland
+original it also answers canRebootToBootLoaderMenu() (no) like the dummy
+manager, so the end session dialog works without reverting the boot
+options feature.
+
+Based on Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-shell/patches/01-consolekit.patch
+
+--- gnome-shell-45.10/data/gnome-shell-dbus-interfaces.gresource.xml.orig
++++ gnome-shell-45.10/data/gnome-shell-dbus-interfaces.gresource.xml
+@@ -9,6 +9,8 @@
+     <file preprocess="xml-stripblanks">org.freedesktop.background.Monitor.xml</file>
+     <file preprocess="xml-stripblanks">org.freedesktop.bolt1.Device.xml</file>
+     <file preprocess="xml-stripblanks">org.freedesktop.bolt1.Manager.xml</file>
++    <file preprocess="xml-stripblanks">org.freedesktop.ConsoleKit.Manager.xml</file>
++    <file preprocess="xml-stripblanks">org.freedesktop.ConsoleKit.Session.xml</file>
+     <file preprocess="xml-stripblanks">org.freedesktop.DBus.xml</file>
+     <file preprocess="xml-stripblanks">org.freedesktop.GeoClue2.Agent.xml</file>
+     <file preprocess="xml-stripblanks">org.freedesktop.GeoClue2.Manager.xml</file>
+--- gnome-shell-45.10/js/misc/loginManager.js.orig
++++ gnome-shell-45.10/js/misc/loginManager.js
+@@ -14,6 +14,11 @@
+ const SystemdLoginSession = Gio.DBusProxy.makeProxyWrapper(SystemdLoginSessionIface);
+ const SystemdLoginUser = Gio.DBusProxy.makeProxyWrapper(SystemdLoginUserIface);
+ 
++const ConsoleKitManagerIface = loadInterfaceXML('org.freedesktop.ConsoleKit.Manager');
++const ConsoleKitSessionIface = loadInterfaceXML('org.freedesktop.ConsoleKit.Session');
++const ConsoleKitManager = Gio.DBusProxy.makeProxyWrapper(ConsoleKitManagerIface);
++const ConsoleKitSession = Gio.DBusProxy.makeProxyWrapper(ConsoleKitSessionIface); 
++
+ function haveSystemd() {
+     return GLib.access('/run/systemd/seats', 0) >= 0;
+ }
+@@ -47,7 +52,7 @@
+             -1, null);
+ 
+         let version = result.deepUnpack()[0].deepUnpack();
+-        return haveSystemd() && versionCompare('3.5.91', version);
++        return versionCompare('3.5.91', version);
+     } catch (e) {
+         return false;
+     }
+@@ -83,7 +88,7 @@
+         if (haveSystemd())
+             _loginManager = new LoginManagerSystemd();
+         else
+-            _loginManager = new LoginManagerDummy();
++            _loginManager = new LoginManagerConsoleKit();
+     }
+ 
+     return _loginManager;
+@@ -208,6 +213,88 @@
+     }
+ }
+ 
++class LoginManagerConsoleKit extends Signals.EventEmitter {
++    constructor() {
++        super();
++
++        this._proxy = new ConsoleKitManager(Gio.DBus.system,
++                                              'org.freedesktop.ConsoleKit',
++                                              '/org/freedesktop/ConsoleKit/Manager');
++        this._proxy.connectSignal('PrepareForSleep',
++                                  this._prepareForSleep.bind(this));
++    }
++
++    // Having this function is a bit of a hack since the Systemd and ConsoleKit
++    // session objects have different interfaces - but in both cases there are
++    // Lock/Unlock signals, and that's all we count upon at the moment.
++
++    async getCurrentSessionProxy() {
++        if (this._currentSession)
++            return this._currentSession;
++
++        try {
++            const [objectPath] = await this._proxy.GetCurrentSessionAsync();
++            this._currentSession = new ConsoleKitSession(Gio.DBus.system,
++                'org.freedesktop.ConsoleKit', objectPath);
++            return this._currentSession;
++        } catch (error) {
++            logError(error, 'Could not get a proxy for the current session');
++            return null;
++        }
++    }
++
++    async canSuspend() {
++        let canSuspend, needsAuth;
++
++        try {
++            const [result] = await this._proxy.CanSuspendAsync();
++            needsAuth = result === 'challenge';
++            canSuspend = needsAuth || result === 'yes';
++        } catch (error) {
++            canSuspend = false;
++            needsAuth = false;
++        }
++        return {canSuspend, needsAuth};
++    }
++
++    canRebootToBootLoaderMenu() {
++        return new Promise(resolve => resolve({
++            canRebootToBootLoaderMenu: false,
++            needsAuth: false,
++        }));
++    }
++
++    setRebootToBootLoaderMenu() {
++    }
++
++    async listSessions() {
++        try {
++            const [sessions] = await this._proxy.ListSessionsAsync();
++            return sessions;
++        } catch (e) {
++            return [];
++        }
++    }
++
++    suspend() {
++        this._proxy.SuspendAsync(true);
++    }
++
++    async inhibit(reason, cancellable) {
++        const inVariant = new GLib.Variant('(ssss)',
++            ['sleep', 'GNOME Shell', reason, 'delay']);
++        const [outVariant_, fdList] =
++            await this._proxy.call_with_unix_fd_list('Inhibit',
++                inVariant, 0, -1, null, cancellable);
++        const [fd] = fdList.steal_fds();
++        return new GioUnix.InputStream({ fd });
++    }
++
++    _prepareForSleep(proxy, sender, [aboutToSuspend]) {
++        this.emit('prepare-for-sleep', aboutToSuspend);
++    }
++};
++
+ class LoginManagerDummy extends Signals.EventEmitter  {
+     getCurrentSessionProxy() {
+         // we could return a DummySession object that fakes whatever callers
