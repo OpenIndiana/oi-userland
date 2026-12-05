@@ -66,6 +66,7 @@ UID   | User name
 80    | webservd
 81    | udpxy
 82    | asterisk
+83    | colord
 84    | nrpe
 88    | powerdns
 90    | postgres
@@ -143,6 +144,7 @@ GID   | Group name
 80    | webservd
 81    | udpxy
 82    | asterisk
+83    | colord
 84    | nrpe
 88    | powerdns
 90    | postgres

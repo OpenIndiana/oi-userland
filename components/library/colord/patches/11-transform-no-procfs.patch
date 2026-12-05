@@ -1,0 +1,24 @@
+cd_transform_process() takes the number of threads from the "cpu cores"
+line of /proc/cpuinfo and fails with an error when that file does not
+exist, as on illumos and the BSDs.  So every transform fails there unless
+the caller set the thread count itself.  Fall back to
+g_get_num_processors() when /proc/cpuinfo cannot be read.
+
+Upstream issue: https://github.com/hughsie/colord/issues/287
+
+--- colord-1.4.8/lib/colord/cd-transform.c.orig
++++ colord-1.4.8/lib/colord/cd-transform.c
+@@ -605,8 +605,11 @@
+ 	g_autofree gchar *data = NULL;
+ 
+ 	/* use "cpu cores" to work out best number of threads */
+-	if (!g_file_get_contents ("/proc/cpuinfo", &data, NULL, error))
+-		return FALSE;
++	if (!g_file_get_contents ("/proc/cpuinfo", &data, NULL, NULL)) {
++		/* no Linux procfs: use the number of online processors */
++		priv->max_threads = g_get_num_processors ();
++		return TRUE;
++	}
+ 	tmp = g_strstr_len (data, -1, "cpu cores\t: ");
+ 	if (tmp == NULL) {
+ 		/* some processors do not provide this info */
