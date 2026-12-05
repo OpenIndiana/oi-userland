@@ -1,0 +1,85 @@
+Use the GioUnix GIR for the Unix-only Gio APIs.
+
+GLib 2.79.2 moved them to GioUnix-2.0, and gjs warns about the old names.
+Backport of https://gitlab.gnome.org/GNOME/gnome-shell/-/merge_requests/3288,
+as in Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-shell/patches/19-gio-unix-js.patch
+
+From 80a37bcf53592cb7f4da823c1f8b2146142d4504 Mon Sep 17 00:00:00 2001
+From: Sebastian Keller <skeller@gnome.org>
+Date: Sat, 27 Apr 2024 15:14:16 +0200
+Subject: [PATCH] js: Update for Gio/GioUnix split
+
+GLib 2.79.2 split out the platform specific Gio APIs into a separate
+GIRs, while still keeping a copy in the Gio GIR. gjs then added warnings
+about the APIs being moved.
+
+This bumps the Gio(Unix) version requirement to 2.79.2 and switches to
+using the new GioUnix GIR.
+
+See: https://gitlab.gnome.org/GNOME/glib/-/merge_requests/3892
+See: https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/918
+Closes: https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/7539
+Part-of: <https://gitlab.gnome.org/GNOME/gnome-shell/-/merge_requests/3288>
+
+--- gnome-shell-45.10/js/misc/dependencies.js.orig
++++ gnome-shell-45.10/js/misc/dependencies.js
+@@ -12,6 +12,7 @@
+ import 'gi://Gdm?version=1.0';
+ import 'gi://Geoclue?version=2.0';
+ import 'gi://Gio?version=2.0';
++import 'gi://GioUnix?version=2.0';
+ import 'gi://GDesktopEnums?version=3.0';
+ import 'gi://GdkPixbuf?version=2.0';
+ import 'gi://GnomeBG?version=4.0';
+--- gnome-shell-45.10/js/misc/loginManager.js.orig
++++ gnome-shell-45.10/js/misc/loginManager.js
+@@ -2,6 +2,7 @@
+ 
+ import GLib from 'gi://GLib';
+ import Gio from 'gi://Gio';
++import GioUnix from 'gi://GioUnix';
+ import * as Signals from './signals.js';
+ 
+ import {loadInterfaceXML} from './fileUtils.js';
+@@ -205,7 +206,7 @@
+             await this._proxy.call_with_unix_fd_list('Inhibit',
+                 inVariant, 0, -1, null, cancellable);
+         const [fd] = fdList.steal_fds();
+-        return new Gio.UnixInputStream({fd});
++        return new GioUnix.InputStream({fd});
+     }
+ 
+     _prepareForSleep(proxy, sender, [aboutToSuspend]) {
+--- gnome-shell-45.10/js/ui/components/networkAgent.js.orig
++++ gnome-shell-45.10/js/ui/components/networkAgent.js
+@@ -2,6 +2,7 @@
+ 
+ import Clutter from 'gi://Clutter';
+ import Gio from 'gi://Gio';
++import GioUnix from 'gi://GioUnix';
+ import GLib from 'gi://GLib';
+ import GObject from 'gi://GObject';
+ import NM from 'gi://NM';
+@@ -464,8 +465,8 @@
+                     GLib.SpawnFlags.DO_NOT_REAP_CHILD);
+ 
+             this._childPid = pid;
+-            this._stdin = new Gio.UnixOutputStream({fd: stdin, close_fd: true});
+-            this._stdout = new Gio.UnixInputStream({fd: stdout, close_fd: true});
++            this._stdin = new GioUnix.OutputStream({fd: stdin, close_fd: true});
++            this._stdout = new GioUnix.InputStream({fd: stdout, close_fd: true});
+             GLib.close(stderr);
+             this._dataStdout = new Gio.DataInputStream({base_stream: this._stdout});
+ 
+--- gnome-shell-45.10/meson.build.orig
++++ gnome-shell-45.10/meson.build
+@@ -22,7 +22,7 @@
+ ecal_req = '>= 3.33.1'
+ eds_req = '>= 3.33.1'
+ gcr_req = '>= 3.90.0'
+-gio_req = '>= 2.56.0'
++gio_req = '>= 2.79.2'
+ gi_req = '>= 1.49.1'
+ gjs_req = '>= 1.73.1'
+ gtk_req = '>= 4.0'
