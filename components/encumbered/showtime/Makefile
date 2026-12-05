@@ -51,6 +51,7 @@ REQUIRED_PACKAGES += developer/blueprint-compiler
 
 # Manually added build dependencies
 # see meson.build
+REQUIRED_PACKAGES += library/desktop/desktop-file-utils
 REQUIRED_PACKAGES += library/desktop/gtk4
 REQUIRED_PACKAGES += library/desktop/libadwaita
 
