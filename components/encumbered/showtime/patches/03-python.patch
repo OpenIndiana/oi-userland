@@ -1,0 +1,22 @@
+https://gitlab.gnome.org/GNOME/showtime/-/merge_requests/130
+
+--- showtime-48.1/meson.build.orig	Sat Dec  5 08:13:49 2026
++++ showtime-48.1/meson.build	Sat Dec  5 08:14:12 2026
+@@ -15,7 +15,7 @@
+ gnome = import('gnome')
+ python = import('python')
+ 
+-py_installation = python.find_installation('python3')
++py_installation = python.find_installation()
+ 
+ python_dir = join_paths(get_option('prefix'), py_installation.get_install_dir())
+ pkgdatadir = get_option('prefix') / get_option('datadir') / meson.project_name()
+@@ -30,7 +30,7 @@
+ endif
+ 
+ conf = configuration_data()
+-conf.set('PYTHON', python.find_installation('python3').full_path())
++conf.set('PYTHON', python.find_installation().full_path())
+ conf.set('VERSION', meson.project_version())
+ conf.set('APP_ID', app_id)
+ conf.set('PREFIX', prefix)
