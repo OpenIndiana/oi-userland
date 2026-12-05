@@ -17,12 +17,12 @@ USE_DEFAULT_TEST_TRANSFORMS = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		AbiWord
-COMPONENT_VERSION=	3.0.7
+COMPONENT_VERSION=	3.0.8
 COMPONENT_SUMMARY=      Fully-featured word processor
 COMPONENT_PROJECT_URL=	https://gitlab.gnome.org/World/AbiWord
 COMPONENT_SRC=		$(COMPONENT_NAME)-release-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.bz2
-COMPONENT_ARCHIVE_HASH=	sha256:19099c5cc6022efba50cebf0f081a21afdb5358256b4ea9b51c735968132f362
+COMPONENT_ARCHIVE_HASH=	sha256:ef2fdc2cb66a54a58185e7008bd349ce858e59648e18571913d5a3e2b43abf37
 COMPONENT_ARCHIVE_URL=	https://gitlab.gnome.org/World/AbiWord/-/archive/release-$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         desktop/office/abiword
 COMPONENT_CLASSIFICATION=       Applications/Office
@@ -41,8 +41,11 @@ COMPONENT_PREP_ACTION= ( cd $(@D) && $(ENV) PATH="$(PATH)" NOCONFIGURE=1 ./autog
 
 # Testing needs an X server
 TEST_REQUIRED_PACKAGES += x11/server/xvfb
+# fontconfig kann /var/cache/fontconfig im Build-Job nicht beschreiben
+COMPONENT_PRE_TEST_ACTION += mkdir -p $(@D)/.fontcache ;
 COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb :1 >/dev/null 2>&1 &
-COMPONENT_TEST_ENV += DISPLAY=:0
+COMPONENT_TEST_ENV += DISPLAY=:1
+COMPONENT_TEST_ENV += XDG_CACHE_HOME=$(@D)/.fontcache
 COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
 
 # Auto-generated dependencies
