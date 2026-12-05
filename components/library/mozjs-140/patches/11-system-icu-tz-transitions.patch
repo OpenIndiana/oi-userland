@@ -1,0 +1,44 @@
+With the system ICU (--with-system-icu), mozilla::intl::TimeZone uses the
+ICU C API and keeps a UCalendar. GetPreviousTransition() and
+GetNextTransition() ask ucal_getTimeZoneTransitionDate() for the transition
+next to the calendar time, but never set that time to the given instant, so
+they return the transitions around the moment the TimeZone object was
+created instead of those around the argument (Temporal.ZonedDateTime
+getTimeZoneTransition, test262 intl402/Temporal/ZonedDateTime/prototype/
+getTimeZoneTransition). Set the calendar time first, as the other C API
+paths in this file do. The in-tree ICU build uses the C++ API and is not
+affected. mozilla-central still has the same code.
+
+Upstream status: not reported yet.
+--- firefox-140.17.0/intl/components/src/TimeZone.cpp.orig
++++ firefox-140.17.0/intl/components/src/TimeZone.cpp
+@@ -243,8 +243,13 @@
+   }
+   return Some(int64_t(transition.getTime()));
+ #else
+-  UDate transition = 0;
+   UErrorCode status = U_ZERO_ERROR;
++  ucal_setMillis(mCalendar, date, &status);
++  if (U_FAILURE(status)) {
++    return Err(ToICUError(status));
++  }
++
++  UDate transition = 0;
+   bool found = ucal_getTimeZoneTransitionDate(
+       mCalendar, UCAL_TZ_TRANSITION_PREVIOUS, &transition, &status);
+   if (U_FAILURE(status)) {
+@@ -273,8 +278,13 @@
+   }
+   return Some(int64_t(transition.getTime()));
+ #else
+-  UDate transition = 0;
+   UErrorCode status = U_ZERO_ERROR;
++  ucal_setMillis(mCalendar, date, &status);
++  if (U_FAILURE(status)) {
++    return Err(ToICUError(status));
++  }
++
++  UDate transition = 0;
+   bool found = ucal_getTimeZoneTransitionDate(
+       mCalendar, UCAL_TZ_TRANSITION_NEXT, &transition, &status);
+   if (U_FAILURE(status)) {
