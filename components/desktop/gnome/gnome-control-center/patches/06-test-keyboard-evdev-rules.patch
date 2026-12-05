@@ -1,0 +1,18 @@
+tests: set the evdev rules for the keyboard shortcut test.
+The keycodes in the test come from xkb/keycodes/evdev (its comment says
+so), but setxkbmap keeps the X server default rules.  Xvfb on illumos
+defaults to the base rules with xfree86 keycodes, where keycode 107 is
+Delete and not Print, so the test failed.
+
+https://gitlab.gnome.org/GNOME/gnome-control-center/-/work_items/3878
+
+--- gnome-control-center-45.5/tests/keyboard/test-keyboard-shortcuts.c.orig
++++ gnome-control-center-45.5/tests/keyboard/test-keyboard-shortcuts.c
+@@ -122,6 +122,7 @@
+   proc = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE,
+                            &error,
+                            "setxkbmap",
++                           "-rules", "evdev",
+                            "-layout", layouts,
+                            "-variant", variants,
+                            "-option", options,
