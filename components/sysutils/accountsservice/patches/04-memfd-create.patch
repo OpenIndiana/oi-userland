@@ -1,0 +1,36 @@
+illumos has no memfd_create(): check for it and fall back to an unlinked
+mkstemp() file in the temporary directory for the icon copy, as releases
+before 26.26.9 did (MR 183 switched to memfd_create).
+
+https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/151
+
+--- accountsservice-26.27.3/meson.build.orig
++++ accountsservice-26.27.3/meson.build
+@@ -73,6 +73,7 @@
+   'setutxdb',
+   'fgetpwent',
+   'fgetspent_r',
++  'memfd_create',
+ ]
+ 
+ foreach func: check_functions
+--- accountsservice-26.27.3/src/user.c.orig
++++ accountsservice-26.27.3/src/user.c
+@@ -3201,7 +3201,17 @@
+         g_close (pipe_fds[1], NULL);
+         pipe_fds[1] = -1;
+ 
++#ifdef HAVE_MEMFD_CREATE
+         fd = memfd_create ("accountsservice_icon_file", MFD_CLOEXEC);
++#else
++        {
++                g_autofree gchar *tmpname = g_build_filename (g_get_tmp_dir (), "accountsservice-icon-XXXXXX", NULL);
++
++                fd = g_mkstemp_full (tmpname, O_RDWR | O_CLOEXEC, 0600);
++                if (fd >= 0)
++                        g_unlink (tmpname);
++        }
++#endif
+         if (fd < 0) {
+                 int saved_errno = errno;
+                 g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),

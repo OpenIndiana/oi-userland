@@ -1,0 +1,21 @@
+ActUserManager sets is-loaded only once the seat is past the GET_ID state.
+Oracle found that this upstream change (commits cd83d3d6 and c7fa6120,
+made for the GNOME Shell user switcher) breaks screen lock/unlock on
+Solaris with the ConsoleKit backend, and reverts this condition.  OpenIndiana
+uses the same backend (01-restore-consolekit.patch).
+
+Origin: https://github.com/oracle/solaris-userland/blob/master/components/desktop/accountsservice/patches/0002-33108695.patch
+Upstream: not for upstream (only matters with the ConsoleKit backend that
+upstream removed).
+
+--- accountsservice-26.27.3/src/libaccountsservice/act-user-manager.c.orig
++++ accountsservice-26.27.3/src/libaccountsservice/act-user-manager.c
+@@ -2786,7 +2786,7 @@
+         /* Don't set is_loaded yet unless the seat is already loaded enough
+          * or failed to load.
+          */
+-        if (priv->seat.state > ACT_USER_MANAGER_SEAT_STATE_GET_ID) {
++        if (priv->seat.state >= ACT_USER_MANAGER_SEAT_STATE_GET_ID) {
+                 g_debug ("ActUserManager: Seat loaded, so now setting loaded property");
+         } else if (priv->seat.state == ACT_USER_MANAGER_SEAT_STATE_UNLOADED) {
+                 g_debug ("ActUserManager: Seat wouldn't load, so giving up on it and setting loaded property");
