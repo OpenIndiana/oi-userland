@@ -1,0 +1,75 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+#
+# Copyright 2026 isoriano1968
+
+#
+# GNOME desktop session.
+#
+# Only what a working GNOME Shell session needs is required here.  The X
+# server, drivers, D-Bus, ConsoleKit, gnome-keyring, gvfs and desktop-cache
+# come from the desktop_base and desktop_$(MACH64) includes.  The
+# applications of desktop_apps (browser, mail, media, Java, GTK 2 themes,
+# locales) are left for the user to choose.  Libraries come in through the
+# dependencies of the packages below.
+#
+
+# Login screen; it starts the session through ConsoleKit and AccountsService.
+depend type=require fmri=system/display-manager/gdm
+
+# gnome-session runs the session; the sessions package delivers gnome.session
+# and the xsession entries that gdm offers.
+depend type=require fmri=gnome/gnome-session
+depend type=require fmri=gnome/gnome-session/sessions
+
+# gnome.session lists org.gnome.Shell and the org.gnome.SettingsDaemon.*
+# plugins as RequiredComponents: the session fails without them.  Nothing
+# else depends on gnome-settings-daemon, so it must be named here.
+depend type=require fmri=gnome/gnome-shell
+depend type=require fmri=gnome/gnome-settings-daemon
+depend type=require fmri=gnome/window-manager/mutter
+
+# D-Bus system services that gdm, the shell and Settings call at run time.
+depend type=require fmri=system/library/accountsservice
+depend type=require fmri=system/library/polkit
+
+# Settings, opened from the shell's system menu.
+depend type=require fmri=gnome/preferences/control-center
+
+# Schemas, fonts, icons and the cursor theme named by the default settings
+# (Adwaita Sans and Adwaita Mono, the Adwaita icon and cursor theme); they
+# are read at run time, not linked.
+depend type=require fmri=gnome/config/gsettings-desktop-schemas
+depend type=require fmri=gnome/theme/adwaita-icon-theme
+depend type=require fmri=system/font/truetype/adwaita
+
+# A file manager (in the shell's default favourites) and a terminal: without
+# them a fresh session has no way to reach files or a shell.
+depend type=require fmri=gnome/file-manager/nautilus
+depend type=require fmri=terminal/gnome-terminal
+
+#
+# Optional parts.  A group dependency is installed with gnome_install, but
+# the user may remove the package later (it then goes onto the avoid list)
+# without removing gnome_install.  These are the GNOME core applications
+# that open the common file types from the file manager (archives, PDF,
+# images), the calculator and the disk usage analyzer, plus the default
+# wallpaper and Cantarell (the GNOME font before Adwaita Sans, still asked
+# for by older applications).  Anything else is left for the user to
+# install.
+#
+depend type=group fmri=desktop/archive-manager/file-roller
+depend type=group fmri=desktop/calculator/gnome-calculator
+depend type=group fmri=desktop/pdf-viewer/evince
+depend type=group fmri=gnome/disk-analyzer/baobab
+depend type=group fmri=image/gnome-backgrounds
+depend type=group fmri=image/viewer/eog
+depend type=group fmri=system/font/truetype/cantarell
