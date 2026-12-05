@@ -1,0 +1,35 @@
+Not for upstream: GDM 2.30 is no longer maintained.
+
+A header in the build now pulls in <stdbool.h>, so a parameter named bool
+no longer compiles ("expected ... before bool").  Rename it.
+
+--- gdm-2.30.7/common/gdm-settings-utils.h
++++ gdm-2.30.7/common/gdm-settings-utils.h
+@@ -45,7 +45,7 @@
+                                                                 GSList     **list);
+ 
+ gboolean                  gdm_settings_parse_value_as_boolean  (const char *value,
+-                                                                gboolean   *bool);
++                                                                gboolean   *result);
+ gboolean                  gdm_settings_parse_value_as_integer  (const char *value,
+                                                                 int        *intval);
+ gboolean                  gdm_settings_parse_value_as_double   (const char *value,
+--- gdm-2.30.7/common/gdm-settings-utils.c
++++ gdm-2.30.7/common/gdm-settings-utils.c
+@@ -276,13 +276,13 @@
+ /* adapted from GKeyFile */
+ gboolean
+ gdm_settings_parse_value_as_boolean (const char *value,
+-                                     gboolean   *bool)
++                                     gboolean   *result)
+ {
+         if (g_ascii_strcasecmp (value, "true") == 0 || strcmp (value, "1") == 0) {
+-                *bool = TRUE;
++                *result = TRUE;
+                 return TRUE;
+         } else if (g_ascii_strcasecmp (value, "false") == 0 || strcmp (value, "0") == 0) {
+-                *bool = FALSE;
++                *result = FALSE;
+                 return TRUE;
+         } else {
+                 return FALSE;

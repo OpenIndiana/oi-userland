@@ -1,0 +1,17 @@
+OpenIndiana-specific, not for upstream (GDM 2.30 is no longer maintained).
+
+gnome/gnome-session-2 installs its session manager as /usr/bin/gnome-session-2,
+because /usr/bin/gnome-session belongs to GNOME 45 (gnome/gnome-session).
+The login window keeps running the GNOME 2 session manager.
+
+--- gdm-2.30.7.orig/daemon/gdm-greeter-session.c
++++ gdm-2.30.7/daemon/gdm-greeter-session.c
+@@ -149,7 +149,7 @@
+         GObject *object;
+ 
+         object = g_object_new (GDM_TYPE_GREETER_SESSION,
+-                               "command", BINDIR "/gnome-session --autostart="DATADIR"/gdm/autostart/LoginWindow/",
++                               "command", BINDIR "/gnome-session-2 --autostart="DATADIR"/gdm/autostart/LoginWindow/",
+                                "server-dbus-path", GDM_GREETER_SERVER_DBUS_PATH,
+                                "server-dbus-interface", GDM_GREETER_SERVER_DBUS_INTERFACE,
+                                "server-env-var-name", "GDM_GREETER_DBUS_ADDRESS",
