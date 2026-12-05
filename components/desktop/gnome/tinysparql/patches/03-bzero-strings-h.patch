@@ -1,0 +1,38 @@
+Include <strings.h> for bzero().
+
+bzero() is declared in <strings.h>.  glibc also declares it in <string.h>,
+illumos does not, so the build fails with an implicit declaration.
+Upstream: https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/835 (issue https://gitlab.gnome.org/GNOME/tinysparql/-/work_items/506)
+
+--- tinysparql-3.12.0/src/libtinysparql/core/tracker-vtab-service.c.orig
++++ tinysparql-3.12.0/src/libtinysparql/core/tracker-vtab-service.c
+@@ -20,6 +20,8 @@
+  */
+ #include "config.h"
+ 
++#include <strings.h>
++
+ #include "tracker-vtab-service.h"
+ 
+ #include <tracker-common.h>
+--- tinysparql-3.12.0/src/libtinysparql/core/tracker-vtab-triples.c.orig
++++ tinysparql-3.12.0/src/libtinysparql/core/tracker-vtab-triples.c
+@@ -20,6 +20,8 @@
+  */
+ #include "config.h"
+ 
++#include <strings.h>
++
+ #include "tracker-ontologies.h"
+ #include "tracker-vtab-triples.h"
+ #include "tracker-rowid.h"
+--- tinysparql-3.12.0/src/libtinysparql/tracker-resource.c.orig
++++ tinysparql-3.12.0/src/libtinysparql/tracker-resource.c
+@@ -23,6 +23,7 @@
+ #include <json-glib/json-glib.h>
+ 
+ #include <string.h>
++#include <strings.h>
+ 
+ #include "tracker-deserializer-resource.h"
+ #include "tracker-uri.h"
