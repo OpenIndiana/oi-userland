@@ -1,7 +1,7 @@
 We do not have devpi_process available (yet)
 
---- tox-4.67.17/pyproject.toml.orig
-+++ tox-4.67.17/pyproject.toml
+--- tox-4.67.20/pyproject.toml.orig
++++ tox-4.67.20/pyproject.toml
 @@ -89,7 +89,6 @@
    "covdefaults>=2.3",
    "coverage>=7.13.4",
@@ -10,8 +10,8 @@ We do not have devpi_process available (yet)
    "diff-cover>=10.2",
    "distlib>=0.4",
    "docutils>=0.21",
---- tox-4.67.17/src/tox/pytest.py.orig
-+++ tox-4.67.17/src/tox/pytest.py
+--- tox-4.67.20/src/tox/pytest.py.orig
++++ tox-4.67.20/src/tox/pytest.py
 @@ -38,7 +38,6 @@
  
  import pytest
@@ -35,14 +35,14 @@ We do not have devpi_process available (yet)
  def _invalid_index_fake_port() -> int:
      with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as socket_handler:
          socket_handler.bind(("", 0))
---- tox-4.67.17/tests/test_provision.py.orig
-+++ tox-4.67.17/tests/test_provision.py
+--- tox-4.67.20/tests/test_provision.py.orig
++++ tox-4.67.20/tests/test_provision.py
 @@ -22,7 +22,6 @@
      from collections.abc import Callable, Generator, Sequence
  
      from build import DistributionType
 -    from devpi_process import Index, IndexServer
-     from pytest_mock import MockerFixture
+     from pytest_mock import MockerFixture, MockType
  
      from tox.execute.request import ExecuteRequest
 @@ -114,39 +113,6 @@
@@ -188,8 +188,8 @@ We do not have devpi_process available (yet)
  def test_provision_acquires_file_lock(tox_project: ToxProjectCreator) -> None:
      lock_held_during_provision: dict[str, bool] = {}
  
-@@ -790,28 +674,6 @@
-     assert "hunter2" not in result.out
+@@ -908,28 +792,6 @@
+     run_provision.assert_called_once()
  
  
 -@pytest.mark.integration
@@ -217,7 +217,7 @@ We do not have devpi_process available (yet)
  @pytest.mark.parametrize("subcommand", ["r", "p", "de", "l", "d", "c", "q", "e", "le"])
  def test_provision_default_arguments_exists(tox_project: ToxProjectCreator, subcommand: str) -> None:
      ini = r"""
-@@ -833,35 +695,6 @@
+@@ -951,35 +813,6 @@
  
  
  @pytest.mark.integration
