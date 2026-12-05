@@ -18,6 +18,7 @@ include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= gdm
 COMPONENT_VERSION= 2.30.7
+COMPONENT_REVISION= 1
 COMPONENT_SUMMARY= GNOME display manager
 COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE= $(COMPONENT_SRC).tar.bz2
@@ -50,7 +51,7 @@ COMPONENT_PRE_CONFIGURE_ACTION_32 =        ($(CLONEY) $(SOURCE_DIR) $(@D) ; \
 					$(GPATCH) -p1 -i $(COMPONENT_DIR)/$(PATCH_DIR)/gdm-build.patch32 &&\
 					rm m4/gnome-doc-utils.m4 && \
 					intltoolize --force --copy --automake &&\
-					libtoolize --force &&\
+					$(ENV) PATH="$(PATH.gnu)" libtoolize --force &&\
 					aclocal -I . -I ./m4 -I /usr/share/gettext/m4 &&\
 					autoheader &&\
 					automake -a -c -f &&\
@@ -62,7 +63,7 @@ COMPONENT_PRE_CONFIGURE_ACTION_64 =        ($(CLONEY) $(SOURCE_DIR) $(@D) ; \
 					> gnome-doc-utils.make && \
 					rm m4/gnome-doc-utils.m4 && \
 					intltoolize --force --copy --automake &&\
-					libtoolize --force &&\
+					$(ENV) PATH="$(PATH.gnu)" libtoolize --force &&\
 					aclocal -I . -I ./m4 -I /usr/share/gettext/m4 &&\
 					autoheader &&\
 					automake -a -c -f &&\
@@ -105,7 +106,6 @@ CONFIGURE_ENV += XGETTEXT=/usr/gnu/bin/xgettext
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += gnome/config/gconf
-REQUIRED_PACKAGES += gnome/gnome-session-2
 REQUIRED_PACKAGES += library/desktop/cairo
 REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
 REQUIRED_PACKAGES += library/desktop/gtk2
@@ -120,6 +120,7 @@ REQUIRED_PACKAGES += system/library/dbus/dbus-x11
 REQUIRED_PACKAGES += system/library/fontconfig
 REQUIRED_PACKAGES += system/library/libdbus
 REQUIRED_PACKAGES += system/library/libdbus-glib
+REQUIRED_PACKAGES += system/library/libdbus/32
 REQUIRED_PACKAGES += system/library/math
 REQUIRED_PACKAGES += x11/library/libx11
 REQUIRED_PACKAGES += x11/library/libxau
