@@ -1,0 +1,28 @@
+Link libgdmcommon with libsocket when there is one: on illumos
+getaddrinfo(), getnameinfo() and socket(), which gdm-address.c uses, are
+in libsocket, not in libc.
+
+Not for upstream: gdm 46 and newer need systemd or elogind.
+
+--- gdm-45.0.1/meson.build.orig
++++ gdm-45.0.1/meson.build
+@@ -139,6 +139,9 @@
+ }
+ ''')
+ 
++# getaddrinfo() and the other socket functions are in libsocket on illumos
++libsocket_dep = cc.find_library('socket', required: false)
++
+ # PAM
+ libpam_dep = cc.find_library('pam')
+ pam_extensions_supported = cc.has_header_symbol('security/pam_appl.h', 'PAM_BINARY_PROMPT')
+--- gdm-45.0.1/common/meson.build.orig
++++ gdm-45.0.1/common/meson.build
+@@ -14,6 +14,7 @@
+   gobject_dep,
+   gio_dep,
+   gio_unix_dep,
++  libsocket_dep,
+ ]
+ 
+ if libselinux_dep.found()

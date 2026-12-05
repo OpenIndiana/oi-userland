@@ -1,0 +1,133 @@
+Honour /etc/default/login as login(1) does: CONSOLE= (root may log in on
+the console only), PATH= and SUPATH= for the session's PATH, and
+PASSREQ= (an empty password is refused).
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0006-etc-default-login.patch
+illumos/Solaris only (deflt.h); not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -223,6 +223,34 @@
+                          G_IMPLEMENT_INTERFACE (GDM_DBUS_TYPE_WORKER,
+                                                 worker_interface_init))
+ 
++#if __sun
++#include <deflt.h>
++                                
++/*                      
++ * gdm_read_default
++ *      
++ * This function is used to support systems that have the /etc/default/login
++ * interface to control programs that affect security.  This is a Solaris
++ * thing, though some users on other systems may find it useful.
++ */
++static gchar *
++gdm_read_default (gchar *key)
++{       
++    gchar *retval = NULL;
++        
++    if (defopen ("/etc/default/login") == 0) {
++       int flags = defcntl (DC_GETFLAGS, 0);
++                
++       TURNOFF (flags, DC_CASE);
++       (void) defcntl (DC_SETFLAGS, flags);  /* ignore case */
++       retval = g_strdup (defread (key));                       
++       (void) defopen ((char *)NULL);                           
++    }                                            
++   return retval;
++}        
++#endif  
++
++
+ #ifdef WITH_CONSOLE_KIT
+ static gboolean                              
+ open_ck_session (GdmSessionWorker  *worker)
+@@ -1533,6 +1561,28 @@
+         g_debug ("GdmSessionWorker: determining if authenticated user (password required:%d) is authorized to session",
+                  password_is_required);
+ 
++#ifdef __sun
++        char *consoleonly = gdm_read_default ("CONSOLE=");
++
++        if ((consoleonly != NULL) &&
++            (strcmp (consoleonly, "/dev/console") == 0)) {
++
++                if (worker->hostname != NULL &&
++                    worker->hostname[0] != '\0') {
++                        struct passwd *passwd_entry;
++
++                        passwd_entry = getpwnam (worker->username);
++                        if (passwd_entry->pw_uid == 0) {
++                                error_code = PAM_PERM_DENIED;
++
++                                g_debug ("The system administrator is not allowed to log in remotely");
++                                g_set_error (error, GDM_SESSION_WORKER_ERROR, GDM_SESSION_WORKER_ERROR_AUTHORIZING, "%s", pam_strerror (worker->pam_handle, error_code));
++                                goto out;
++                        }
++                }
++        }
++#endif
++
+         authentication_flags = 0;
+ 
+         if (password_is_required) {
+@@ -1787,6 +1837,7 @@
+         gboolean res;
+         uid_t    uid;
+         gid_t    gid;
++ 	char     *path_str;
+         int      error_code;
+ 
+         ret = FALSE;
+@@ -1824,18 +1875,25 @@
+                                                                 home,
+                                                                 shell);
+ 
+-        /* Let's give the user a default PATH if he doesn't already have one
+-         */
+-        if (!gdm_session_worker_environment_variable_is_set (worker, "PATH")) {
++        path_str = NULL;
++#ifdef __sun
++        if (uid == 0)
++                path_str = gdm_read_default ("SUPATH=");
++
++        if (path_str == NULL)
++                path_str = gdm_read_default ("PATH=");
++#endif
++
++        if (path_str == NULL)  {
+                 if (strcmp (BINDIR, "/usr/bin") == 0) {
+-                        gdm_session_worker_set_environment_variable (worker, "PATH",
+-                                                                     GDM_SESSION_DEFAULT_PATH);
++			path_str = GDM_SESSION_DEFAULT_PATH;
+                 } else {
+-                        gdm_session_worker_set_environment_variable (worker, "PATH",
+-                                                                     BINDIR ":" GDM_SESSION_DEFAULT_PATH);
++			path_str = BINDIR ":" GDM_SESSION_DEFAULT_PATH;
+                 }
+         }
+ 
++	gdm_session_worker_set_environment_variable (worker, "PATH", path_str);
++
+         if (! _change_user (worker, uid, gid)) {
+                 g_debug ("GdmSessionWorker: Unable to change to user");
+                 error_code = PAM_SYSTEM_ERR;
+@@ -2839,6 +2897,17 @@
+         g_autoptr(GError) error = NULL;
+         gboolean res;
+ 
++#ifdef __sun
++        char    *passreq;
++
++        passreq = gdm_read_default ("PASSREQ=");
++
++        if ((passreq != NULL) && g_ascii_strcasecmp (passreq, "YES") == 0)
++                worker->password_is_required = TRUE;
++        else
++                worker->password_is_required = FALSE;
++#endif
++
+         res = gdm_session_worker_initialize_pam (worker,
+                                                  worker->service,
+                                                  (const char **) worker->extensions,

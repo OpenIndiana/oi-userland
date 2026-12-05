@@ -1,0 +1,249 @@
+With -Dxauth-dir=/tmp, keep the X authority files in a private directory
+(/tmp/gdm-auth-cookies-XXXXXX, mode 0711) made with mkdtemp(), instead of
+directories that the users can write to.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0009-xauth-directory.patch
+Not for upstream (upstream uses /run/gdm).
+
+--- gdm-45.0.1/daemon/gdm-display-access-file.c.orig
++++ gdm-45.0.1/daemon/gdm-display-access-file.c
+@@ -41,6 +41,8 @@
+ #include "gdm-display-access-file.h"
+ #include "gdm-common.h"
+ 
++static const char *xauth_dir_name = NULL;
++
+ struct _GdmDisplayAccessFile
+ {
+         GObject parent;
+@@ -219,13 +221,24 @@
+         return TRUE;
+ }
+ 
++void            
++gdm_display_access_file_cleanup_xauth (void)
++{                    
++        /* Clean up any xauth_dir_name when shutting down */
++        if (strcmp (GDM_XAUTH_DIR, "/tmp") == 0 && xauth_dir_name != NULL) {
++                g_remove (xauth_dir_name);
++                g_debug ("GdmDisplayAccessFile: Unlinking xauth directory %s", xauth_dir_name);
++                xauth_dir_name = NULL;
++        }
++}   
++
+ static void
+-clean_up_stale_auth_subdirs (void)
++clean_up_stale_auth_subdirs (const char * xauth_dir_name)
+ {
+         g_autoptr(GDir) dir = NULL;
+         const char *filename;
+ 
+-        dir = g_dir_open (GDM_XAUTH_DIR, 0, NULL);
++        dir = g_dir_open (xauth_dir_name, 0, NULL);
+ 
+         if (dir == NULL) {
+                 return;
+@@ -234,7 +247,7 @@
+         while ((filename = g_dir_read_name (dir)) != NULL) {
+                 g_autofree char *path = NULL;
+ 
+-                path = g_build_filename (GDM_XAUTH_DIR, filename, NULL);
++                path = g_build_filename (xauth_dir_name, filename, NULL);
+ 
+                 /* Will only succeed if the directory is empty
+                  */
+@@ -247,6 +260,8 @@
+                              char       **filename,
+                              GError     **error)
+ {
++        struct stat statbuf;
++        gboolean dir_exists;
+         g_autofree char *template = NULL;
+         g_autofree char *auth_filename = NULL;
+         const char *dir_name;
+@@ -254,15 +269,42 @@
+         FILE   *fp;
+         uid_t   uid;
+         gid_t   gid;
++	int     xauth_dir_fp = -1;
+ 
+         g_assert (filename != NULL);
+ 
+         *filename = NULL;
+ 
++        dir_exists = TRUE;
++
++        if (xauth_dir_name == NULL) {
++                if (strcmp (GDM_XAUTH_DIR, "/tmp") == 0) {
++                        dir_exists = FALSE;
++                        template = g_strdup_printf ("/tmp/gdm-auth-cookies-XXXXXX");
++                        xauth_dir_name = g_mkdtemp (template);
++
++                        g_debug ("GdmDisplayAccessFile: Creating xauth directory %s", xauth_dir_name);
++                        g_chmod (xauth_dir_name, 0711);
++                        _get_uid_and_gid_for_user (GDM_USERNAME, &uid, &gid);
++                        if (chown (xauth_dir_name, 0, gid) != 0) {
++                                g_warning ("Unable to change owner of '%s'",
++                                           xauth_dir_name);
++                        }
++                } else {
++                        xauth_dir_name = GDM_XAUTH_DIR;
++                }
++        }
++
++        /*
++         * Note: if GDM_XAUTH_DIR is "/tmp", we never fall into the next if-case, since
++         * gdm_make_temp_dir calls mkdtemp() which creates the directory.
++         */
++
+         /* Create directory if not exist, then set permission 0711 and ownership root:gdm */
+-        if (g_file_test (GDM_XAUTH_DIR, G_FILE_TEST_IS_DIR) == FALSE) {
+-                g_remove (GDM_XAUTH_DIR);
+-                if (g_mkdir (GDM_XAUTH_DIR, 0711) != 0) {
++        if (g_file_test (xauth_dir_name, G_FILE_TEST_IS_DIR) == FALSE) {
++                dir_exists = FALSE;
++                g_remove (xauth_dir_name);
++                if (g_mkdir (xauth_dir_name, 0711) != 0) {
+                         g_set_error_literal (error,
+                                              G_FILE_ERROR,
+                                              g_file_error_from_errno (errno),
+@@ -270,7 +312,7 @@
+                         return NULL;
+                 }
+ 
+-                g_chmod (GDM_XAUTH_DIR, 0711);
++                g_chmod (xauth_dir_name, 0711);
+                 if (!_get_uid_and_gid_for_user (GDM_USERNAME, &uid, &gid)) {
+                         g_set_error (error,
+                                      GDM_DISPLAY_ERROR,
+@@ -280,17 +322,71 @@
+                         return NULL;
+                 }
+ 
+-                if (chown (GDM_XAUTH_DIR, 0, gid) != 0) {
++                if (chown (xauth_dir_name, 0, gid) != 0) {
+                         g_warning ("Unable to change owner of '%s'",
+-                                   GDM_XAUTH_DIR);
++                                   xauth_dir_name);
++                }
++
++        } 
++
++        /* Do sanity testing on the Xauth directory */
++        if ((xauth_dir_fp = open (xauth_dir_name, O_RDONLY | O_NOFOLLOW)) == -1) {
++                /* If it is a symlink, open fails with O_NOFOLLOW. */
++                g_set_error (error,
++                     GDM_DISPLAY_ACCESS_FILE_ERROR,
++                    GDM_DISPLAY_ACCESS_FILE_ERROR_FINDING_AUTH_ENTRY,
++                     _("GDM authorization directory %s cannot be opened."),
++                     xauth_dir_name);
++                return NULL;
++        }
++
++	if (fstat (xauth_dir_fp, &statbuf) == 0) {
++                if (! S_ISDIR (statbuf.st_mode)) {
++                        g_set_error (error,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR_FINDING_AUTH_ENTRY,
++                             _("GDM authorization directory %s is not a directory."),
++                             xauth_dir_name);
++                        return NULL;
++                }
++
++                if (statbuf.st_uid != 0) {
++                        g_set_error (error,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR_FINDING_AUTH_ENTRY,
++                             _("GDM authorization directory %s: uid is not root"),
++                             xauth_dir_name);
++                        return NULL;
++                }
++
++                _get_uid_and_gid_for_user (GDM_USERNAME, &uid, &gid);
++                if (statbuf.st_gid != gid) {
++                        g_set_error (error,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR,
++                             GDM_DISPLAY_ACCESS_FILE_ERROR_FINDING_AUTH_ENTRY,
++                             _("GDM authorization directory %s: gid is not the GDM user"),
++                             xauth_dir_name);
++                        return NULL;
++
+                 }
+         } else {
+-                /* if it does exist make sure it has correct mode 0711 */
+-                g_chmod (GDM_XAUTH_DIR, 0711);
++                g_set_error (error,
++                     GDM_DISPLAY_ACCESS_FILE_ERROR,
++                     GDM_DISPLAY_ACCESS_FILE_ERROR_FINDING_AUTH_ENTRY,
++                     _("Cannot fstat() the GDM authorization directory %s"),
++                     xauth_dir_name);
++                return NULL;
++        }
++
++        if (dir_exists == TRUE) {
++                /* If we did not create the directory, do some cleanup */
++
++                /* Make sure it has correct mode 0711 */
++                g_chmod (xauth_dir_name, 0711);
+ 
+                 /* and clean up any stale auth subdirs */
+-                clean_up_stale_auth_subdirs ();
+-        }
++                clean_up_stale_auth_subdirs (xauth_dir_name);
++         }
+ 
+         if (!_get_uid_and_gid_for_user (username, &uid, &gid)) {
+                 g_set_error (error,
+@@ -301,8 +397,8 @@
+                 return NULL;
+         }
+ 
+-        template = g_strdup_printf (GDM_XAUTH_DIR
+-                                    "/auth-for-%s-XXXXXX",
++        template = g_strdup_printf ("%s/auth-for-%s-XXXXXX",
++                                    xauth_dir_name,
+                                     username);
+ 
+         g_debug ("GdmDisplayAccessFile: creating xauth directory %s", template);
+@@ -381,6 +477,10 @@
+ 
+         *filename = g_steal_pointer (&auth_filename);
+ 
++        if (xauth_dir_fp != -1) {
++               close (xauth_dir_fp);
++        }
++
+         /* don't close fd on purpose */
+         return fp;
+ }
+--- gdm-45.0.1/daemon/gdm-display-access-file.h.orig
++++ gdm-45.0.1/daemon/gdm-display-access-file.h
+@@ -62,6 +62,7 @@
+ 
+ void                  gdm_display_access_file_close                   (GdmDisplayAccessFile  *file);
+ char                 *gdm_display_access_file_get_path                (GdmDisplayAccessFile  *file);
++void                  gdm_display_access_file_cleanup_xauth           (void);
+ 
+ G_END_DECLS
+ #endif /* __GDM_DISPLAY_ACCESS_FILE_H__ */
+--- gdm-45.0.1/daemon/main.c.orig
++++ gdm-45.0.1/daemon/main.c
+@@ -48,6 +48,8 @@
+ #include "gdm-settings-direct.h"
+ #include "gdm-settings-keys.h"
+ 
++#include "gdm-display-access-file.h"
++
+ #define GDM_DBUS_NAME "org.gnome.DisplayManager"
+ 
+ static GDBusConnection *get_system_bus (void);
+@@ -394,6 +396,8 @@
+         gdm_settings_direct_shutdown ();
+         gdm_log_shutdown ();
+ 
++        gdm_display_access_file_cleanup_xauth ();
++
+         g_main_loop_unref (main_loop);
+ 
+         return EXIT_SUCCESS;

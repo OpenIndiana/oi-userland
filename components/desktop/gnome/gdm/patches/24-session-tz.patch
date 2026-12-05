@@ -1,0 +1,37 @@
+Give the session a TZ, as login(1) and sshd do.  The session worker
+builds the environment from scratch, so TZ (set for gdm by init from
+/etc/default/init) did not reach the session; GLib's GTimeZone looks only
+at TZ and /etc/localtime, which illumos does not have, and the clock and
+every GDateTime showed UTC.  TIMEZONE= from /etc/default/login wins, as
+for login(1); needs patches/04 (gdm_read_default).
+
+OpenIndiana only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -1909,6 +1909,25 @@
+ 
+ 	gdm_session_worker_set_environment_variable (worker, "PATH", path_str);
+ 
++#ifdef __sun
++        /*
++         * Like login(1) and sshd: give the session a TZ, from TIMEZONE= in
++         * /etc/default/login, else gdm's own (init's, /etc/default/init).
++         * GLib's GTimeZone does not read /etc/default/init and falls back
++         * to UTC without TZ.
++         */
++        if (!gdm_session_worker_environment_variable_is_set (worker, "TZ")) {
++                g_autofree char *tz_str = gdm_read_default ("TIMEZONE=");
++
++                if (tz_str == NULL || tz_str[0] == '\0') {
++                        g_free (tz_str);
++                        tz_str = g_strdup (g_getenv ("TZ"));
++                }
++                if (tz_str != NULL && tz_str[0] != '\0')
++                        gdm_session_worker_set_environment_variable (worker, "TZ", tz_str);
++        }
++#endif
++
+         if (! _change_user (worker, uid, gid)) {
+                 g_debug ("GdmSessionWorker: Unable to change to user");
+                 error_code = PAM_SYSTEM_ERR;
