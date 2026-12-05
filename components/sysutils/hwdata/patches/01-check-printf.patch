@@ -1,0 +1,18 @@
+"echo -n" is not portable: POSIX leaves it unspecified, and illumos /bin/sh
+prints a literal "-n".  Use printf instead.
+
+https://github.com/vcrhonek/hwdata/issues/90
+
+--- hwdata-0.414/Makefile.orig
++++ hwdata-0.414/Makefile
+@@ -79,8 +79,8 @@
+ 	    iconv -f UTF-8 "$$file" >/dev/null || { echo "FAILURE: $$file is not valid UTF-8 data"; exit 1; }; \
+ 	    echo "OK: $$file is valid UTF-8 data"; \
+ 	done
+-	@echo -n "CHECK date of pci.ids: "; grep "Date:" pci.ids | cut -d ' ' -f 5
+-	@echo -n "CHECK date of usb.ids: "; grep "Date:" usb.ids | cut -d ' ' -f 6
++	@printf '%s' "CHECK date of pci.ids: "; grep "Date:" pci.ids | cut -d ' ' -f 5
++	@printf '%s' "CHECK date of usb.ids: "; grep "Date:" usb.ids | cut -d ' ' -f 6
+ 
+ create-archive:
+ 	@rm -rf $(TAGNAME) $(TAGNAME).tar*  2>/dev/null
