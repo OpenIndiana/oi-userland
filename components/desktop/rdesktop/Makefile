@@ -16,14 +16,13 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		rdesktop
-COMPONENT_VERSION=	1.9.0
-COMPONENT_REVISION=	2
+COMPONENT_VERSION=	1.9.1
 COMPONENT_PROJECT_URL=	https://www.rdesktop.org/
 COMPONENT_SUMMARY=	RDP, Microsoft Terminal Services client
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:473c2f312391379960efe41caad37852c59312bc8f100f9b5f26609ab5704288
-COMPONENT_ARCHIVE_URL=	https://github.com/rdesktop/rdesktop/releases/download/v$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_ARCHIVE_HASH=	sha256:5a48736533ed09e3eef76f770bfbe9322e3e5661547c1585cf6eca21c8f18917
+COMPONENT_ARCHIVE_URL=	https://github.com/marcofortina/rdesktop/archive/refs/tags/v$(COMPONENT_VERSION).tar.gz
 COMPONENT_FMRI=		desktop/remote-desktop/rdesktop
 COMPONENT_CLASSIFICATION=	Applications/Internet
 COMPONENT_LICENSE_FILE=	COPYING
@@ -41,11 +40,16 @@ COMPONENT_PREP_ACTION= ( cd $(@D) && autoreconf -if )
 # Missing files in build dir without this.
 COMPONENT_PRE_CONFIGURE_ACTION= ( $(CLONEY) $(SOURCE_DIR) $(@D) )
 
-CONFIGURE_OPTIONS+=	--disable-smartcard
-CONFIGURE_OPTIONS+=	--enable-credssp
-CONFIGURE_OPTIONS+=	--with-ipv6
+CONFIGURE_ENV += GSSAPI_LIBS='-L/usr/lib/$(MACH64) -lgss -lkrb5'
+COMPONENT_BUILD_ENV += GSSAPI_LIBS='-L/usr/lib/$(MACH64) -lgss -lkrb5'
+
+CONFIGURE_OPTIONS += --disable-smartcard
+CONFIGURE_OPTIONS += --enable-credssp
+CONFIGURE_OPTIONS += --with-ipv6
+CONFIGURE_OPTIONS += --enable-year2038
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES += image/library/libpng16
 REQUIRED_PACKAGES += library/audio/libao
 REQUIRED_PACKAGES += library/audio/pulseaudio
 REQUIRED_PACKAGES += library/gmp
@@ -57,4 +61,6 @@ REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/security/gss
 REQUIRED_PACKAGES += x11/library/libx11
 REQUIRED_PACKAGES += x11/library/libxcursor
+REQUIRED_PACKAGES += x11/library/libxfixes
+REQUIRED_PACKAGES += x11/library/libxft
 REQUIRED_PACKAGES += x11/library/libxrandr
