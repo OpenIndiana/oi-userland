@@ -1,0 +1,144 @@
+Build against the system liblzfse (library/lzfse) instead of the
+3rdparty/lzfse git submodule, which the source tarball does not contain.
+New option USE_SYSTEM_LZFSE, off by default. The installed library only
+exports the LZFSE stream API, so raw LZVN data (decmpfs types 7/8) is
+decoded by framing it as a single LZVN block of an LZFSE stream. That
+block decoder wants the payload to end exactly with the LZVN end-of-stream
+opcode: chunks without it get it appended, chunks with bytes after it are
+cut after it.
+
+Upstream report: https://github.com/sgan81/apfs-fuse/issues/231
+
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Util.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/Util.cpp
+@@ -20,6 +20,7 @@
+ #include "Unicode.h"
+ 
+ #include <cassert>
++#include <cstring>
+ 
+ #include <iostream>
+ #include <iomanip>
+@@ -38,7 +39,9 @@
+ 
+ extern "C" {
+ #include <lzfse.h>
++#ifndef APFS_SYSTEM_LZFSE
+ #include <lzvn_decode_base.h>
++#endif
+ }
+ 
+ static Crc32 g_crc(true, 0x1EDC6F41);
+@@ -517,6 +520,62 @@
+ 	return out_idx;
+ }
+ 
++#ifdef APFS_SYSTEM_LZFSE
++// The installed liblzfse only exports the LZFSE stream API. A raw LZVN
++// stream is decoded through it by framing it as one LZVN block of an LZFSE
++// stream: 'bvxn' header (raw size, payload size), payload, 'bvx$' end mark.
++// That block decoder is stricter than lzvn_decode() on its own: the payload
++// must end exactly with the LZVN end-of-stream opcode (06 00 00 00 00 00 00
++// 00) and decode to exactly dst_size bytes.  Chunks without the opcode (the
++// output just fills dst) get it appended; chunks with bytes after it are cut
++// after its last occurrence.  Each try is checked by the decoder itself.
++static void PutLE32(std::vector<uint8_t> &v, uint32_t x)
++{
++	for (int i = 0; i < 4; i++)
++		v.push_back(static_cast<uint8_t>(x >> (8 * i)));
++}
++
++static const uint8_t lzvn_eos[8] = { 0x06, 0, 0, 0, 0, 0, 0, 0 };
++
++static size_t DecodeLZVNFramed(uint8_t * dst, size_t dst_size, const uint8_t * src, size_t src_size, bool add_eos)
++{
++	std::vector<uint8_t> framed;
++	size_t payload = src_size + (add_eos ? sizeof(lzvn_eos) : 0);
++
++	framed.reserve(payload + 16);
++	PutLE32(framed, 0x6e787662); // bvxn
++	PutLE32(framed, static_cast<uint32_t>(dst_size));
++	PutLE32(framed, static_cast<uint32_t>(payload));
++	framed.insert(framed.end(), src, src + src_size);
++	if (add_eos)
++		framed.insert(framed.end(), lzvn_eos, lzvn_eos + sizeof(lzvn_eos));
++	PutLE32(framed, 0x24787662); // bvx$
++
++	return lzfse_decode_buffer(dst, dst_size, framed.data(), framed.size(), nullptr);
++}
++
++size_t DecompressLZVN(uint8_t * dst, size_t dst_size, const uint8_t * src, size_t src_size)
++{
++	size_t n;
++	size_t k;
++
++	if (src_size >= sizeof(lzvn_eos) &&
++	    memcmp(src + src_size - sizeof(lzvn_eos), lzvn_eos, sizeof(lzvn_eos)) == 0)
++		return DecodeLZVNFramed(dst, dst_size, src, src_size, false);
++
++	n = DecodeLZVNFramed(dst, dst_size, src, src_size, true);
++	if (n == dst_size)
++		return n;
++
++	for (k = src_size - sizeof(lzvn_eos) + 1; src_size >= sizeof(lzvn_eos) && k-- > 0; )
++	{
++		if (memcmp(src + k, lzvn_eos, sizeof(lzvn_eos)) == 0)
++			return DecodeLZVNFramed(dst, dst_size, src, k + sizeof(lzvn_eos), false);
++	}
++
++	return n;
++}
++#else
+ size_t DecompressLZVN(uint8_t * dst, size_t dst_size, const uint8_t * src, size_t src_size)
+ {
+ 	lzvn_decoder_state state;
+@@ -534,6 +593,7 @@
+ 
+ 	return static_cast<size_t>(state.dst - dst);
+ }
++#endif
+ 
+ size_t DecompressBZ2(uint8_t * dst, size_t dst_size, const uint8_t * src, size_t src_size)
+ {
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/CMakeLists.txt.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/CMakeLists.txt
+@@ -5,6 +5,7 @@
+ project(Apfs)
+ 
+ option(USE_FUSE3 "Use the FUSE 3 library (required on 32-bit systems)" ON)
++option(USE_SYSTEM_LZFSE "Link the installed liblzfse instead of building 3rdparty/lzfse" OFF)
+ 
+ set(CMAKE_C_STANDARD 99)
+ set(CMAKE_CXX_STANDARD 11)
+@@ -17,6 +18,13 @@
+ # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -march=native -fsanitize=undefined")
+ # set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fsanitize=undefined")
+ 
++if (USE_SYSTEM_LZFSE)
++find_path(LZFSE_INCLUDE_DIR lzfse.h REQUIRED)
++find_library(LZFSE_LIBRARY lzfse REQUIRED)
++include_directories(. ${LZFSE_INCLUDE_DIR})
++add_library(lzfse INTERFACE)
++target_link_libraries(lzfse INTERFACE ${LZFSE_LIBRARY})
++else()
+ include_directories(. 3rdparty/lzfse/src)
+ 
+ add_library(lzfse
+@@ -35,6 +43,7 @@
+ 	3rdparty/lzfse/src/lzvn_encode_base.c
+ 	3rdparty/lzfse/src/lzvn_encode_base.h
+ 	)
++endif()
+ 
+ add_library(crypto
+ 	Crypto/Aes.cpp
+@@ -107,6 +116,9 @@
+ 	ApfsLib/Unicode.h)
+ target_link_libraries(apfs z bz2 lzfse crypto)
+ target_compile_definitions(apfs PUBLIC _FILE_OFFSET_BITS=64 _DARWIN_USE_64_BIT_INODE)
++if (USE_SYSTEM_LZFSE)
++target_compile_definitions(apfs PRIVATE APFS_SYSTEM_LZFSE)
++endif()
+ 
+ add_executable(apfs-dump
+ 	ApfsDump/Dumper.cpp
