@@ -1,0 +1,28 @@
+tests/check-format.sh is a style check for upstream developers: it runs
+uncrustify on "git diff" against the upstream branch, then "git stash" and
+"git reset --hard" in the source directory.  In a tarball unpacked inside
+another project's git tree (as in oi-userland) those git commands would act
+on that tree.  Skip the test (exit 77) unless the source directory is a git
+checkout of its own, and use the POSIX "1>&2" instead of the bash-only
+">& /dev/stderr", which makes the script fail at once with /bin/sh.
+
+https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/152
+
+--- accountsservice-26.27.3/tests/check-format.sh.orig
++++ accountsservice-26.27.3/tests/check-format.sh
+@@ -2,7 +2,14 @@
+ 
+ SRC_DIR=$(dirname "$0")/..
+ 
+-exec >& /dev/stderr
++exec 1>&2
++
++# The check needs a git checkout of accountsservice; anywhere else the git
++# commands below would act on the repository that contains the sources.
++if [ ! -e "$SRC_DIR/.git" ]; then
++    echo "$SRC_DIR is not a git checkout, skipping"
++    exit 77
++fi
+ 
+ set -x
+ env

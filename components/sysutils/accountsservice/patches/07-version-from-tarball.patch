@@ -1,0 +1,24 @@
+generate-version.sh takes the version from git whenever the source is
+inside any git work tree.  In a tarball unpacked inside another
+project's git tree (as in oi-userland) it derives a version from that
+project's history (26.49.279 instead of 26.27.3), which ends up in the
+daemon's DaemonVersion and in accountsservice.pc.  Use git only when the
+source directory is the top of the work tree.
+
+Upstream: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/156
+
+--- accountsservice-26.27.3/generate-version.sh.orig
++++ accountsservice-26.27.3/generate-version.sh
+@@ -11,8 +11,10 @@
+         [ "$1" != "$2" ]
+ }
+ 
+-# If it's not from a git checkout, assume it's from a tarball
+-if ! git rev-parse --is-inside-git-dir > /dev/null 2>&1; then
++# If it's not from a git checkout, assume it's from a tarball.  A tarball
++# unpacked inside another project's git tree is not a git checkout either.
++GIT_TOPLEVEL=$(git rev-parse --show-toplevel 2> /dev/null || true)
++if [ -z "$GIT_TOPLEVEL" ] || [ "$(realpath "$GIT_TOPLEVEL")" != "$CWD" ]; then
+     VERSION_FROM_DIR_NAME=$(basename "$CWD" | sed -n 's/^accountsservice-\([^-]*\)$/\1/p')
+ 
+     if [ -n "$VERSION_FROM_DIR_NAME" ]; then
