@@ -1,0 +1,175 @@
+https://github.com/trentm/python-markdown2/commit/c06f274bb3a7462d1351af9d613434ed081d282a
+
+--- markdown2-2.5.5/test/test.py.orig
++++ markdown2-2.5.5/test/test.py
+@@ -47,7 +47,7 @@
+                 if version >= (2, 14, 0):
+                     tag = "pygments<2.14"
+                 else:
+-                    tag = "pygments>=2.14"
++                    tag = "pygments>=2.21"
+                 warnings.append("skipping {} tests (pygments {} found)".format(tag, mod.__version__))
+                 default_tags.append("-%s" % tag)
+ 
+--- markdown2-2.5.5/test/tm-cases/admonitions_with_fenced_code_blocks.html.orig
++++ markdown2-2.5.5/test/tm-cases/admonitions_with_fenced_code_blocks.html
+@@ -2,7 +2,7 @@
+     <strong>note</strong>
+     <p>Admonitions are able to contain fenced code blocks</p>
+     <div class="codehilite">
+-    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">&#39;like so&#39;</span><span class="p">)</span>
++    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">'like so'</span><span class="p">)</span>
+     </code></pre>
+     </div>
+ </aside>
+@@ -10,18 +10,18 @@
+ <aside class="admonition warning">
+     <strong>warning</strong>
+     <div class="codehilite">
+-    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Consecutive blocks should also be fine&#39;</span><span class="p">)</span>
++    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">'Consecutive blocks should also be fine'</span><span class="p">)</span>
+     </code></pre>
+     </div>
+     <div class="codehilite">
+-    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Even though fenced code blocks wrap themselves in newlines&#39;</span><span class="p">)</span>
++    <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">'Even though fenced code blocks wrap themselves in newlines'</span><span class="p">)</span>
+     </code></pre>
+     </div>
+     <aside class="admonition hint">
+         <strong>hint</strong>
+         <em>It should also work nested</em>
+         <div class="codehilite">
+-        <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ok&#39;</span><span class="p">)</span>
++        <pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s1">'ok'</span><span class="p">)</span>
+         </code></pre>
+         </div>
+     </aside>
+--- markdown2-2.5.5/test/tm-cases/admonitions_with_fenced_code_blocks.tags.orig
++++ markdown2-2.5.5/test/tm-cases/admonitions_with_fenced_code_blocks.tags
+@@ -1 +1 @@
+-extra admonitions fenced-code-blocks pygments
++extra admonitions fenced-code-blocks pygments pygments>=2.21
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_issue426.html.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_issue426.html
+@@ -16,7 +16,7 @@
+ 
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_context_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+-    <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">&#39;view&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
++    <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'view'</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_context</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+         <span class="n">kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_context</span><span class="p">)</span>
+     <span class="k">return</span> <span class="n">kwargs</span>
+@@ -28,7 +28,7 @@
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_context_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+     <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_context_data</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+-    <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;page_title&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;Documentation&quot;</span>
++    <span class="n">kwargs</span><span class="p">[</span><span class="s1">'page_title'</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Documentation"</span>
+     <span class="k">return</span> <span class="n">kwargs</span>
+ </code></pre>
+ </div></li>
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_issue426.tags.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_issue426.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments
++extra fenced-code-blocks pygments pygments>=2.21
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_leading_lang_space.html.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_leading_lang_space.html
+@@ -1,5 +1,5 @@
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">if</span> <span class="kc">True</span><span class="p">:</span>
+-    <span class="nb">print</span> <span class="s2">&quot;hi&quot;</span>
++    <span class="nb">print</span> <span class="s2">"hi"</span>
+ </code></pre>
+ </div>
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_leading_lang_space.tags.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_leading_lang_space.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments
++extra fenced-code-blocks pygments pygments>=2.21
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_safe_highlight.html.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_safe_highlight.html
+@@ -1,6 +1,6 @@
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">if</span> <span class="kc">True</span><span class="p">:</span>
+-    <span class="nb">print</span> <span class="s2">&quot;hi&quot;</span>
++    <span class="nb">print</span> <span class="s2">"hi"</span>
+ </code></pre>
+ </div>
+ 
+@@ -10,7 +10,7 @@
+ 
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">foo</span>
+-<span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">&quot;hi&quot;</span>
++<span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"hi"</span>
+ <span class="k">end</span>
+ </code></pre>
+ </div>
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_safe_highlight.tags.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_safe_highlight.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments pygments>=2.14
++extra fenced-code-blocks pygments pygments>=2.21
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_highlighting.html.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_highlighting.html
+@@ -1,6 +1,6 @@
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">if</span> <span class="kc">True</span><span class="p">:</span>
+-    <span class="nb">print</span> <span class="s2">&quot;hi&quot;</span>
++    <span class="nb">print</span> <span class="s2">"hi"</span>
+ </code></pre>
+ </div>
+ 
+@@ -10,7 +10,7 @@
+ 
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">foo</span>
+-<span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">&quot;hi&quot;</span>
++<span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"hi"</span>
+ <span class="k">end</span>
+ </code></pre>
+ </div>
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_highlighting.tags.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_highlighting.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments pygments>=2.14
++extra fenced-code-blocks pygments pygments>=2.21
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_indentation.html.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_indentation.html
+@@ -1,7 +1,7 @@
+ <div class="codehilite">
+ <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">():</span>
+-    <span class="nb">print</span> <span class="s2">&quot;foo&quot;</span>
++    <span class="nb">print</span> <span class="s2">"foo"</span>
+ 
+-    <span class="nb">print</span> <span class="s2">&quot;bar&quot;</span>
++    <span class="nb">print</span> <span class="s2">"bar"</span>
+ </code></pre>
+ </div>
+--- markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_indentation.tags.orig
++++ markdown2-2.5.5/test/tm-cases/fenced_code_blocks_syntax_indentation.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments indentation
++extra fenced-code-blocks pygments pygments>=2.21 indentation
+--- markdown2-2.5.5/test/tm-cases/pyshell_and_fenced_code_blocks.html.orig
++++ markdown2-2.5.5/test/tm-cases/pyshell_and_fenced_code_blocks.html
+@@ -4,9 +4,9 @@
+ 
+ <div class="codehilite">
+ <pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">nprint</span><span class="p">(</span><span class="mi">9876543210</span><span class="p">)</span>
+-<span class="go">&#39;9 876 543 210&#39;</span>
+-<span class="gp">&gt;&gt;&gt; </span><span class="n">nprint</span><span class="p">(</span><span class="mi">987654321</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+-<span class="go">&#39;9,8,7,6,5,4,3,2,1,0&#39;</span>
++<span class="go">'9 876 543 210'</span>
++<span class="gp">&gt;&gt;&gt; </span><span class="n">nprint</span><span class="p">(</span><span class="mi">987654321</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span>
++<span class="go">'9,8,7,6,5,4,3,2,1,0'</span>
+ </code></pre>
+ </div>
+ 
+--- markdown2-2.5.5/test/tm-cases/pyshell_and_fenced_code_blocks.tags.orig
++++ markdown2-2.5.5/test/tm-cases/pyshell_and_fenced_code_blocks.tags
+@@ -1 +1 @@
+-extra fenced-code-blocks pygments pyshell
++extra fenced-code-blocks pygments pygments<2.21 pyshell
