@@ -1,0 +1,17 @@
+illumos/Solaris port: include <alloca.h> in tests/alloca.c.
+
+illumos' <stdlib.h> does not declare alloca(), and GCC 14 promotes
+implicit function declarations to a hard error, so the THREAD-ALLOCA
+test binary fails to build. <alloca.h> is available on illumos.
+
+--- a/tests/alloca.c
++++ b/tests/alloca.c
+@@ -1,5 +1,8 @@
+ #include <string.h>
+ #include <stdlib.h>
++#ifdef __sun
++#include <alloca.h>
++#endif
+ 
+ #define SIZE 128*1024 // twice the largest page size
+ void alloca_test()

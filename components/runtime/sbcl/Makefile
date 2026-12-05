@@ -18,12 +18,12 @@ BUILD_STYLE= justmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		sbcl
-COMPONENT_VERSION=	2.6.10
+COMPONENT_VERSION=	2.6.11
 COMPONENT_SUMMARY=	sbcl - Steel Bank Common Lisp
 COMPONENT_PROJECT_URL=	https://sbcl.sourceforge.io/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-source.tar.bz2
-COMPONENT_ARCHIVE_HASH=	sha256:c23eac1d0aa9ae0add7eb741f3c91b816f5ce216147f37b99da1578e5261b17c
+COMPONENT_ARCHIVE_HASH=	sha256:198009fd584aa45e4a580d3f73957d50f549c4e9d98f51b08709d407ebbe634f
 COMPONENT_ARCHIVE_URL=	https://downloads.sourceforge.net/project/sbcl/sbcl/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		runtime/sbcl
 COMPONENT_CLASSIFICATION=	Development/Other Languages
@@ -43,10 +43,18 @@ endif
 COMPONENT_ENV  =	PATH="$(PATH)"
 COMPONENT_ENV +=	GNUMAKE=$(GMAKE)
 COMPONENT_ENV +=	CC="$(CC)"
+# The ccache wrapper scripts in tools/ccache-wrap
+# reference these variables and must see them explicitly.
+COMPONENT_ENV +=	CCACHE="$(CCACHE)"
+COMPONENT_ENV +=	CC_gcc_64="$(CC_gcc_64)"
 COMPONENT_BUILD_ARGS  =	--prefix=$(USRDIR)
 # This is currently --with-sb-thread --with-sb-core-compression
 # --with-sb-xref-internals and :sb-after-xc-core as a build feature.
 COMPONENT_BUILD_ARGS +=	--fancy
+# Upstream default dynamic-space-size is only 1 GiB (2^30); that is too
+# small for real use and for the test suite alloc-histo :MONSTER case. 4 GB
+# matches what major Linux distros ship.
+COMPONENT_BUILD_ARGS +=	--dynamic-space-size=4GB
 
 $(BUILD_DIR)/%/.built:	$(SOURCE_DIR)/.prep
 	$(RM) -r $(@D) ; $(MKDIR) $(BUILD_DIR)

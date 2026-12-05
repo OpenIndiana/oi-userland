@@ -1,0 +1,30 @@
+illumos/Solaris port: implement os_context_fp_addr.
+
+SBCL 2.6.11's improved debugger (SB-DEBUG:BACKTRACE-ALL-THREADS /
+thread-get-backtrace in src/code/debug.lisp) now references the
+os_context_fp_addr port helper unconditionally, and src/runtime/backtrace.c
+uses it too when built without libunwind. The helper was previously only
+"optional" (see the comment in src/runtime/os.h), so the sunos port never
+implemented it; the core then aborts contrib builds and warns on every
+startup with "Missing required foreign symbol 'os_context_fp_addr'".
+
+Implement it the same way as the x86-64 Linux port, using the signal
+context's register save area (REG_RBP frame pointer).
+
+--- a/src/runtime/x86-64-sunos-os.c
++++ b/src/runtime/x86-64-sunos-os.c
+@@ -62,6 +62,14 @@
+     return &context->uc_mcontext.gregs[REG_RSP];
+ }
+ 
++os_context_register_t *
++os_context_fp_addr(os_context_t *context)
++{
++    /* Frame-pointer (RBP) save slot in the signal context, as on other
++     * x86-64 ports. */
++    return (os_context_register_t *)&context->uc_mcontext.gregs[REG_RBP];
++}
++
+ sigset_t *
+ os_context_sigmask_addr(os_context_t *context)
+ {
