@@ -1,0 +1,32 @@
+https://github.com/pyca/cryptography/issues/16138
+
+--- cryptography-51.0.1/src/rust/cryptography-cffi/build.rs.orig
++++ cryptography-51.0.1/src/rust/cryptography-cffi/build.rs
+@@ -6,8 +6,6 @@
+ use std::path::Path;
+ use std::process::Command;
+ 
+-use pyo3_build_config::PythonAbiKind;
+-
+ fn main() {
+     let target = env::var("TARGET").unwrap();
+     let openssl_static = env::var("OPENSSL_STATIC")
+@@ -124,18 +122,6 @@
+     // `abi3-py3XX`/`abi3t-py3XX` feature (e.g. `pyo3/abi3-py311`), so the C
+     // code targets the same limited API version as the Rust code.
+     let config = pyo3_build_config::get();
+-    let target_abi = config.target_abi();
+-
+-    // A free-threaded build older than abi3t (e.g. 3.14t) has no stable ABI
+-    // to target, so it uses the version-specific ABI and Py_LIMITED_API is
+-    // left unset.
+-    if let PythonAbiKind::Stable(_) = target_abi.kind() {
+-        let version = target_abi.version();
+-        build.define(
+-            "Py_LIMITED_API",
+-            format!("0x{:02x}{:02x}00f0", version.major, version.minor).as_str(),
+-        );
+-    }
+ 
+     if cfg!(windows) {
+         build.define("WIN32_LEAN_AND_MEAN", None);
