@@ -23,8 +23,10 @@
 # Copyright 2023-2026 Friedrich Kink
 #
 
+<include samba.proto-objects>
 #
 # directories
+
 dir  path=etc
 dir  path=etc/samba
 dir  path=etc/samba/private mode=500
@@ -49,7 +51,6 @@ file usr/share/man/man8/smbd.8 path=usr/share/man/man8/samba_smbd.8
 
 # samba-dcerpcd and the rpcd_* helpers are executed by smbd and winbindd
 <transform file path=usr/lib/samba/libexec/samba/.* -> default mode 0555>
-<include samba.proto-objects>
 
 # 64-bit libraries are installed in /usr/lib/samba/
 <transform file path=usr/lib/samba/*/.*.so.* -> default pkg.linted.userland.action001.2 true >
