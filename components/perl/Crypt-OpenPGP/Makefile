@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Crypt-OpenPGP
-HUMAN_VERSION =			1.21
+HUMAN_VERSION =			1.22
 COMPONENT_SUMMARY =		Pure-Perl OpenPGP implementation
 COMPONENT_CPAN_AUTHOR =		TIMLEGGE
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:9dc497f41fcb4b27f6be54bf682a76b58ae0ff58090ff4dca73a82e3584636b9
+	sha256:02d971f2d96f23a75db851f666800437af2b939d4b6e9ce0b4d625e4a404653d
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -32,6 +32,7 @@ include $(WS_MAKE_RULES)/common.mk
 # Auto-generated dependencies
 REQUIRED_PACKAGES.perl += library/perl-5/alt-crypt-rsa-bigint
 REQUIRED_PACKAGES.perl += library/perl-5/bytes-random-secure
+REQUIRED_PACKAGES.perl += library/perl-5/compress-raw-zlib
 REQUIRED_PACKAGES.perl += library/perl-5/crypt-blowfish
 REQUIRED_PACKAGES.perl += library/perl-5/crypt-cast5_pp
 REQUIRED_PACKAGES.perl += library/perl-5/crypt-des_ede3
