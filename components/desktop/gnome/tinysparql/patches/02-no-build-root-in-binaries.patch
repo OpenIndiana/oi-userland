@@ -1,0 +1,68 @@
+Keep the build directory out of the installed binaries.
+
+libtracker-http compiles the build directory into the library (BUILDROOT,
+BUILD_LIBDIR): when the current directory is the build root it loads the
+HTTP module from the build tree instead of PRIVATE_LIBDIR, so the test suite
+uses the in-tree module.  That puts a build host path into every installed
+binary.  Take the build root from TINYSPARQL_BUILDROOT instead, which the
+default meson test setup sets, and compile in only the module directory
+relative to it.  Installed code without that variable always loads the
+module from PRIVATE_LIBDIR.  (The FTS parser module, the other user of
+BUILDROOT, is built into the library with -Dbuiltin_modules=true.)
+Upstream: https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/839 (issue https://gitlab.gnome.org/GNOME/tinysparql/-/work_items/510)
+
+--- tinysparql-3.12.0/meson.build.orig
++++ tinysparql-3.12.0/meson.build
+@@ -395,6 +395,12 @@
+ 
+ tracker_uninstalled_testutils_dir = join_paths(meson.current_source_dir(), 'utils')
+ 
++# Lets uninstalled code (tests) find the in-tree modules without compiling
++# the build directory into the binaries.
++test_setup_env = environment()
++test_setup_env.set('TINYSPARQL_BUILDROOT', meson.global_build_root())
++add_test_setup('uninstalled', env: test_setup_env, is_default: true)
++
+ if get_option('tests')
+   subdir('tests')
+ endif
+--- tinysparql-3.12.0/src/http/meson.build.orig
++++ tinysparql-3.12.0/src/http/meson.build
+@@ -9,10 +9,9 @@
+   dependencies: [gobject, gmodule],
+   c_args: [
+     '-DPRIVATE_LIBDIR="@0@"'.format(tracker_internal_libs_dir),
+-    '-DBUILD_LIBDIR="@0@"'.format(meson.current_build_dir()),
+-    # Global build root is required to detect noinst situations (tests/introspection),
+-    # event when built as a subproject
+-    '-DBUILDROOT="@0@"'.format(meson.global_build_root()),
++    # Module location below the build root, used when running uninstalled
++    # (tests), see TINYSPARQL_BUILDROOT in the top level meson.build
++    '-DBUILD_SUBDIR="@0@"'.format(meson.current_build_dir().replace(meson.global_build_root() + '/', '')),
+   ] + tracker_c_args,
+   include_directories: [configinc, libinc],
+   gnu_symbol_visibility: 'hidden',
+--- tinysparql-3.12.0/src/http/tracker-http.c.orig
++++ tinysparql-3.12.0/src/http/tracker-http.c
+@@ -49,16 +49,19 @@
+ 		GModule *remote_module;
+ 		gchar *module_path;
+ 		void (* init_func) (GType *client, GType *server);
++		const gchar *build_root;
+ 		gchar *current_dir;
+ 
++		build_root = g_getenv ("TINYSPARQL_BUILDROOT");
+ 		current_dir = g_get_current_dir ();
+ 
+-		if (g_strcmp0 (current_dir, BUILDROOT) == 0) {
++		if (build_root && g_strcmp0 (current_dir, build_root) == 0) {
+ 			/* Detect in-build runtime of this code, this may happen
+ 			 * building introspection information or running tests.
+ 			 * We want the in-tree modules to be loaded then.
+ 			 */
+-			module_path = g_strdup_printf (BUILD_LIBDIR "/%s", modules[i]);
++			module_path = g_build_filename (build_root, BUILD_SUBDIR,
++			                                modules[i], NULL);
+ 		} else {
+ 			module_path = g_strdup_printf (PRIVATE_LIBDIR "/%s", modules[i]);
+ 		}

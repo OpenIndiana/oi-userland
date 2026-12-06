@@ -1,0 +1,20 @@
+Do not fail configure when a fuzzing samples directory is missing.
+
+fuzzing/meson.build runs get-samples.sh for every fuzz target with
+check: true, but there are no samples/rdf_turtle and samples/ontology_turtle
+directories (neither in git nor in the tarball).  With ksh93 as /bin/sh
+(illumos) the empty for loop returns the failing find status, so meson stops
+when tests are enabled.  bash and dash return 0 for an empty for loop, which
+hides the problem on Linux.  Return an empty list for a missing directory.
+Upstream: https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/836 (issue https://gitlab.gnome.org/GNOME/tinysparql/-/work_items/507)
+
+--- tinysparql-3.12.0/fuzzing/get-samples.sh.orig
++++ tinysparql-3.12.0/fuzzing/get-samples.sh
+@@ -1,6 +1,7 @@
+ #!/bin/sh
+ 
+ dir=$1
++[ -d "$dir" ] || exit 0
+ for f in `find $dir -type f`
+ do
+   echo $f

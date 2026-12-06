@@ -1,0 +1,17 @@
+Include <termios.h> for struct winsize and TIOCGWINSZ.
+
+tracker-term-utils.c uses struct winsize and TIOCGWINSZ but only includes
+<sys/ioctl.h>.  On illumos both come from <termios.h> (POSIX.1-2024 also
+declares struct winsize there); on Linux <sys/ioctl.h> pulls them in.
+Upstream: https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/834 (issue https://gitlab.gnome.org/GNOME/tinysparql/-/work_items/505)
+
+--- tinysparql-3.12.0/src/common/tracker-term-utils.c.orig
++++ tinysparql-3.12.0/src/common/tracker-term-utils.c
+@@ -24,6 +24,7 @@
+ #include <gio/gio.h>
+ #include <glib-unix.h>
+ #include <sys/ioctl.h>
++#include <termios.h>
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include <stdio.h>
