@@ -1,13 +1,13 @@
 ============================= test session starts ==============================
 platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
-benchmark: 5.3.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
 OpenSSL: OpenSSL 3.5.9 29 Sep 2026
 FIPS Enabled: False
 rootdir: $(@D)
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 4681 items
+collecting ... collected 4824 items
 
 tests/bench/test_aead.py::test_chacha20poly1305_encrypt PASSED
 tests/bench/test_aead.py::test_chacha20poly1305_decrypt PASSED
@@ -62,6 +62,7 @@ tests/hazmat/asn1/test_api.py::TestTypesAPI::test_hash_bitstring PASSED
 tests/hazmat/asn1/test_api.py::TestTypesAPI::test_invalid_bitstring PASSED
 tests/hazmat/asn1/test_api.py::TestTypesAPI::test_setof_as_list PASSED
 tests/hazmat/asn1/test_api.py::TestTypesAPI::test_repr_setof PASSED
+tests/hazmat/asn1/test_api.py::TestTypesAPI::test_setof_eq PASSED
 tests/hazmat/asn1/test_api.py::TestTypesAPI::test_repr_null PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_unsupported_field PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_init_incorrect_field_name PASSED
@@ -75,6 +76,11 @@ tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_multiple_implicit_anno
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_multiple_explicit_annotations PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_multiple_size_annotations PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_optional_with_default_field PASSED
+tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_collection_of_optional_elements[Union0] PASSED
+tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_collection_of_optional_elements[Union1] PASSED
+tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_collection_of_optional_elements[Annotated0] PASSED
+tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_collection_of_optional_elements[Annotated1] PASSED
+tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_nested_collection_of_optional_elements PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_optional_with_annotations_inside PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_choice_with_inconsistent_types PASSED
 tests/hazmat/asn1/test_api.py::TestSequenceAPI::test_fail_choice_with_duplicate_tags PASSED
@@ -147,8 +153,15 @@ tests/hazmat/asn1/test_serialization.py::TestSet::test_ok_set_multiple_fields PA
 tests/hazmat/asn1/test_serialization.py::TestSet::test_fail_set_multiple_fields_wrong_order PASSED
 tests/hazmat/asn1/test_serialization.py::TestSet::test_ok_nested_set PASSED
 tests/hazmat/asn1/test_serialization.py::TestSet::test_ok_set_multiple_types PASSED
+tests/hazmat/asn1/test_serialization.py::TestSequenceOf::test_ok_decode_list PASSED
+tests/hazmat/asn1/test_serialization.py::TestSequenceOf::test_fail_decode_bare_list PASSED
+tests/hazmat/asn1/test_serialization.py::TestSequenceOf::test_fail_decode_list_of_unsupported_type PASSED
+tests/hazmat/asn1/test_serialization.py::TestSequenceOf::test_fail_decode_list_with_wrong_tag PASSED
+tests/hazmat/asn1/test_serialization.py::TestSequenceOf::test_fail_encode_list PASSED
 tests/hazmat/asn1/test_serialization.py::TestSetOf::test_ok_encode_setof PASSED
 tests/hazmat/asn1/test_serialization.py::TestSetOf::test_ok_encode_empty_setof PASSED
+tests/hazmat/asn1/test_serialization.py::TestSetOf::test_ok_decode_setof PASSED
+tests/hazmat/asn1/test_serialization.py::TestSetOf::test_setof_default PASSED
 tests/hazmat/asn1/test_serialization.py::TestSize::test_ok_sequenceof_size_restriction PASSED
 tests/hazmat/asn1/test_serialization.py::TestSize::test_ok_sequenceof_size_restriction_no_max PASSED
 tests/hazmat/asn1/test_serialization.py::TestSize::test_ok_sequenceof_size_restriction_exact PASSED
@@ -400,6 +413,10 @@ tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_decrypt_into_bu
 tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_decrypt_into_buffer_incorrect_size[31-14] PASSED
 tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_decrypt_into_buffer_incorrect_size[36-21] PASSED
 tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_decrypt_into_invalid_tag PASSED
+tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_encrypt_into_overlapping_buffer[0] PASSED
+tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_encrypt_into_overlapping_buffer[1] PASSED
+tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_encrypt_into_overlapping_buffer[12] PASSED
+tests/hazmat/primitives/test_aead.py::TestChaCha20Poly1305::test_encrypt_into_overlapping_buffer[16] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESCCM::test_data_too_large SKIPPED
 tests/hazmat/primitives/test_aead.py::TestAESCCM::test_default_tag_length PASSED
 tests/hazmat/primitives/test_aead.py::TestAESCCM::test_invalid_tag_length PASSED
@@ -451,6 +468,8 @@ tests/hazmat/primitives/test_aead.py::TestAESGCM::test_decrypt_into_buffer_incor
 tests/hazmat/primitives/test_aead.py::TestAESGCM::test_decrypt_into_buffer_incorrect_size[31-14] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESGCM::test_decrypt_into_buffer_incorrect_size[36-21] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESGCM::test_decrypt_into_invalid_tag PASSED
+tests/hazmat/primitives/test_aead.py::TestAESGCM::test_encrypt_into_overlapping_buffer[0] PASSED
+tests/hazmat/primitives/test_aead.py::TestAESGCM::test_encrypt_into_overlapping_buffer[12] PASSED
 tests/hazmat/primitives/test_aead.py::test_aesocb3_unsupported_on_older_openssl SKIPPED
 tests/hazmat/primitives/test_aead.py::TestAESOCB3::test_data_too_large SKIPPED
 tests/hazmat/primitives/test_aead.py::TestAESOCB3::test_vectors PASSED
@@ -501,6 +520,8 @@ tests/hazmat/primitives/test_aead.py::TestAESSIV::test_decrypt_into_buffer_incor
 tests/hazmat/primitives/test_aead.py::TestAESSIV::test_decrypt_into_buffer_incorrect_size[31-14] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESSIV::test_decrypt_into_buffer_incorrect_size[36-21] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESSIV::test_decrypt_into_invalid_tag PASSED
+tests/hazmat/primitives/test_aead.py::TestAESSIV::test_encrypt_into_overlapping_buffer[0] PASSED
+tests/hazmat/primitives/test_aead.py::TestAESSIV::test_encrypt_into_overlapping_buffer[16] PASSED
 tests/hazmat/primitives/test_aead.py::TestAESGCMSIV::test_data_too_large SKIPPED
 tests/hazmat/primitives/test_aead.py::TestAESGCMSIV::test_invalid_nonce_length PASSED
 tests/hazmat/primitives/test_aead.py::TestAESGCMSIV::test_empty PASSED
@@ -596,6 +617,7 @@ tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2d-
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2d-params4] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2d-params5] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_argon2_malloc_failure[Argon2d] PASSED
+tests/hazmat/primitives/test_argon2.py::TestArgon2::test_concurrent_multi_lane_derive[Argon2d] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized[Argon2d] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized_verify[Argon2d] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_verify[Argon2d-invalidkey] PASSED
@@ -617,6 +639,7 @@ tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2i-
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2i-params4] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2i-params5] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_argon2_malloc_failure[Argon2i] PASSED
+tests/hazmat/primitives/test_argon2.py::TestArgon2::test_concurrent_multi_lane_derive[Argon2i] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized[Argon2i] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized_verify[Argon2i] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_verify[Argon2i-invalidkey] PASSED
@@ -638,6 +661,7 @@ tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2id
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2id-params4] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_values[Argon2id-params5] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_argon2_malloc_failure[Argon2id] PASSED
+tests/hazmat/primitives/test_argon2.py::TestArgon2::test_concurrent_multi_lane_derive[Argon2id] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized[Argon2id] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_already_finalized_verify[Argon2id] PASSED
 tests/hazmat/primitives/test_argon2.py::TestArgon2::test_invalid_verify[Argon2id-invalidkey] PASSED
@@ -760,6 +784,9 @@ tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_multiple_calls[params11] PASSED
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_multiple_calls[params12] PASSED
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_multiple_calls[params13] PASSED
+tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_overlapping_buffer[0] PASSED
+tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_overlapping_buffer[1] PASSED
+tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_overlapping_buffer[16] PASSED
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_buffer_too_small PASSED
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_immutable PASSED
 tests/hazmat/primitives/test_ciphers.py::TestCipherUpdateInto::test_update_into_buffer_too_small_gcm PASSED
@@ -823,6 +850,7 @@ tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_b
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_buffer_incorrect_size[17-16] PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_buffer_incorrect_size[8-16] PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_buffer_incorrect_size[32-16] PASSED
+tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_overlapping_buffer PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHash::test_derive_into_already_finalized PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_length_limit PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_already_finalized PASSED
@@ -838,6 +866,7 @@ tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_b
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_buffer_incorrect_size[33-32] PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_buffer_incorrect_size[16-32] PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_buffer_incorrect_size[64-32] PASSED
+tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_overlapping_buffer PASSED
 tests/hazmat/primitives/test_concatkdf.py::TestConcatKDFHMAC::test_derive_into_already_finalized PASSED
 tests/hazmat/primitives/test_constant_time.py::TestConstantTimeBytesEq::test_reject_unicode PASSED
 tests/hazmat/primitives/test_constant_time.py::TestConstantTimeBytesEq::test_compares PASSED
@@ -1037,6 +1066,7 @@ tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_sign PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_sign_verify_buffer PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_prehashed_sign PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_prehashed_digest_mismatch PASSED
+tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_nilpotent_traditional PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSASignature::test_nilpotent PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSANumbers::test_dsa_parameter_numbers PASSED
 tests/hazmat/primitives/test_dsa.py::TestDSANumbers::test_dsa_parameter_numbers_invalid_types PASSED
@@ -1131,6 +1161,8 @@ tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curve
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curves[curve8] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curves[curve9] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curves[curve10] PASSED
+tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curves[curve11] PASSED
+tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_vector_curves[curve12] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unknown_curve PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve0] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve1] PASSED
@@ -1143,8 +1175,11 @@ tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve8] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve9] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve10] PASSED
+tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve11] PASSED
+tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_generate_unsupported_curve[curve12] PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_unknown_signature_algoritm PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_load_invalid_ec_key_from_numbers PASSED
+tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_load_ec_key_from_numbers_scalar_out_of_range PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_load_invalid_public_ec_key_from_numbers PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_load_invalid_ec_key_from_pem PASSED
 tests/hazmat/primitives/test_ec.py::TestECDSAVectors::test_load_private_scalar_greater_than_order_pem PASSED
@@ -1204,12 +1239,22 @@ tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_e
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[SECP384R1-secp384r1-explicit-no-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[SECP521R1-secp521r1-explicit-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[SECP521R1-secp521r1-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[BrainpoolP224R1-brainpoolP224r1-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[BrainpoolP256R1-brainpoolP256r1-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[BrainpoolP320R1-brainpoolP320r1-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[BrainpoolP384R1-brainpoolP384r1-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_explicit_parameters[BrainpoolP512R1-brainpoolP512r1-explicit-no-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP256R1-secp256r1-pub-explicit-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP256R1-secp256r1-pub-explicit-no-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP384R1-secp384r1-pub-explicit-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP384R1-secp384r1-pub-explicit-no-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP521R1-secp521r1-pub-explicit-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[SECP521R1-secp521r1-pub-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[BrainpoolP224R1-brainpoolP224r1-pub-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[BrainpoolP256R1-brainpoolP256r1-pub-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[BrainpoolP320R1-brainpoolP320r1-pub-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[BrainpoolP384R1-brainpoolP384r1-pub-explicit-no-seed.pem] PASSED
+tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_public_key_explicit_parameters[BrainpoolP512R1-brainpoolP512r1-pub-explicit-no-seed.pem] PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_load_private_key_unsupported_curve PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_pkcs8_inconsistent_curve PASSED
 tests/hazmat/primitives/test_ec.py::TestECSerialization::test_pkcs8_consistent_curve PASSED
@@ -1352,6 +1397,7 @@ tests/hazmat/primitives/test_hashes.py::TestBLAKE2s::test_blake2s PASSED
 tests/hazmat/primitives/test_hashes.py::TestBLAKE2s::test_invalid_digest_size PASSED
 tests/hazmat/primitives/test_hashes.py::test_non_contiguous_buffer_rejected PASSED
 tests/hazmat/primitives/test_hashes.py::test_buffer_protocol_hash PASSED
+tests/hazmat/primitives/test_hashes.py::test_bytes_subclass_read_through_buffer_protocol PASSED
 tests/hazmat/primitives/test_hashes.py::TestHashHash::test_hash PASSED
 tests/hazmat/primitives/test_hashes.py::TestHashHash::test_hash_algorithm_instance PASSED
 tests/hazmat/primitives/test_hashes.py::TestHashHash::test_hash_reject_unicode PASSED
@@ -2068,6 +2114,8 @@ tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_s
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-None-generate_private_key-EllipticCurvePrivateKey-kparam12] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-None-generate_private_key-EllipticCurvePrivateKey-kparam13] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-None-generate_private_key-EllipticCurvePrivateKey-kparam14] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-None-generate_private_key-EllipticCurvePrivateKey-kparam15] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-None-generate_private_key-EllipticCurvePrivateKey-kparam16] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate-Ed448PrivateKey-kparam0] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate-Ed25519PrivateKey-kparam1] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-RSAPrivateKey-kparam2] PASSED
@@ -2083,6 +2131,8 @@ tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_s
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-EllipticCurvePrivateKey-kparam12] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-EllipticCurvePrivateKey-kparam13] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-EllipticCurvePrivateKey-kparam14] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-EllipticCurvePrivateKey-kparam15] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm0-password-name-generate_private_key-EllipticCurvePrivateKey-kparam16] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate-Ed448PrivateKey-kparam0] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate-Ed25519PrivateKey-kparam1] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-RSAPrivateKey-kparam2] PASSED
@@ -2098,6 +2148,8 @@ tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_s
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-EllipticCurvePrivateKey-kparam12] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-EllipticCurvePrivateKey-kparam13] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-EllipticCurvePrivateKey-kparam14] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-EllipticCurvePrivateKey-kparam15] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-None-generate_private_key-EllipticCurvePrivateKey-kparam16] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate-Ed448PrivateKey-kparam0] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate-Ed25519PrivateKey-kparam1] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-RSAPrivateKey-kparam2] PASSED
@@ -2113,6 +2165,8 @@ tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_s
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-EllipticCurvePrivateKey-kparam12] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-EllipticCurvePrivateKey-kparam13] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-EllipticCurvePrivateKey-kparam14] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-EllipticCurvePrivateKey-kparam15] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_each_supported_keytype[algorithm1-None-name-generate_private_key-EllipticCurvePrivateKey-kparam16] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_with_cert_key_ca PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_cas_friendly_names PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12Creation::test_generate_cas_friendly_names_no_key[encryption_algorithm0-password] PASSED
@@ -2191,7 +2245,8 @@ tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_key_s
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_key_serialization_encryption[None-None-None-None-PBES.PBESv1SHA1And3KeyTripleDESCBC-enc_alg_der1] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_key_serialization_encryption[None-None-None-None-None-enc_alg_der2] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_invalid_utf8_friendly_name PASSED
-tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_generate_empty_certs PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_generate_empty_certs[certs0] PASSED
+tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_generate_empty_certs[certs1] PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_generate_unsupported_encryption_type PASSED
 tests/hazmat/primitives/test_pkcs12.py::TestPKCS12TrustStoreCreation::test_generate_wrong_types PASSED
 tests/hazmat/primitives/test_pkcs12.py::test_pkcs12_ordering PASSED
@@ -2666,6 +2721,7 @@ tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_d
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_dsa_private_key[key_path1-None] PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_dsa_private_key[key_path2-None] PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_dsa_private_key[key_path3-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_dsa_private_key_oversized_modulus PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_password_not_bytes[key_path0] PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_ec_private_key[key_path0-None] PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_der_ec_private_key[key_path1-123456] PASSED
@@ -2688,6 +2744,21 @@ tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_d
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_ec_public_key PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_wrong_parameters_format PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_invalid_version PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2 PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_ed25519_private_key_v2 PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_compressed_public_key PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v1_with_public_key PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[rsa-RSAPrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[ec-EllipticCurvePrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[dsa-DSAPrivateKey-<lambda>-CryptographyDeprecationWarning] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[dh-pkcs3-DHPrivateKey-<lambda>-CryptographyDeprecationWarning] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[dh-x942-DHPrivateKey-<lambda>-CryptographyDeprecationWarning] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[x25519-X25519PrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[x448-X448PrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[ed25519-Ed25519PrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[ed448-Ed448PrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[mlkem768-MLKEM768PrivateKey-<lambda>-None] PASSED
+tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_v2_with_public_key[mldsa44-MLDSA44PrivateKey-<lambda>-None] PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_unknown_oid PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_3des_encryption PASSED
 tests/hazmat/primitives/test_serialization.py::TestDERSerialization::test_load_pkcs8_private_key_unknown_encryption_algorithm PASSED
@@ -2768,10 +2839,15 @@ tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_load_b
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_encrypted_pkcs8_non_utf_password PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_rsa_private_key_invalid_version PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_dsa_private_key_invalid_version PASSED
+tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_dsa_private_key_inconsistent_public_key PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_missing_dek_info PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_malformed_dek_info PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_malformed_iv PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_short_iv PASSED
+tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_wrong_iv_length[AES-128-CBC-8] PASSED
+tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_wrong_iv_length[AES-128-CBC-15] PASSED
+tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_wrong_iv_length[AES-256-CBC-17] PASSED
+tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pem_encryption_wrong_iv_length[DES-EDE3-CBC-9] PASSED
 tests/hazmat/primitives/test_serialization.py::TestPEMSerialization::test_pkcs8_key_with_wrong_pem_delimiter PASSED
 tests/hazmat/primitives/test_serialization.py::TestKeySerializationEncryptionTypes::test_non_bytes_password PASSED
 tests/hazmat/primitives/test_serialization.py::TestKeySerializationEncryptionTypes::test_encryption_with_zero_length_password PASSED
@@ -2845,8 +2921,11 @@ tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_missing_bcry
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_fraglist_corners PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_make_file PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_load_ssh_private_key_errors PASSED
+tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_load_ssh_private_key_missing_footer PASSED
+tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_load_ssh_private_key_surrounding_data PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_errors_bad_values PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_errors_pubpriv_mismatch PASSED
+tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_errors_public_key_not_derived_from_private PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_errors_bad_wrapper PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_no_padding PASSED
 tests/hazmat/primitives/test_ssh.py::TestOpenSSHSerialization::test_ssh_errors_bad_secrets PASSED
@@ -2889,6 +2968,17 @@ tests/hazmat/primitives/test_ssh.py::TestEd25519SSHSerialization::test_load_ssh_
 tests/hazmat/primitives/test_ssh.py::TestEd25519SSHSerialization::test_public_bytes_openssh PASSED
 tests/hazmat/primitives/test_ssh.py::TestEd25519SSHSerialization::test_load_ssh_public_key_not_32_bytes PASSED
 tests/hazmat/primitives/test_ssh.py::TestEd25519SSHSerialization::test_load_ssh_public_key_trailing_data PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_public_key PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_invalid_component_types PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_load_ssh_private_key[mldsa44-ed25519-nopsw.key] PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_load_ssh_private_key[mldsa44-ed25519-psw.key] PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_serialize_private_key_encryption_builder PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_serialize_private_key_errors PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_load_ssh_public_key PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_serialize_public_key_errors PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_load_ssh_public_key_invalid_length PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_load_ssh_private_key_errors PASSED
+tests/hazmat/primitives/test_ssh.py::TestMLDSA44Ed25519SSHSerialization::test_cert_signed_with_mldsa44_ed25519 PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_loads_ssh_cert PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_verify_cert_signature[p256-p384.pub] PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_verify_cert_signature[p256-p521.pub] PASSED
@@ -2913,6 +3003,8 @@ tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_encodings[
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_encodings[p256-p256-non-lexical-crit-opts.pub] PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_encodings[p256-ed25519-non-singular-crit-opt-val.pub] PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_encodings[p256-ed25519-non-singular-ext-val.pub] PASSED
+tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_nul_in_key_id_or_principal[p256-p256-nul-key-id.pub] PASSED
+tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_nul_in_key_id_or_principal[p256-p256-nul-principal.pub] PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_line_format PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_invalid_b64 PASSED
 tests/hazmat/primitives/test_ssh.py::TestSSHCertificate::test_inner_outer_key_type_mismatch PASSED
@@ -3022,6 +3114,7 @@ tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_buffer_in
 tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_buffer_incorrect_size[17-16] PASSED
 tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_buffer_incorrect_size[8-16] PASSED
 tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_buffer_incorrect_size[32-16] PASSED
+tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_overlapping_buffer PASSED
 tests/hazmat/primitives/test_x963kdf.py::TestX963KDF::test_derive_into_already_finalized PASSED
 tests/hazmat/primitives/test_xofhash.py::test_unsupported_xof SKIPPED
 tests/hazmat/primitives/test_xofhash.py::TestXOFHash::test_hash_reject_unicode PASSED
@@ -3196,6 +3289,10 @@ tests/test_cobblestone.py::TestCobblestone::test_update_into_accepts_larger_buff
 tests/test_cobblestone.py::TestCobblestone::test_update_into_accepts_larger_buffer[cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_update_into_buffer_too_small[cobblestone128] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_update_into_buffer_too_small[cobblestone256] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_overlapping_buffer[0-cobblestone128] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_overlapping_buffer[0-cobblestone256] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_overlapping_buffer[10-cobblestone128] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_overlapping_buffer[10-cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_update_into_zero_output[cobblestone128] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_update_into_zero_output[cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_use_after_finalize[cobblestone128] PASSED
@@ -3204,6 +3301,10 @@ tests/test_cobblestone.py::TestCobblestone::test_decryptor_unusable_after_invali
 tests/test_cobblestone.py::TestCobblestone::test_decryptor_unusable_after_invalid_tag[cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_decryptor_update_into_unusable_after_invalid_tag[cobblestone128] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_decryptor_update_into_unusable_after_invalid_tag[cobblestone256] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_invalid_tag_zeroes_buffer[0-cobblestone128] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_invalid_tag_zeroes_buffer[0-cobblestone256] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_invalid_tag_zeroes_buffer[1-cobblestone128] PASSED
+tests/test_cobblestone.py::TestCobblestone::test_update_into_invalid_tag_zeroes_buffer[1-cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_finalize_only_decryptor_rejects_empty_stream[cobblestone128] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_finalize_only_decryptor_rejects_empty_stream[cobblestone256] PASSED
 tests/test_cobblestone.py::TestCobblestone::test_generate_key[cobblestone128] PASSED
@@ -3252,12 +3353,19 @@ tests/test_fernet.py::TestFernet::test_roundtrips[Abc!] PASSED
 tests/test_fernet.py::TestFernet::test_roundtrips[\x00\xff\x00\x80] PASSED
 tests/test_fernet.py::TestFernet::test_bad_key[YWJj] PASSED
 tests/test_fernet.py::TestFernet::test_bad_key[abc] PASSED
+tests/test_fernet.py::TestFernet::test_lenient_key[dev0dev0dev0dev0dev0dev0dev0dev0dev0dev0dev=0] PASSED
+tests/test_fernet.py::TestFernet::test_lenient_key[dev0dev0dev0dev0dev0dev0dev0dev0dev0dev0dev=1] PASSED
+tests/test_fernet.py::TestFernet::test_lenient_key[dev0dev0dev0dev0dev0dev0dev0dev0dev0dev0des=\n] PASSED
+tests/test_fernet.py::TestFernet::test_lenient_key[ dev0dev0dev0dev0dev0dev0dev0dev0\r\ndev0dev0des=\n] PASSED
+tests/test_fernet.py::TestFernet::test_lenient_token PASSED
 tests/test_fernet.py::TestFernet::test_extract_timestamp PASSED
 tests/test_fernet.py::TestMultiFernet::test_encrypt PASSED
 tests/test_fernet.py::TestMultiFernet::test_decrypt PASSED
 tests/test_fernet.py::TestMultiFernet::test_decrypt_ttl PASSED
 tests/test_fernet.py::TestMultiFernet::test_decrypt_at_time PASSED
 tests/test_fernet.py::TestMultiFernet::test_no_fernets PASSED
+tests/test_fernet.py::TestMultiFernet::test_iterable_argument PASSED
+tests/test_fernet.py::TestMultiFernet::test_non_fernet_element PASSED
 tests/test_fernet.py::TestMultiFernet::test_non_iterable_argument PASSED
 tests/test_fernet.py::TestMultiFernet::test_rotate_bytes PASSED
 tests/test_fernet.py::TestMultiFernet::test_rotate_str PASSED
@@ -3629,6 +3737,7 @@ tests/x509/test_ocsp.py::TestOCSPResponse::test_single_extensions_sct PASSED
 tests/x509/test_ocsp.py::TestOCSPResponse::test_single_extensions PASSED
 tests/x509/test_ocsp.py::TestOCSPResponse::test_unknown_response_type PASSED
 tests/x509/test_ocsp.py::TestOCSPResponse::test_response_bytes_absent PASSED
+tests/x509/test_ocsp.py::TestOCSPResponse::test_response_bytes_present_unsuccessful PASSED
 tests/x509/test_ocsp.py::TestOCSPResponse::test_unknown_response_status PASSED
 tests/x509/test_ocsp.py::TestOCSPEdDSA::test_invalid_algorithm PASSED
 tests/x509/test_ocsp.py::TestOCSPEdDSA::test_sign_ed25519 PASSED
@@ -3665,6 +3774,7 @@ tests/x509/test_x509.py::TestCertificateRevocationList::test_load_inner_outer_mi
 tests/x509/test_x509.py::TestCertificateRevocationList::test_verify_good PASSED
 tests/x509/test_x509.py::TestCertificateRevocationList::test_verify_argument_must_be_a_public_key PASSED
 tests/x509/test_x509.py::TestCertificateRevocationList::test_crl_issuer_invalid_printable_string PASSED
+tests/x509/test_x509.py::TestCertificateRevocationList::test_crl_issuer_invalid_numeric_string PASSED
 tests/x509/test_x509.py::TestRevokedCertificate::test_revoked_basics PASSED
 tests/x509/test_x509.py::TestRevokedCertificate::test_revoked_extensions PASSED
 tests/x509/test_x509.py::TestRevokedCertificate::test_no_revoked_certs PASSED
@@ -3729,6 +3839,7 @@ tests/x509/test_x509.py::TestRSACertificate::test_public_bytes_match[x509/v1_cer
 tests/x509/test_x509.py::TestRSACertificate::test_public_bytes_match[x509/PKITS_data/certs/GoodCACert.crt-load_der_x509_certificate-encoding1] PASSED
 tests/x509/test_x509.py::TestRSACertificate::test_certificate_repr PASSED
 tests/x509/test_x509.py::TestRSACertificate::test_parse_tls_feature_extension PASSED
+tests/x509/test_x509.py::TestRSACertificate::test_tls_feature_unknown_value PASSED
 tests/x509/test_x509.py::TestRSACertificate::test_verify_directly_issued_by_rsa_pss PASSED
 tests/x509/test_x509.py::TestRSACertificate::test_verify_directly_issued_by_rsa PASSED
 tests/x509/test_x509.py::TestRSACertificate::test_verify_directly_issued_by_rsa_bad_sig PASSED
@@ -3746,6 +3857,7 @@ tests/x509/test_x509.py::TestRSACertificateRequest::test_invalid_certificate_req
 tests/x509/test_x509.py::TestRSACertificateRequest::test_unsupported_signature_hash_algorithm_request PASSED
 tests/x509/test_x509.py::TestRSACertificateRequest::test_invalid_version PASSED
 tests/x509/test_x509.py::TestRSACertificateRequest::test_duplicate_extension PASSED
+tests/x509/test_x509.py::TestRSACertificateRequest::test_multiple_extension_requests PASSED
 tests/x509/test_x509.py::TestRSACertificateRequest::test_unsupported_critical_extension PASSED
 tests/x509/test_x509.py::TestRSACertificateRequest::test_unsupported_extension PASSED
 tests/x509/test_x509.py::TestRSACertificateRequest::test_no_extension_with_other_attributes PASSED
@@ -3850,6 +3962,7 @@ tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_ec_private
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_deterministic_ecdsa_signature PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_sign_deterministic_wrong_key_type PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_bmpstring_universalstring_name PASSED
+tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_numericstring_name PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_ed25519 PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_public_ed25519_rsa_sig PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_cert_with_ed448 PASSED
@@ -3907,6 +4020,7 @@ tests/x509/test_x509.py::TestCertificateBuilder::test_extensions[add_ext36] PASS
 tests/x509/test_x509.py::TestCertificateBuilder::test_extensions[SubjectKeyIdentifier] PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_ca_request_with_path_length_none PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_unrecognized_extension[unrecognized0] PASSED
+tests/x509/test_x509.py::TestCertificateBuilder::test_custom_extension PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_sign_without_private_key PASSED
 tests/x509/test_x509.py::TestCertificateBuilder::test_build_unsigned_cert PASSED
 tests/x509/test_x509.py::TestCertificateSigningRequestBuilder::test_sign_invalid_hash_algorithm PASSED
@@ -3981,6 +4095,8 @@ tests/x509/test_x509.py::TestECDSACertificateRequest::test_tbs_certrequest_bytes
 tests/x509/test_x509.py::TestOtherCertificate::test_unsupported_subject_public_key_info PASSED
 tests/x509/test_x509.py::TestOtherCertificate::test_bad_time_in_validity PASSED
 tests/x509/test_x509.py::TestOtherCertificate::test_invalid_empty_eku PASSED
+tests/x509/test_x509.py::TestOtherCertificate::test_invalid_empty_subject_alternative_name PASSED
+tests/x509/test_x509.py::TestOtherCertificate::test_invalid_empty_issuer_alternative_name PASSED
 tests/x509/test_x509.py::TestNameAttribute::test_default_types PASSED
 tests/x509/test_x509.py::TestNameAttribute::test_alternate_type PASSED
 tests/x509/test_x509.py::TestNameAttribute::test_init_bad_oid PASSED
@@ -4028,12 +4144,15 @@ tests/x509/test_x509.py::TestName::test_rfc4514_string PASSED
 tests/x509/test_x509.py::TestName::test_rfc4514_string_empty_values PASSED
 tests/x509/test_x509.py::TestName::test_not_nameattribute PASSED
 tests/x509/test_x509.py::TestName::test_bytes PASSED
+tests/x509/test_x509.py::TestName::test_ia5string_bytes PASSED
+tests/x509/test_x509.py::TestName::test_invalid_ia5string_bytes PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes_invalid[] PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes_invalid[\x00\x01\x02] PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes_invalid[1\x00] PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes_invalid[0\x00\x00] PASSED
 tests/x509/test_x509.py::TestName::test_from_bytes_invalid[0\x0c1\n0\x08\x06\x03U\x04\x03\x0c\x01\xff] PASSED
+tests/x509/test_x509.py::TestName::test_from_bytes_invalid[0\x1b1\x190\x17\x06\t*\x86H\x86\xf7\r\x01\t\x01\x16\ndeploy\xf0\x9f\x9a\x80] PASSED
 tests/x509/test_x509.py::TestName::test_bitstring_encoding PASSED
 tests/x509/test_x509.py::TestName::test_bmpstring_bytes PASSED
 tests/x509/test_x509.py::TestName::test_universalstring_bytes PASSED
@@ -4139,6 +4258,22 @@ tests/x509/test_x509_ext.py::TestUnrecognizedExtension::test_ne PASSED
 tests/x509/test_x509_ext.py::TestUnrecognizedExtension::test_repr PASSED
 tests/x509/test_x509_ext.py::TestUnrecognizedExtension::test_hash PASSED
 tests/x509/test_x509_ext.py::TestUnrecognizedExtension::test_public_bytes PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_value PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_public_bytes PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_eq PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_ne PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_hash PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_repr PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_subclass_without_type_parameter PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_subclass_with_type_variable PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_subclass_multiple_inheritance PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_subclass_without_oid PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_subclass_of_subclass PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_get_extension_for_class PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_get_extension_for_class_existing_instance PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_get_extension_for_class_not_found PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_get_extension_for_class_invalid_der PASSED
+tests/x509/test_x509_ext.py::TestCustomExtensionType::test_get_extension_for_class_only_parses_unrecognized PASSED
 tests/x509/test_x509_ext.py::TestCertificateIssuer::test_iter_names PASSED
 tests/x509/test_x509_ext.py::TestCertificateIssuer::test_indexing PASSED
 tests/x509/test_x509_ext.py::TestCertificateIssuer::test_eq PASSED
@@ -4188,6 +4323,7 @@ tests/x509/test_x509_ext.py::TestPolicyInformation::test_repr PASSED
 tests/x509/test_x509_ext.py::TestPolicyInformation::test_eq PASSED
 tests/x509/test_x509_ext.py::TestPolicyInformation::test_ne PASSED
 tests/x509/test_x509_ext.py::TestPolicyInformation::test_hash PASSED
+tests/x509/test_x509_ext.py::TestCertificatePolicies::test_empty_policies PASSED
 tests/x509/test_x509_ext.py::TestCertificatePolicies::test_invalid_policies PASSED
 tests/x509/test_x509_ext.py::TestCertificatePolicies::test_iter_len PASSED
 tests/x509/test_x509_ext.py::TestCertificatePolicies::test_iter_input PASSED
@@ -4245,6 +4381,7 @@ tests/x509/test_x509_ext.py::TestBasicConstraints::test_eq PASSED
 tests/x509/test_x509_ext.py::TestBasicConstraints::test_ne PASSED
 tests/x509/test_x509_ext.py::TestBasicConstraints::test_public_bytes PASSED
 tests/x509/test_x509_ext.py::TestExtendedKeyUsage::test_not_all_oids PASSED
+tests/x509/test_x509_ext.py::TestExtendedKeyUsage::test_empty_list PASSED
 tests/x509/test_x509_ext.py::TestExtendedKeyUsage::test_iter_len PASSED
 tests/x509/test_x509_ext.py::TestExtendedKeyUsage::test_iter_input PASSED
 tests/x509/test_x509_ext.py::TestExtendedKeyUsage::test_repr PASSED
@@ -4342,6 +4479,7 @@ tests/x509/test_x509_ext.py::TestGeneralNames::test_repr PASSED
 tests/x509/test_x509_ext.py::TestGeneralNames::test_eq PASSED
 tests/x509/test_x509_ext.py::TestGeneralNames::test_ne PASSED
 tests/x509/test_x509_ext.py::TestGeneralNames::test_hash PASSED
+tests/x509/test_x509_ext.py::TestIssuerAlternativeName::test_empty_list PASSED
 tests/x509/test_x509_ext.py::TestIssuerAlternativeName::test_get_values_for_type PASSED
 tests/x509/test_x509_ext.py::TestIssuerAlternativeName::test_iter_names PASSED
 tests/x509/test_x509_ext.py::TestIssuerAlternativeName::test_indexing PASSED
@@ -4359,6 +4497,7 @@ tests/x509/test_x509_ext.py::TestCRLNumber::test_repr PASSED
 tests/x509/test_x509_ext.py::TestCRLNumber::test_invalid_number PASSED
 tests/x509/test_x509_ext.py::TestCRLNumber::test_hash PASSED
 tests/x509/test_x509_ext.py::TestCRLNumber::test_public_bytes PASSED
+tests/x509/test_x509_ext.py::TestSubjectAlternativeName::test_empty_list PASSED
 tests/x509/test_x509_ext.py::TestSubjectAlternativeName::test_get_values_for_type PASSED
 tests/x509/test_x509_ext.py::TestSubjectAlternativeName::test_iter_names PASSED
 tests/x509/test_x509_ext.py::TestSubjectAlternativeName::test_indexing PASSED
@@ -4560,6 +4699,7 @@ tests/x509/test_x509_ext.py::TestSignedCertificateTimestamps::test_ne PASSED
 tests/x509/test_x509_ext.py::TestSignedCertificateTimestamps::test_hash PASSED
 tests/x509/test_x509_ext.py::TestSignedCertificateTimestamps::test_public_bytes PASSED
 tests/x509/test_x509_ext.py::TestPrecertificateSignedCertificateTimestampsExtension::test_init PASSED
+tests/x509/test_x509_ext.py::TestPrecertificateSignedCertificateTimestampsExtension::test_public_bytes_oversized_list PASSED
 tests/x509/test_x509_ext.py::TestPrecertificateSignedCertificateTimestampsExtension::test_repr PASSED
 tests/x509/test_x509_ext.py::TestPrecertificateSignedCertificateTimestampsExtension::test_eq PASSED
 tests/x509/test_x509_ext.py::TestPrecertificateSignedCertificateTimestampsExtension::test_ne PASSED
@@ -4645,6 +4785,7 @@ tests/x509/verification/test_verification.py::TestPolicyBuilder::test_store_alre
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_max_chain_depth_already_set PASSED
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_ipaddress_subject PASSED
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_dnsname_subject PASSED
+tests/x509/verification/test_verification.py::TestPolicyBuilder::test_dnsname_subject_ip_address PASSED
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_subject_bad_types PASSED
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_builder_pattern PASSED
 tests/x509/verification/test_verification.py::TestPolicyBuilder::test_build_server_verifier_missing_store PASSED
@@ -4690,6 +4831,8 @@ tests/x509/verification/test_verification.py::TestNameConstraints::test_critical
 tests/x509/verification/test_verification.py::TestNameConstraints::test_critical_supported_constraint_ok PASSED
 tests/x509/verification/test_verification.py::TestNameConstraints::test_noncritical_dirname_constraint_with_dirname_san PASSED
 tests/x509/verification/test_verification.py::TestNameConstraints::test_noncritical_dirname_constraint_ignored PASSED
+tests/x509/verification/test_verification.py::TestRSAKeySize::test_undersized_rsa_issuer_rejected[2040] PASSED
+tests/x509/verification/test_verification.py::TestRSAKeySize::test_undersized_rsa_issuer_rejected[2047] PASSED
 
 =========================== short test summary info ============================
-======== 4492 passed, 189 skipped ========
+======== 4635 passed, 189 skipped ========
