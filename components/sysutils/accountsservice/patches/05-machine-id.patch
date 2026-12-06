@@ -1,0 +1,24 @@
+accounts-daemon aborts when /etc/machine-id is missing.  That file comes
+from systemd; libdbus keeps the machine id in /var/lib/dbus/machine-id,
+which is the only one on illumos.  Fall back to it.
+
+Upstream: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/154
+
+--- accountsservice-26.27.3/src/util.c.orig
++++ accountsservice-26.27.3/src/util.c
+@@ -459,8 +459,13 @@
+ {
+         g_autoptr (GError) error = NULL;
+ 
+-        if (!g_file_get_contents ("/etc/machine-id", &machine_id, NULL, &error))
+-                g_error ("Failed to read machine-id: %s", error->message);
++        if (!g_file_get_contents ("/etc/machine-id", &machine_id, NULL, &error)) {
++                g_autoptr (GError) dbus_error = NULL;
++
++                /* Where libdbus keeps it; systems without systemd have only this one */
++                if (!g_file_get_contents ("/var/lib/dbus/machine-id", &machine_id, NULL, &dbus_error))
++                        g_error ("Failed to read machine-id: %s", error->message);
++        }
+ 
+         machine_id = g_strchomp (machine_id);
+ }

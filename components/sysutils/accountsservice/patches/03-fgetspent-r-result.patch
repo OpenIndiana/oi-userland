@@ -1,0 +1,19 @@
+The Solaris/illumos branch of the fgetspent_r() wrapper stores the result
+in *entry but tests entry, the address of the output parameter, which is
+never NULL.  So the loop never ends at end of file and reads a NULL entry.
+General bug in the upstream illumos code (src/daemon.c, still in main).
+
+Origin: https://github.com/oracle/solaris-userland/blob/master/components/desktop/accountsservice/patches/0009-solaris-shadow-result.patch
+Upstream: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/153
+
+--- accountsservice-26.27.3/src/daemon.c.orig
++++ accountsservice-26.27.3/src/daemon.c
+@@ -261,7 +261,7 @@
+         return 0;
+ #elifdef __sun /* Solaris & illumos */
+         *entry = fgetspent_r (fp, spbuf, buf, len);
+-        return entry == NULL ? -1 : 0;
++        return *entry == NULL ? -1 : 0;
+ #else /* Other Linux */
+         return fgetspent_r (fp, spbuf, buf, len, entry);
+ #endif

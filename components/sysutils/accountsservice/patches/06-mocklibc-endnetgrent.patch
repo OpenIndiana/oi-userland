@@ -1,0 +1,39 @@
+The tests start accounts-daemon with mocklibc (a meson wrap of the archived
+Google Code project) preloaded.  mocklibc defines endnetgrent() as void,
+which is glibc's prototype; illumos' <netdb.h> declares it as returning
+int, so libmocklibc fails to build ("conflicting types for 'endnetgrent'")
+and with it the whole test suite.  Add a diff for the wrap that uses the
+illumos prototype.
+
+Upstream: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/work_items/155
+
+--- accountsservice-26.27.3/subprojects/mocklibc.wrap.orig
++++ accountsservice-26.27.3/subprojects/mocklibc.wrap
+@@ -9,4 +9,4 @@
+ patch_filename = mocklibc-1.0-2-wrap.zip
+ patch_hash = 0280f96a2eeb3c023e5acf4e00cef03d362868218d4a85347ea45137c0ef6c56
+ 
+-diff_files = mocklibc-print-indent.diff
++diff_files = mocklibc-print-indent.diff, mocklibc-endnetgrent.diff
+--- /dev/null
++++ accountsservice-26.27.3/subprojects/packagefiles/mocklibc-endnetgrent.diff
+@@ -0,0 +1,19 @@
++--- mocklibc-1.0/src/netdb.c
+++++ mocklibc-1.0/src/netdb.c
++@@ -51,9 +51,16 @@
++   return 1;
++ }
++
+++#ifdef __sun
+++int endnetgrent(void) {
+++#else
++ void endnetgrent(void) {
+++#endif
++   netgroup_free_all(global_netgroup_head);
++   global_netgroup_head = NULL;
+++#ifdef __sun
+++  return 0;
+++#endif
++ }
++
++ int getnetgrent(char **host, char **user, char **domain) {
