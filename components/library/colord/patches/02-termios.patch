@@ -1,0 +1,17 @@
+Origin: solaris-userland@9d7a655 components/desktop/colord/patches/02-termios.patch
+
+client/cd-util.c uses TIOCGWINSZ and struct winsize, which illumos and
+Solaris declare in <sys/termios.h>, not in <sys/ioctl.h> alone.
+
+Upstream issue: https://github.com/hughsie/colord/issues/289
+
+--- colord-1.4.8/client/cd-util.c.orig
++++ colord-1.4.8/client/cd-util.c
+@@ -30,6 +30,7 @@
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <sys/ioctl.h>
++#include <sys/termios.h>
+ #include <unistd.h>
+ #include <colord/colord.h>
+ 

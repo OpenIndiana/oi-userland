@@ -1,0 +1,142 @@
+Origin: solaris-userland@9d7a655 components/desktop/colord/patches/04-disable-gudev.patch
+
+Disable gudev support in colord as we do not have gudev in Solaris.
+Not suitable for upstream.
+Upstream status: not for upstream (illumos has no gudev).
+
+--- colord-1.4.8/meson.build.orig
++++ colord-1.4.8/meson.build
+@@ -117,7 +117,6 @@
+ giounix = dependency('gio-unix-2.0', version : '>= 2.45.8')
+ lcms = dependency('lcms2', version : '>= 2.6')
+ sqlite = dependency('sqlite3')
+-gudev = dependency('gudev-1.0')
+ libm = cc.find_library('m', required: false)
+ libudev = dependency('libudev')
+ 
+--- colord-1.4.8/contrib/colord-sane/meson.build.orig
++++ colord-1.4.8/contrib/colord-sane/meson.build
+@@ -13,7 +13,6 @@
+   dependencies : [
+     dbus,
+     gio,
+-    gudev,
+     sane,
+   ],
+   link_with : colord,
+--- colord-1.4.8/lib/colord/meson.build.orig
++++ colord-1.4.8/lib/colord/meson.build
+@@ -82,7 +82,6 @@
+   version : lt_version,
+   dependencies : [
+     giounix,
+-    gudev,
+     lcms,
+     libm,
+     libudev,
+@@ -116,7 +115,6 @@
+   version : lt_version,
+   dependencies : [
+     giounix,
+-    gudev,
+     lcms,
+     libm,
+     libudev,
+--- colord-1.4.8/lib/compat/meson.build.orig
++++ colord-1.4.8/lib/compat/meson.build
+@@ -18,6 +18,5 @@
+   link_with : colord,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/meson.build.orig
++++ colord-1.4.8/src/meson.build
+@@ -60,7 +60,6 @@
+     colord_extra_deps,
+     giounix,
+     gmodule,
+-    gudev,
+     lcms,
+     polkit,
+     sqlite,
+@@ -97,7 +96,6 @@
+     dependencies : [
+       giounix,
+       gmodule,
+-      gudev,
+       lcms,
+       polkit,
+       sqlite,
+--- colord-1.4.8/src/plugins/meson.build.orig
++++ colord-1.4.8/src/plugins/meson.build
+@@ -30,7 +30,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+ shared_module('colord_sensor_scanner',
+@@ -48,7 +47,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+ if get_option('sane')
+@@ -70,7 +68,6 @@
+     ],
+     dependencies : [
+       gio,
+-      gudev,
+     ],
+   )
+ endif
+--- colord-1.4.8/src/sensors/argyll/meson.build.orig
++++ colord-1.4.8/src/sensors/argyll/meson.build
+@@ -14,6 +14,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/colorhug/meson.build.orig
++++ colord-1.4.8/src/sensors/colorhug/meson.build
+@@ -14,6 +14,5 @@
+   link_with : colorhug,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dtp94/meson.build.orig
++++ colord-1.4.8/src/sensors/dtp94/meson.build
+@@ -15,6 +15,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dummy/meson.build.orig
++++ colord-1.4.8/src/sensors/dummy/meson.build
+@@ -13,6 +13,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/huey/meson.build.orig
++++ colord-1.4.8/src/sensors/huey/meson.build
+@@ -16,6 +16,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
