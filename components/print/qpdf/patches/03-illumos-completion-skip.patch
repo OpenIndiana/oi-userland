@@ -1,0 +1,27 @@
+illumos: the pty based completion harness needs Linux pty semantics, so skip
+the interactive completion tests here as upstream does for Windows.
+
+--- qpdf-12.4.3/qpdf/test_completion.cc.orig
++++ qpdf-12.4.3/qpdf/test_completion.cc
+@@ -61,6 +61,21 @@
+     std::cerr << "completion testing is not available for Windows\n";
+     // The test suite checks for this exit status to indicate that completion tests should be
+     // skipped.
++    return 3;
++}
++#elif defined(__sun)
++int
++main()
++{
++    std::cerr << "completion testing is not available on illumos\n";
++    // The pty harness below relies on Linux pty semantics. On illumos, the
++    // secondary side opened by the parent process never becomes the child's
++    // controlling terminal: after setsid plus TIOCSCTTY, ttyname(0) is still
++    // null and isatty(0) is false, so the shell runs non-interactively, never
++    // echoes the prompt, and every completion test times out. Returning the
++    // same exit status as on Windows makes qtest/completion.test skip just the
++    // interactive shell tests and keep the tests that compare the generated
++    // completion scripts.
+     return 3;
+ }
+ #else

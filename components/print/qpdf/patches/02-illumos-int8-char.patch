@@ -1,0 +1,44 @@
+illumos: int8_t is plain char, which libstdc++ std::cmp_* reject.
+
+--- qpdf-12.4.3/libqpdf/qpdf/QPDFObjectHandle_private.hh.orig	2026-12-05 00:00:00.000000000 +0000
++++ qpdf-12.4.3/libqpdf/qpdf/QPDFObjectHandle_private.hh	2026-12-07 12:00:00.000000000 +0000
+@@ -291,6 +291,17 @@
+         ~Dictionary() = default;
+     };
+ 
++    // On illumos, int8_t is a typedef for plain char, and libstdc++'s
++    // std::cmp_* helpers reject plain char (their __is_standard_integer
++    // static assertion). Map char to the corresponding signed/unsigned char
++    // type, whose numeric_limits are identical on each platform.
++    template <typename T>
++    using cmp_int_t = std::conditional_t<
++        std::is_same_v<T, char>,
++        std::conditional_t<
++            std::numeric_limits<char>::is_signed, signed char, unsigned char>,
++        T>;
++
+     class Integer final: public BaseHandle
+     {
+       public:
+@@ -307,7 +318,7 @@
+             Integer(static_cast<long long>(value))
+         {
+             if constexpr (std::cmp_greater(
+-                              std::numeric_limits<decltype(value)>::max(),
++                              std::numeric_limits<cmp_int_t<decltype(value)>>::max(),
+                               std::numeric_limits<long long>::max())) {
+                 if (std::cmp_greater(value, std::numeric_limits<long long>::max())) {
+                     throw std::overflow_error("overflow constructing Integer");
+@@ -339,10 +350,10 @@
+         {
+             auto v = value();
+ 
+-            if (std::cmp_greater(v, std::numeric_limits<T>::max())) {
++            if (std::cmp_greater(v, std::numeric_limits<cmp_int_t<T>>::max())) {
+                 throw std::overflow_error("Integer conversion overflow");
+             }
+-            if (std::cmp_less(v, std::numeric_limits<T>::min())) {
++            if (std::cmp_less(v, std::numeric_limits<cmp_int_t<T>>::min())) {
+                 throw std::underflow_error("Integer conversion underflow");
+             }
+             return static_cast<T>(v);

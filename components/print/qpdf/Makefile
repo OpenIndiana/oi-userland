@@ -11,7 +11,7 @@
 
 #
 # Copyright 2016 Alexander Pyhalov
-# Copyright 2022 Andreas Wacknitz
+# Copyright 2022, 2026 Andreas Wacknitz
 #
 
 BUILD_STYLE= cmake
@@ -20,11 +20,11 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= qpdf
-COMPONENT_VERSION= 12.2.0
+COMPONENT_VERSION= 12.4.3
 COMPONENT_SUMMARY= QPDF is a command-line program that does structural, content-preserving transformations on PDF files
 COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE= $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:b3d1575b2218badc3549d6977524bb0f8c468c6528eebc8967bbe3078cf2cace
+COMPONENT_ARCHIVE_HASH= sha256:c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563
 COMPONENT_ARCHIVE_URL=	https://downloads.sourceforge.net/qpdf/$(COMPONENT_ARCHIVE)
 COMPONENT_PROJECT_URL=	https://qpdf.sourceforge.net/
 COMPONENT_FMRI= print/qpdf
