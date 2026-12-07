@@ -1,0 +1,11 @@
+--- ecl-26.5.5/contrib/sockets/sockets.lisp.orig
++++ ecl-26.5.5/contrib/sockets/sockets.lisp
+@@ -160,7 +160,7 @@
+ static void fill_inet_sockaddr(struct sockaddr_in *sockaddr, int port,
+                                int a1, int a2, int a3, int a4)
+ {
+-#if defined(_MSC_VER) || defined(mingw32)
++#if defined(_MSC_VER) || defined(mingw32) || defined(__sun)
+         memset(sockaddr,0,sizeof(struct sockaddr_in));
+ #else
+         bzero(sockaddr,sizeof(struct sockaddr_in));
