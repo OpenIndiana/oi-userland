@@ -31,60 +31,52 @@ COMPONENT_LICENSE_FILE=	COPYING
 include $(WS_MAKE_RULES)/common.mk
 
 GCC_VERSION= 13
-#CFLAGS += -Wno-error=implicit-function-declaration
+
+# ECL probes "how many characters are pending in the FILE buffer" with a
+# compile-only test (src/aclocal.m4, ECL_FILE_STRUCTURE):
+#   AC_COMPILE_IFELSE([... if (__freadahead((f))) ...])
+# illumos <stdio_ext.h> declares no __freadahead (libc.so.1 exports __fbufsize
+# and __freadable, but no __freadahead).  gcc 14/15 turn the implicit
+# declaration into an error, so the probe fails and ECL_FILE_CNT stays 0
+# (correct).  gcc 13 only warns, the probe then "succeeds", config-internal.h
+# defines
+#   #define FILE_CNT(fp) (__freadahead((fp)))
+# and linking ecl_min aborts with
+#   Undefined symbol __freadahead  first referenced in libeclmin.a(strm_os.o)
+# The result must therefore not depend on the gcc version used.
+# ECL_FILE_STRUCTURE takes a preset value (if test -z "${ECL_FILE_CNT}"), so
+# pin it to 0 here (= never define the FILECNT macro), which is what a build
+# with gcc 14/15 produced as well.
+CONFIGURE_ENV += ECL_FILE_CNT=0
 
 ECL= $(PROTO_DIR)/usr/bin/ecl
 
 COMPONENT_PRE_CONFIGURE_ACTION= ( CLONEY_MODE=copy $(CLONEY) $(SOURCE_DIR) $(@D) )
 
-# src/tests/Makefile.in setzt ECL=@prefix@/@bindir@/ecl, also den *installierten*
-# ecl (/usr//usr/bin/ecl). Damit "gmake test" ohne vorherige Installation der
-# neuen Version laeuft, wird hier das frisch gebaute Binary aus der Proto-Area
-# eingesetzt (siehe COMPONENT_TEST_ENV weiter unten). Noetig ist:
-#   1. ECL in build/tests/Makefile auf das Proto-Binary umstellen.
-#   2. Ein ecl-config mit Proto-Pfaden bereitstellen. Das ecl-config der
-#      Proto-Area enthaelt die Installationspfade (-I/usr/include,
-#      -L/usr/lib/amd64); die Suite benutzt ecl-config, um ihre C-Dateien zu
-#      bauen, und wuerde damit gegen die *installierte* libecl kompilieren.
-#      Dann mischen sich zwei libecl.so-Versionen in einem Prozess -
-#      Backtrace zeigte libecl.so.24.5.10'ecl_alloc_object aus einem
-#      /tmp/*.fas, das eine cmp.fas aus dem 26.5.5-Verzeichnis lud, und die
-#      Suite starb mit "Internal thread error in: pthread_getspecific()
-#      failed. [2: No such file or directory]", noch bevor der erste Test lief.
-# Eigenes Test-Transform statt USE_DEFAULT_TEST_TRANSFORMS: dessen Filter
-# (-n -e /FAIL:/p ...) behaelt nur Zeilen mit "FAIL:" und wirft damit Testnamen
-# und Fortsetzungszeilen weg - 256 der 269 Eintraege standen daraufhin als
-# identisches "FAIL: (FUNCALL #'EQL" da. Das awk-Programm liefert eine Zeile pro
-# fehlgeschlagenem Test: "<Testname>: FAIL: <vollstaendige Form>" (Fortsetzungen
-# der Suite sind mit 9 Leerzeichen eingerueckt, "FAIL:" mit 3, Testname mit 1).
-# Es maskiert zusaetzlich die Summenzeilen ("Pass:"/"Fail:" - deren Zahlen
-# schwanken pro Lauf um 6) und verwirft die zwei sporadischen
-# ACOSH-Behauptungen, sonst schlaegt der Vergleich laufweise fehl.
-# NICHT ueber COMPONENT_TEST_TRANSFORMER/-TRANSFORMS geloest: die bauen in
-# common-rules.mk nur mit "print" ein Shell-Skript, dabei gehen die Quots
-# verloren ("Syntaxfehler beim unerwarteten Symbol"). Deshalb wird das
-# Transform hier direkt ausgefuehrt; das generierte transform-64-results entfaellt.
+# src/tests/Makefile.in sets ECL=@prefix@/@bindir@/ecl, i.e. the *installed*
+# ecl (/usr//usr/bin/ecl).  To make "gmake test" run without a prior install of
+# the new version, the freshly built binary from the proto area is used here.
 COMPONENT_TEST_CREATE_TRANSFORMS = :
 COMPONENT_TEST_PERFORM_TRANSFORM = /usr/bin/gawk -v srcdir=$(SOURCE_DIR) -v builddir=$(BUILD_DIR) -v protodir=$(PROTO_DIR) -v msrc=@SOURCE_DIR@ -v mbld=@BUILD_DIR@ -v mpro=@PROTO_DIR@ 'function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$$/, "", s); gsub(/[ \t][ \t]+/, " ", s); return s } function mask(s) { gsub(srcdir, msrc, s); gsub(builddir, mbld, s); gsub(protodir, mpro, s); return s } { if (buf != "" && $$0 ~ /^        /) { buf = buf " " trim($$0); next } if (buf != "") { print mask(buf); buf = "" } } indetail && /^ [A-Za-z0-9_.:*!+-]+:$$/ { testname = trim($$0); next } indetail && /^ +FAIL: \(.*ACOSH Z-(ABOVE|BELOW)\)/ { next } indetail && /^ +FAIL:/ { line = trim($$0); buf = (testname != "" ? testname " " : "") line; next } /^ *(Pass|Fail): [ 0-9]+ *\([ 0-9]+%\)/ { label = $$0; sub(/:.*/, "", label); print trim(label) ": <counts vary per run>"; next } /^ *Failure details:/ { indetail = 1; next } END { if (buf != "") print mask(buf) }' $(COMPONENT_TEST_OUTPUT) > $(COMPONENT_TEST_SNAPSHOT);
 
-# ACHTUNG: alles in EINER Zeile mit ";" - mehrere COMPONENT_PRE_TEST_ACTION-Zeilen
-# werden von make beim Expandieren aneinandergehaengt (sed bekam sonst die
-# Argumente der naechsten Zeile: "Unbekannte Option fuer 's'").
+# NOTE: all of this in ONE line joined by ";" - make concatenates several
+# COMPONENT_PRE_TEST_ACTION lines when expanding, so sed used to receive the
+# arguments of the next line ("unknown option to 's'").
 COMPONENT_PRE_TEST_ACTION += $(GSED) -i "s|ECL=/usr//usr/bin/ecl|ECL=$(PROTO_DIR)/usr/bin/ecl|" $(BUILD_DIR)/$(MACH64)/build/tests/Makefile ; $(MKDIR) $(BUILD_DIR)/$(MACH64)/testbin ; $(GSED) -e "s|-I/usr/include|-I$(PROTO_DIR)/usr/include|" -e "s|-Wl,-R,/usr/lib/amd64|-Wl,-R,$(PROTOUSRLIBDIR64)|" -e "s|-L/usr/lib/amd64|-L$(PROTOUSRLIBDIR64)|" $(PROTOUSRBINDIR)/ecl-config > $(BUILD_DIR)/$(MACH64)/testbin/ecl-config ; $(CHMOD) 755 $(BUILD_DIR)/$(MACH64)/testbin/ecl-config
 
 COMPONENT_POST_INSTALL_ACTION += $(RM) $(PROTO_DIR)/usr/share/info/dir ;
 
-# Die Reihenfolge der FAIL-Zeilen aus der Testsuite ist von Lauf zu Lauf nicht
-# identisch, deshalb vergleicht ein Diff sonst nur wegen der Sortierung.
-# NICHT das Ergebnis selbst sortieren - test-64-results und results-all.master
-# bleiben in der naturalen Reihenfolge der Suite (sonst ist die Datei als
-# Protokoll unbrauchbar); stattdessen werden fuer den Diff beide Dateien
-# sortiert. Bash-Prozessersatz, damit keine Zusatzdateien entstehen.
+# The order of the FAIL lines emitted by the suite is not the same from run to
+# run, so a plain diff would report differences only because of the ordering.
+# Do NOT sort the result itself - test-64-results and results-all.master keep
+# the natural order of the suite (otherwise the file is useless as a log);
+# instead both files are sorted for the diff only.  Bash process substitution,
+# so no extra files are created.
 COMPONENT_TEST_COMPARE_CMD = $(SHELL) -c '$(GDIFF) -uNb <($(GSORT) "$$0") <($(GSORT) "$$1")'
 
-# Das Harness ruft den Test mit "env -i" auf; ohne die Build-Umgebung (CC-Wrapper,
-# LD_OPTIONS, PATH) brechen die Compilier-Tests der Suite ab. Also zuerst die
-# Build-Umgebung, dann die ecl-Variablen von oben.
+# The harness calls the test with "env -i"; without the build environment (CC
+# wrappers, LD_OPTIONS, PATH) the compile tests of the suite abort.  So set the
+# build environment first, then the ecl variables above.
 COMPONENT_TEST_ENV =	$(COMPONENT_BUILD_ENV)
 COMPONENT_TEST_ENV += PATH=$(BUILD_DIR)/$(MACH64)/testbin:$(PROTOUSRBINDIR):$(PATH)
 COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(PROTOUSRLIBDIR$(BITS))
