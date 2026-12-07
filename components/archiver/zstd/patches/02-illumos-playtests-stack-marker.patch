@@ -1,0 +1,18 @@
+illumos: the executable-stack check requires a readelf program-header line
+marking a non-executable stack but looks only for GNU_STACK. illumos
+binaries have SUNW_STACK there instead (readelf prints "SUNW_STACK ... RW"),
+so the check aborted playTests.sh. Accept either marker.
+
+--- zstd-1.6.0/tests/playTests.sh.orig
++++ zstd-1.6.0/tests/playTests.sh
+@@ -349,7 +349,9 @@
+ if [ "$isWindows" = false ] && [ "$UNAME" != "AIX" ]; then
+   if [ -n "$(which readelf)" ]; then
+     println "test: check if binary has executable stack (#2963)"
+-    readelf -lW "$ZSTD_BIN" | $GREP 'GNU_STACK .* RW ' || die "zstd binary has executable stack!"
++    # illumos binaries carry a SUNW_STACK program header instead of the
++    # GNU_STACK one, so accept either marker for a non-executable stack.
++    readelf -lW "$ZSTD_BIN" | $GREP -e 'GNU_STACK .* RW ' -e 'SUNW_STACK .* RW ' || die "zstd binary has executable stack!"
+   fi
+ fi
+ 
