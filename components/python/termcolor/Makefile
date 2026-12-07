@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		termcolor
-HUMAN_VERSION =			3.3.0
+HUMAN_VERSION =			3.4.0
 COMPONENT_SUMMARY =		ANSI color formatting for output in terminal
 COMPONENT_PROJECT_URL =		https://github.com/termcolor/termcolor
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:348871ca648ec6a9a983a13ab626c0acce02f515b9e1983332b17af7979521c5
+	sha256:06089fbd67abe6b4b3547771a2119880ddec0da03b2649c4462d2b9a94b05af5
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	COPYING.txt
 
@@ -31,6 +31,9 @@ COMPONENT_LICENSE_FILE =	COPYING.txt
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
+
+# We do not need to run benchmarks for this project
+PYTEST_ADDOPTS += --ignore tests/test_benchmarks.py
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/hatch-vcs
