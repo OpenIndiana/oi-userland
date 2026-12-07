@@ -31,7 +31,9 @@ user gcos-field="GDM Reserved UID" group=gdm home-dir=/var/lib/gdm uid=50 userna
 <transform file path=etc/.* -> default group sys>
 
 depend fmri=__TBD pkg.debug.depend.file=usr/bin/dbus-launch type=require
-depend fmri=__TBD pkg.debug.depend.file=usr/bin/gnome-session type=require
+# TODO: Please replace the following line by this:
+#depend fmri=__TBD pkg.debug.depend.file=usr/bin/gnome-session-2 type=require
+depend fmri=gnome/gnome-session-2@2.32.1-2026.0.0.1 type=require
 
 dir path=etc/X11/xinit/xinitrc.d group=sys
 dir path=var/cache/gdm group=gdm
@@ -43,8 +45,8 @@ dir path=var/lib/gdm/.local/share group=gdm mode=0770
 dir path=var/lib/gdm/.local/share/applications group=gdm mode=0770
 
 file files/gdm.xml path=lib/svc/manifest/application/graphical-login/gdm.xml mode=0444 pkg.depend.bypass-generate=.*
-file files/svc-gdm path=lib/svc/method/svc-gdm mode=0555
-file files/gdmdynamic path=usr/bin/gdmdynamic mode=0555
+file files/svc-gdm path=lib/svc/method/svc-gdm
+file files/gdmdynamic path=usr/bin/gdmdynamic
 
 legacy category=GNOME2,application,JDSoi desc="GNOME display manager" name="GNOME display manager" pkg=SUNWgnome-display-mgr
 legacy category=GNOME2,application,JDSoi desc="GNOME display manager - / filesystem" name="GNOME display manager - / filesystem" pkg=SUNWgnome-display-mgr-root
@@ -61,19 +63,19 @@ file path=etc/gdm/PreSession/Default mode=0555 preserve=true
 file path=etc/gdm/Xsession mode=0555 preserve=true
 file path=etc/gdm/custom.conf preserve=true
 file path=etc/gdm/gdm.schemas preserve=true
-file path=usr/bin/gdm-screenshot mode=0555
-file path=usr/bin/gdmflexiserver mode=0555
-file path=usr/libexec/gdm-crash-logger mode=0555
-file path=usr/libexec/gdm-first-time-login-helper mode=0555
-file path=usr/libexec/gdm-host-chooser mode=0555
-file usr/libexec/$(MACH32)/gdm-session-worker path=usr/libexec/gdm-session-worker mode=0555
-file usr/libexec/gdm-session-worker path=usr/libexec/$(MACH64)/gdm-session-worker mode=0555
-file path=usr/libexec/gdm-simple-chooser mode=0555
-file path=usr/libexec/gdm-simple-greeter mode=0555
-file path=usr/libexec/gdm-simple-slave mode=0555
-file path=usr/libexec/gdm-xdmcp-chooser-slave mode=0555
-file path=usr/sbin/gdm mode=0555
-file path=usr/sbin/gdm-binary mode=0555
+file path=usr/bin/gdm-screenshot
+file path=usr/bin/gdmflexiserver
+file path=usr/libexec/gdm-crash-logger
+file path=usr/libexec/gdm-first-time-login-helper
+file path=usr/libexec/gdm-host-chooser
+file usr/libexec/$(MACH32)/gdm-session-worker path=usr/libexec/gdm-session-worker
+file usr/libexec/gdm-session-worker path=usr/libexec/$(MACH64)/gdm-session-worker
+file path=usr/libexec/gdm-simple-chooser
+file path=usr/libexec/gdm-simple-greeter
+file path=usr/libexec/gdm-simple-slave
+file path=usr/libexec/gdm-xdmcp-chooser-slave
+file path=usr/sbin/gdm
+file path=usr/sbin/gdm-binary
 file path=usr/share/gdm/autostart/LoginWindow/at-spi-registryd-wrapper.desktop
 file path=usr/share/gdm/autostart/LoginWindow/gdm-simple-greeter.desktop
 file path=usr/share/gdm/autostart/LoginWindow/gnome-mag.desktop

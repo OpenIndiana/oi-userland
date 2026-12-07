@@ -16,7 +16,7 @@ include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= gnome-session
 COMPONENT_VERSION= 2.32.1
-COMPONENT_REVISION= 0
+COMPONENT_REVISION= 1
 COMPONENT_SUMMARY= GNOME session manager
 COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE= $(COMPONENT_SRC).tar.bz2
@@ -35,7 +35,7 @@ include $(WS_MAKE_RULES)/common.mk
 PATH=$(PATH.gnu)
 
 COMPONENT_PREP_ACTION = 	( cd  $(@D) &&\
-					libtoolize --force &&\
+					$(ENV) PATH="$(PATH)" libtoolize --force &&\
 					intltoolize -c -f --automake &&\
 					aclocal -I . -I /usr/share/gettext/m4/ &&\
 					autoheader &&\
@@ -51,8 +51,8 @@ CFLAGS += -Wno-error=implicit-function-declaration
 
 LDFLAGS += -lsecdb  -lsocket  -lnsl
 
-CONFIGURE_OPTIONS += --sysconfdir=/etc
-CONFIGURE_OPTIONS += --libexecdir=/usr/lib
+# /usr/bin/gnome-session belongs to gnome/gnome-session
+CONFIGURE_OPTIONS += --program-transform-name='s/^gnome-session$$/&-2/'
 
 COMPONENT_INSTALL_ENV += GCONF_DISABLE_MAKEFILE_SCHEMA_INSTALL=1
 
