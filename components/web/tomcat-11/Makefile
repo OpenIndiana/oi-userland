@@ -27,13 +27,13 @@ BUILD_STYLE=ant
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			apache-tomcat
-COMPONENT_VERSION=		11.0.29
+COMPONENT_VERSION=		11.0.30
 COMPONENT_SUMMARY=		Tomcat 11 Servlet/JSP Container
 COMPONENT_PROJECT_URL=	https://tomcat.apache.org/
 COMPONENT_SRC=			tomcat-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_HASH=	\
-	sha256:b8dc105c786c6817bd1b2069ae87587df762570d51b595c8e737781df62a3f63
+	sha256:e4e4f865188ec90ee5ce5db7d4146e1a27d2ae4912c1e78b71e9fdc7b57f549b
 COMPONENT_ARCHIVE_URL=	https://github.com/apache/tomcat/archive/refs/tags/$(COMPONENT_VERSION).tar.gz
 COMPONENT_FMRI=			web/java-servlet/tomcat-11
 COMPONENT_CLASSIFICATION=	Web Services/Application and Web Servers
