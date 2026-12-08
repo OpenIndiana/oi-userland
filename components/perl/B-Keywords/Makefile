@@ -20,11 +20,11 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		B-Keywords
-HUMAN_VERSION =			1.29
+HUMAN_VERSION =			1.30
 COMPONENT_SUMMARY =		Lists of reserved barewords and symbol names
 COMPONENT_CPAN_AUTHOR =		RURBAN
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:e0aa19d3390409f0ece7342ab041c5b432c31d7cf1abf182c134b6aab78784b0
+	sha256:f40bf9b1719854ee97eada2ba81a2603a5c9c9a17066492585f3686f7ce8cf7f
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
