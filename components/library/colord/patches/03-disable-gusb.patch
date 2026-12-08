@@ -1,0 +1,340 @@
+Origin: solaris-userland@9d7a655 components/desktop/colord/patches/03-disable-gusb.patch
+and the gusb parts of 07-gusb-gudev-errors.patch
+
+Build colord without gusb, which illumos does not have, and leave out the
+sensor code that uses it.  Not for upstream.
+
+--- colord-1.4.8/lib/colorhug/ch-common.h.orig
++++ colord-1.4.8/lib/colorhug/ch-common.h
+@@ -27,7 +27,6 @@
+ #define CH_COMMON_H
+ 
+ #include <glib.h>
+-#include <gusb.h>
+ 
+ G_BEGIN_DECLS
+ 
+--- colord-1.4.8/lib/colorhug/ch-device-queue.c.orig
++++ colord-1.4.8/lib/colorhug/ch-device-queue.c
+@@ -23,7 +23,6 @@
+ 
+ #include <glib-object.h>
+ #include <gio/gio.h>
+-#include <gusb.h>
+ #include <string.h>
+ #include <lcms2.h>
+ 
+--- colord-1.4.8/lib/colorhug/ch-device-queue.h.orig
++++ colord-1.4.8/lib/colorhug/ch-device-queue.h
+@@ -27,7 +27,6 @@
+ #define __CH_DEVICE_QUEUE_H
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ #include "ch-common.h"
+--- colord-1.4.8/lib/colorhug/ch-device.c.orig
++++ colord-1.4.8/lib/colorhug/ch-device.c
+@@ -22,7 +22,6 @@
+ #include "config.h"
+ 
+ #include <glib.h>
+-#include <gusb.h>
+ #include <string.h>
+ #include <lcms2.h>
+ 
+--- colord-1.4.8/lib/colorhug/ch-device.h.orig
++++ colord-1.4.8/lib/colorhug/ch-device.h
+@@ -27,7 +27,6 @@
+ #define CH_DEVICE_H
+ 
+ #include <glib.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ #include "ch-common.h"
+--- colord-1.4.8/lib/colorhug/ch-self-test.c.orig
++++ colord-1.4.8/lib/colorhug/ch-self-test.c
+@@ -24,7 +24,6 @@
+ #include <string.h>
+ #include <glib.h>
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <math.h>
+ #include <colord.h>
+ 
+--- colord-1.4.8/lib/colorhug/meson.build.orig
++++ colord-1.4.8/lib/colorhug/meson.build
+@@ -42,7 +42,6 @@
+   version : lt_version,
+   dependencies : [
+     giounix,
+-    gusb,
+     lcms,
+     libm,
+     libudev,
+@@ -65,7 +64,7 @@
+ pkgg = import('pkgconfig')
+ pkgg.generate(
+   libraries : colorhug,
+-  requires : [ 'gio-2.0', 'gobject-2.0', 'gusb', 'colord' ],
++  requires : [ 'gio-2.0', 'gobject-2.0', 'colord' ],
+   subdirs : 'colord-1/colorhug',
+   version : meson.project_version(),
+   name : 'colorhug',
+@@ -99,7 +98,6 @@
+   includes : [
+     'Gio-2.0',
+     'GObject-2.0',
+-    'GUsb-1.0',
+     libcolord_gir,
+   ],
+   extra_args : [
+@@ -123,7 +121,6 @@
+     ],
+     dependencies : [
+       gio,
+-      gusb,
+       lcms,
+     ],
+     link_with : [
+--- colord-1.4.8/meson.build.orig
++++ colord-1.4.8/meson.build
+@@ -117,7 +117,6 @@
+ giounix = dependency('gio-unix-2.0', version : '>= 2.45.8')
+ lcms = dependency('lcms2', version : '>= 2.6')
+ sqlite = dependency('sqlite3')
+-gusb = dependency('gusb', version : '>= 0.2.7')
+ gudev = dependency('gudev-1.0')
+ libm = cc.find_library('m', required: false)
+ libudev = dependency('libudev')
+--- colord-1.4.8/src/cd-sensor.c.orig
++++ colord-1.4.8/src/cd-sensor.c
+@@ -103,7 +103,9 @@
+ 	CdSensorIface			*desc;
+ 	GHashTable			*options;
+ 	GHashTable			*metadata;
++#ifdef HAVE_GUSB
+ 	GUsbContext			*usb_ctx;
++#endif
+ } CdSensorPrivate;
+ 
+ enum {
+@@ -1240,6 +1242,7 @@
+ 	return priv->usb_path;
+ }
+ 
++#ifdef HAVE_GUSB
+ GUsbDevice *
+ cd_sensor_open_usb_device (CdSensor *sensor,
+ 			   gint config,
+@@ -1271,6 +1274,7 @@
+ 	}
+ 	return g_object_ref (device);
+ }
++#endif
+ 
+ void
+ cd_sensor_add_cap (CdSensor *sensor, CdSensorCap cap)
+@@ -1619,7 +1623,9 @@
+ 	CdSensorPrivate *priv = GET_PRIVATE (sensor);
+ 	priv->state = CD_SENSOR_STATE_IDLE;
+ 	priv->mode = CD_SENSOR_CAP_UNKNOWN;
++#ifdef HAVE_GUSB
+ 	priv->usb_ctx = g_usb_context_new (NULL);
++#endif
+ 	priv->options = g_hash_table_new_full (g_str_hash,
+ 					       g_str_equal,
+ 					       (GDestroyNotify) g_free,
+@@ -1655,7 +1661,9 @@
+ 	g_free (priv->usb_path);
+ 	g_hash_table_unref (priv->options);
+ 	g_hash_table_unref (priv->metadata);
++#ifdef HAVE_GUSB
+ 	g_object_unref (priv->usb_ctx);
++#endif
+ 	if (priv->device != NULL)
+ 		g_object_unref (priv->device);
+ 
+--- colord-1.4.8/src/cd-sensor.h.orig
++++ colord-1.4.8/src/cd-sensor.h
+@@ -29,7 +29,6 @@
+ #include <colord-private.h>
+ 
+ #include <gudev/gudev.h>
+-#include <gusb.h>
+ 
+ #include "cd-common.h"
+ 
+@@ -72,10 +71,12 @@
+ GUdevDevice	*cd_sensor_get_device		(CdSensor		*sensor);
+ void		 cd_sensor_set_index		(CdSensor		*sensor,
+ 						 guint			 idx);
++#ifdef HAVE_GUSB
+ GUsbDevice	*cd_sensor_open_usb_device	(CdSensor		*sensor,
+ 						 gint			 config,
+ 						 gint			 interface,
+ 						 GError			**error);
++#endif
+ void		 cd_sensor_button_pressed	(CdSensor		*sensor);
+ gboolean	 cd_sensor_dump			(CdSensor		*sensor,
+ 						 GString		*data,
+--- colord-1.4.8/src/meson.build.orig
++++ colord-1.4.8/src/meson.build
+@@ -61,7 +61,6 @@
+     giounix,
+     gmodule,
+     gudev,
+-    gusb,
+     lcms,
+     polkit,
+     sqlite,
+@@ -99,7 +98,6 @@
+       giounix,
+       gmodule,
+       gudev,
+-      gusb,
+       lcms,
+       polkit,
+       sqlite,
+--- colord-1.4.8/src/sensors/argyll/meson.build.orig
++++ colord-1.4.8/src/sensors/argyll/meson.build
+@@ -14,7 +14,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gusb,
+     gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/colorhug/cd-sensor-colorhug.c.orig
++++ colord-1.4.8/src/sensors/colorhug/cd-sensor-colorhug.c
+@@ -23,7 +23,6 @@
+ #include "config.h"
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <string.h>
+ #include <colorhug/colorhug.h>
+ 
+--- colord-1.4.8/src/sensors/colorhug/meson.build.orig
++++ colord-1.4.8/src/sensors/colorhug/meson.build
+@@ -14,7 +14,6 @@
+   link_with : colorhug,
+   dependencies : [
+     gio,
+-    gusb,
+     gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dtp94/cd-sensor-dtp94.c.orig
++++ colord-1.4.8/src/sensors/dtp94/cd-sensor-dtp94.c
+@@ -23,7 +23,6 @@
+ #include "config.h"
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <string.h>
+ 
+ #include "../src/cd-sensor.h"
+--- colord-1.4.8/src/sensors/dtp94/dtp94-device.h.orig
++++ colord-1.4.8/src/sensors/dtp94/dtp94-device.h
+@@ -23,7 +23,6 @@
+ #define __DTP94_DEVICE_H
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ G_BEGIN_DECLS
+--- colord-1.4.8/src/sensors/dtp94/meson.build.orig
++++ colord-1.4.8/src/sensors/dtp94/meson.build
+@@ -15,7 +15,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gusb,
+     gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dummy/meson.build.orig
++++ colord-1.4.8/src/sensors/dummy/meson.build
+@@ -13,7 +13,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gusb,
+     gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/huey/cd-sensor-huey.c.orig
++++ colord-1.4.8/src/sensors/huey/cd-sensor-huey.c
+@@ -23,7 +23,6 @@
+ #include "config.h"
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ #include "../src/cd-sensor.h"
+--- colord-1.4.8/src/sensors/huey/huey-ctx.h.orig
++++ colord-1.4.8/src/sensors/huey/huey-ctx.h
+@@ -24,7 +24,6 @@
+ 
+ #include <glib-object.h>
+ #include <gio/gio.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ G_BEGIN_DECLS
+--- colord-1.4.8/src/sensors/huey/huey-device.h.orig
++++ colord-1.4.8/src/sensors/huey/huey-device.h
+@@ -23,7 +23,6 @@
+ #define __HUEY_DEVICE_H
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ G_BEGIN_DECLS
+--- colord-1.4.8/src/sensors/huey/meson.build.orig
++++ colord-1.4.8/src/sensors/huey/meson.build
+@@ -16,7 +16,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gusb,
+     gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/huey2/huey-device.h.orig
++++ colord-1.4.8/src/sensors/huey2/huey-device.h
+@@ -23,7 +23,6 @@
+ #define __HUEY_DEVICE_H
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <colord-private.h>
+ 
+ G_BEGIN_DECLS
+--- colord-1.4.8/src/sensors/huey2/meson.build.orig
++++ colord-1.4.8/src/sensors/huey2/meson.build
+@@ -13,7 +13,6 @@
+   ],
+   dependencies : [
+     gio,
+-    gusb,
+     libm,
+   ],
+   link_with : colord,
+--- colord-1.4.8/src/sensors/munki/cd-sensor-munki.c.orig
++++ colord-1.4.8/src/sensors/munki/cd-sensor-munki.c
+@@ -23,7 +23,6 @@
+ #include "config.h"
+ 
+ #include <glib-object.h>
+-#include <gusb.h>
+ #include <munki/munki.h>
+ 
+ #include "cd-buffer.h"
