@@ -1,0 +1,86 @@
+Tests: use printf instead of echo -n to feed diff.
+
+The tests that compare results spawn "sh -c 'echo -n ... | diff ...'".
+echo -n is not portable: with ksh93 as /bin/sh (illumos), and with bash as
+sh (xpg_echo is on in POSIX mode), it prints "-n" followed by the text and a
+newline, so every comparison shows a difference.
+tracker-serialize-test.c already uses printf %s; do the same everywhere.
+Upstream: https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/837 (issue https://gitlab.gnome.org/GNOME/tinysparql/-/work_items/508)
+
+--- tinysparql-3.12.0/tests/core/tracker-ontology-change-test.c.orig
++++ tinysparql-3.12.0/tests/core/tracker-ontology-change-test.c
+@@ -1061,7 +1061,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/core/tracker-ontology-test.c.orig
++++ tinysparql-3.12.0/tests/core/tracker-ontology-test.c
+@@ -140,7 +140,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/core/tracker-service-test.c.orig
++++ tinysparql-3.12.0/tests/core/tracker-service-test.c
+@@ -150,7 +150,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/core/tracker-sparql-test.c.orig
++++ tinysparql-3.12.0/tests/core/tracker-sparql-test.c
+@@ -624,7 +624,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -uZ %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -uZ %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/fts/tracker-fts-test.c.orig
++++ tinysparql-3.12.0/tests/fts/tracker-fts-test.c
+@@ -163,7 +163,7 @@
+ 			gchar *diff;
+ 
+ 			quoted_results = g_shell_quote (test_results->str);
+-			command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++			command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 			quoted_command_line = g_shell_quote (command_line);
+ 			shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 			g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/libtinysparql/tracker-deserialize-test.c.orig
++++ tinysparql-3.12.0/tests/libtinysparql/tracker-deserialize-test.c
+@@ -155,7 +155,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
+--- tinysparql-3.12.0/tests/libtinysparql/tracker-statement-test.c.orig
++++ tinysparql-3.12.0/tests/libtinysparql/tracker-statement-test.c
+@@ -162,7 +162,7 @@
+ 		gchar *diff;
+ 
+ 		quoted_results = g_shell_quote (test_results->str);
+-		command_line = g_strdup_printf ("echo -n %s | diff -u %s -", quoted_results, results_filename);
++		command_line = g_strdup_printf ("printf %%s %s | diff -u %s -", quoted_results, results_filename);
+ 		quoted_command_line = g_shell_quote (command_line);
+ 		shell = g_strdup_printf ("sh -c %s", quoted_command_line);
+ 		g_spawn_command_line_sync (shell, &diff, NULL, NULL, &error);
