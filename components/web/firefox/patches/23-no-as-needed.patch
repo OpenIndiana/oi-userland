@@ -1,0 +1,18 @@
+/usr/gcc/14/bin/g++ -std=gnu++20 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fstrict-flex-arrays=1 -fno-rtti -pthread -fno-sized-deallocation -fno-aligned-new -ffunction-sections -fdata-sections -fno-math-errno -fno-exceptions -pipe -fPIC -m64 -O3 -Wno-invalid-offsetof -fpermissive -O -fno-omit-frame-pointer -funwind-tables -shared -Wl,-h,libssl3.so -o ../../../../../dist/bin/libssl3.so -Wl,@firefox-nightly/build/amd64/security/nss/lib/ssl/ssl_ssl3/libssl3_so.list   -Wl,-z,text -Wl,-z,now -fstack-protector-strong -m64 -Lfirefox-nightly/build/amd64/dist/bin '-Wl,-R,$ORIGIN' ../../../../../security/nss/lib/mozpkix/mozpkix_mozpkix_ssl/libmozpkix_ssl.a ../../../../../build/pure_virtual/libpure_virtual.a ../../../../../dist/bin/libnspr4.so ../../../../../dist/bin/libplc4.so ../../../../../dist/bin/libplds4.so ../../../../../dist/bin/libnss3.so ../../../../../dist/bin/libnssutil3.so -Wl,-M,out.ssl.def -lpthread -Wl,--as-needed 
+ld: fatal: unrecognized option '--as-needed'
+ld: fatal: use the -z help option for usage information
+collect2: error: ld returned 1 exit status
+
+solution: -zignore is the illumos linker usage
+
+--- firefox-fbddff0b0150a352237bbad55c9aee8e2f795db6/security/nss/lib/mozpkix/mozpkix.gyp.old
++++ firefox-fbddff0b0150a352237bbad55c9aee8e2f795db6/security/nss/lib/mozpkix/mozpkix.gyp
+@@ -124,7 +124,7 @@
+                 # Drop the C++ runtime that the C++ link driver adds, which
+                 # libssl doesn't use.
+                 'libraries': [
+-                  '-Wl,--as-needed',
++                  '-zignore',
+                 ],
+               }],
+               [ 'OS=="mac" or OS=="ios"', {
