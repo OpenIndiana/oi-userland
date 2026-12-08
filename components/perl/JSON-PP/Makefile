@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		JSON-PP
-HUMAN_VERSION =			4.18
+HUMAN_VERSION =			4.19
 COMPONENT_SUMMARY =		JSON::XS compatible pure-Perl module.
 COMPONENT_CPAN_AUTHOR =		ISHIGAKI
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:9c7bcb238183c4240db5548b1910ce8428e0464d05e413df5893998e67bf602c
+	sha256:d5340068c3f64393798fbb77cb792145b8ddbefda6fd389bb5cc7642bf213eff
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
