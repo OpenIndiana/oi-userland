@@ -1,0 +1,52 @@
+Origin: solaris-userland@9d7a655 components/desktop/colord/patches/05-disable-libudev.patch
+
+Build colord without libudev, which illumos does not have.  Not for upstream.
+
+--- colord-1.4.8/meson.build.orig
++++ colord-1.4.8/meson.build
+@@ -118,7 +118,6 @@
+ lcms = dependency('lcms2', version : '>= 2.6')
+ sqlite = dependency('sqlite3')
+ libm = cc.find_library('m', required: false)
+-libudev = dependency('libudev')
+ 
+ if get_option('udev_rules')
+   udev = dependency('udev')
+--- colord-1.4.8/lib/colord/meson.build.orig
++++ colord-1.4.8/lib/colord/meson.build
+@@ -84,7 +84,6 @@
+     giounix,
+     lcms,
+     libm,
+-    libudev,
+   ],
+   c_args : [
+       cargs,
+@@ -117,7 +116,6 @@
+     giounix,
+     lcms,
+     libm,
+-    libudev,
+   ],
+   c_args : [
+       cargs,
+--- colord-1.4.8/lib/colorhug/meson.build.orig
++++ colord-1.4.8/lib/colorhug/meson.build
+@@ -44,7 +44,6 @@
+     giounix,
+     lcms,
+     libm,
+-    libudev,
+   ],
+   c_args : [
+       cargs,
+--- colord-1.4.8/lib/colord/cd-edid.c.orig
++++ colord-1.4.8/lib/colord/cd-edid.c
+@@ -25,7 +25,6 @@
+ #include <string.h>
+ #include <glib-object.h>
+ #include <math.h>
+-#include <libudev.h>
+ 
+ #include "cd-edid.h"
+ #include "cd-quirk.h"

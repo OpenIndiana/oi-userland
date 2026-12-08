@@ -1,0 +1,247 @@
+Origin: solaris-userland@9d7a655 components/desktop/colord/patches/04-disable-gudev.patch
+and the gudev parts of 07-gusb-gudev-errors.patch
+
+Build colord without gudev, which illumos does not have, and leave out the
+sensor code that uses it.  Not for upstream.
+
+--- colord-1.4.8/contrib/colord-sane/meson.build.orig
++++ colord-1.4.8/contrib/colord-sane/meson.build
+@@ -13,7 +13,6 @@
+   dependencies : [
+     dbus,
+     gio,
+-    gudev,
+     sane,
+   ],
+   link_with : colord,
+--- colord-1.4.8/lib/colord/meson.build.orig
++++ colord-1.4.8/lib/colord/meson.build
+@@ -82,7 +82,6 @@
+   version : lt_version,
+   dependencies : [
+     giounix,
+-    gudev,
+     lcms,
+     libm,
+     libudev,
+@@ -116,7 +115,6 @@
+   version : lt_version,
+   dependencies : [
+     giounix,
+-    gudev,
+     lcms,
+     libm,
+     libudev,
+--- colord-1.4.8/lib/compat/meson.build.orig
++++ colord-1.4.8/lib/compat/meson.build
+@@ -18,6 +18,5 @@
+   link_with : colord,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/meson.build.orig
++++ colord-1.4.8/meson.build
+@@ -117,7 +117,6 @@
+ giounix = dependency('gio-unix-2.0', version : '>= 2.45.8')
+ lcms = dependency('lcms2', version : '>= 2.6')
+ sqlite = dependency('sqlite3')
+-gudev = dependency('gudev-1.0')
+ libm = cc.find_library('m', required: false)
+ libudev = dependency('libudev')
+ 
+--- colord-1.4.8/src/cd-main.c.orig
++++ colord-1.4.8/src/cd-main.c
+@@ -1905,8 +1905,10 @@
+ 		cd_main_add_disk_device (priv, device_id);
+ 	}
+ 
++#ifdef HAVE_UDEV
+ 	/* add sensor devices */
+ 	cd_sensor_client_coldplug (priv->sensor_client);
++#endif
+ 
+ 	/* coldplug plugin devices */
+ 	cd_main_plugin_phase (priv, CD_PLUGIN_PHASE_COLDPLUG);
+@@ -2390,6 +2392,7 @@
+ 	priv->devices_array = cd_device_array_new ();
+ 	priv->profiles_array = cd_profile_array_new ();
+ 	priv->sensors = g_ptr_array_new_with_free_func ((GDestroyNotify) g_object_unref);
++#ifdef HAVE_UDEV
+ 	priv->sensor_client = cd_sensor_client_new ();
+ 	g_signal_connect (priv->sensor_client, "sensor-added",
+ 			  G_CALLBACK (cd_main_client_sensor_added_cb),
+@@ -2397,6 +2400,7 @@
+ 	g_signal_connect (priv->sensor_client, "sensor-removed",
+ 			  G_CALLBACK (cd_main_client_sensor_removed_cb),
+ 			  priv);
++#endif
+ 
+ 	/* connect to the mapping db */
+ 	priv->mapping_db = cd_mapping_db_new ();
+--- colord-1.4.8/src/cd-sensor.c.orig
++++ colord-1.4.8/src/cd-sensor.c
+@@ -89,7 +89,9 @@
+ 	gchar				*serial;
+ 	gchar				*model;
+ 	gchar				*vendor;
++#ifdef HAVE_UDEV
+ 	GUdevDevice			*device;
++#endif
+ 	gboolean			 native;
+ 	gboolean			 embedded;
+ 	gboolean			 locked;
+@@ -1231,8 +1233,12 @@
+ const gchar *
+ cd_sensor_get_device_path (CdSensor *sensor)
+ {
++#ifdef HAVE_UDEV
+ 	CdSensorPrivate *priv = GET_PRIVATE (sensor);
+ 	return g_udev_device_get_sysfs_path (priv->device);
++#else	
++	return NULL;
++#endif
+ }
+ 
+ const gchar *
+@@ -1287,6 +1293,7 @@
+ 
+ }
+ 
++#ifdef HAVE_UDEV
+ GUdevDevice *
+ cd_sensor_get_device (CdSensor *sensor)
+ {
+@@ -1415,6 +1422,7 @@
+ 	/* success */
+ 	return TRUE;
+ }
++#endif
+ 
+ void
+ cd_sensor_set_index (CdSensor *sensor,
+@@ -1664,8 +1672,10 @@
+ #ifdef HAVE_GUSB
+ 	g_object_unref (priv->usb_ctx);
+ #endif
++#ifdef HAVE_UDEV
+ 	if (priv->device != NULL)
+ 		g_object_unref (priv->device);
++#endif
+ 
+ 	G_OBJECT_CLASS (cd_sensor_parent_class)->finalize (object);
+ }
+--- colord-1.4.8/src/cd-sensor.h.orig
++++ colord-1.4.8/src/cd-sensor.h
+@@ -28,8 +28,6 @@
+ #include <gio/gio.h>
+ #include <colord-private.h>
+ 
+-#include <gudev/gudev.h>
+-
+ #include "cd-common.h"
+ 
+ G_BEGIN_DECLS
+@@ -65,10 +63,12 @@
+ 						 GDBusConnection	*connection,
+ 						 GDBusInterfaceInfo	*info,
+ 						 GError			**error);
++#ifdef HAVE_UDEV
+ gboolean	 cd_sensor_set_from_device	(CdSensor		*sensor,
+ 						 GUdevDevice		*device,
+ 						 GError			**error);
+ GUdevDevice	*cd_sensor_get_device		(CdSensor		*sensor);
++#endif
+ void		 cd_sensor_set_index		(CdSensor		*sensor,
+ 						 guint			 idx);
+ #ifdef HAVE_GUSB
+--- colord-1.4.8/src/meson.build.orig
++++ colord-1.4.8/src/meson.build
+@@ -60,7 +60,6 @@
+     colord_extra_deps,
+     giounix,
+     gmodule,
+-    gudev,
+     lcms,
+     polkit,
+     sqlite,
+@@ -97,7 +96,6 @@
+     dependencies : [
+       giounix,
+       gmodule,
+-      gudev,
+       lcms,
+       polkit,
+       sqlite,
+--- colord-1.4.8/src/plugins/meson.build.orig
++++ colord-1.4.8/src/plugins/meson.build
+@@ -30,7 +30,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+ shared_module('colord_sensor_scanner',
+@@ -48,7 +47,6 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+ if get_option('sane')
+@@ -70,7 +68,6 @@
+     ],
+     dependencies : [
+       gio,
+-      gudev,
+     ],
+   )
+ endif
+--- colord-1.4.8/src/sensors/argyll/meson.build.orig
++++ colord-1.4.8/src/sensors/argyll/meson.build
+@@ -14,6 +14,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/colorhug/meson.build.orig
++++ colord-1.4.8/src/sensors/colorhug/meson.build
+@@ -14,6 +14,5 @@
+   link_with : colorhug,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dtp94/meson.build.orig
++++ colord-1.4.8/src/sensors/dtp94/meson.build
+@@ -15,6 +15,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/dummy/meson.build.orig
++++ colord-1.4.8/src/sensors/dummy/meson.build
+@@ -13,6 +13,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )
+--- colord-1.4.8/src/sensors/huey/meson.build.orig
++++ colord-1.4.8/src/sensors/huey/meson.build
+@@ -16,6 +16,5 @@
+   c_args : cargs,
+   dependencies : [
+     gio,
+-    gudev,
+   ],
+ )

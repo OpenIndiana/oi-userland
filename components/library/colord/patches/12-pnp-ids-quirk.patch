@@ -1,0 +1,18 @@
+cd_edid_convert_pnp_id_to_string() passes the vendor name from the udev
+hwdb through cd_quirk_vendor_name(), but returns the name from pnp.ids
+(-Dpnp_ids) unchanged, so a monitor shows "LG Electronics" instead of
+"LG" and the /colord/edid test fails.  Quirk the pnp.ids name as well.
+
+Upstream issue: https://github.com/hughsie/colord/issues/290
+
+--- colord-1.4.8/lib/colord/cd-edid.c.orig
++++ colord-1.4.8/lib/colord/cd-edid.c
+@@ -155,7 +155,7 @@
+ 			gchar *idx2 = g_strstr_len (idx, -1, "\n");
+ 			if (idx2 != NULL)
+ 				*idx2 = '\0';
+-			return g_strdup (idx + 4);
++			return cd_quirk_vendor_name (idx + 4);
+ 		}
+ 		idx = g_strstr_len (idx, -1, "\n");
+ 		if (idx != NULL)
