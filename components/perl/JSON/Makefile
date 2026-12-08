@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		JSON
-HUMAN_VERSION =			4.11
+HUMAN_VERSION =			4.12
 COMPONENT_SUMMARY =		JSON (JavaScript Object Notation) encoder/decoder
 COMPONENT_CPAN_AUTHOR =		ISHIGAKI
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182
+	sha256:9a91c1ce0920c141c932bea0ed1dc7e9230e3a443b0da1c315b8086f1b3092cc
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
