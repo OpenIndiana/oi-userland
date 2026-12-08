@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 318 items
+collecting ... collected 326 items
 
 tests/test_comment_short_empty_elements.py::test_comments_roundtrip_with_short_empty_elements[obj0-False-False] PASSED
 tests/test_comment_short_empty_elements.py::test_comments_roundtrip_with_short_empty_elements[obj0-False-True] PASSED
@@ -86,6 +86,11 @@ tests/test_dicttoxml.py::test_unparse_rejects_invalid_bytes_comment_for_encoding
 tests/test_dicttoxml.py::test_unparse_rejects_comment_with_double_hyphen PASSED
 tests/test_dicttoxml.py::test_unparse_rejects_comment_ending_with_hyphen PASSED
 tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_text PASSED
+tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_comment[x\x08y] PASSED
+tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_comment[x\x00y] PASSED
+tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_comment[x\x1by] PASSED
+tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_comment[\ufffe] PASSED
+tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_comment[\ud800] PASSED
 tests/test_dicttoxml.py::test_unparse_rejects_control_chars_in_attribute PASSED
 tests/test_dicttoxml.py::test_namespace_declaration_rejects_invalid_attribute_value[] PASSED
 tests/test_dicttoxml.py::test_namespace_declaration_rejects_invalid_attribute_value[p] PASSED
@@ -207,6 +212,9 @@ tests/test_dicttoxml.py::test_carriage_returns_in_stream_output[utf-8] PASSED
 tests/test_dicttoxml.py::test_carriage_returns_in_stream_output[utf-16] PASSED
 tests/test_dicttoxml.py::test_carriage_returns_do_not_change_pretty_print_line_endings PASSED
 tests/test_xmltodict.py::test_string_vs_file PASSED
+tests/test_xmltodict.py::test_chunk_iterator[chunks0] PASSED
+tests/test_xmltodict.py::test_chunk_iterator[chunks1] PASSED
+tests/test_xmltodict.py::test_incomplete_chunk_iterator PASSED
 tests/test_xmltodict.py::test_minimal PASSED
 tests/test_xmltodict.py::test_simple PASSED
 tests/test_xmltodict.py::test_force_cdata PASSED
@@ -324,4 +332,4 @@ tests/test_xmltodict.py::test_force_list_true_applies_to_all_keys PASSED
 tests/test_xmltodict.py::test_defaultdict_constructor_does_not_create_missing_values PASSED
 tests/test_xmltodict.py::test_defaultdict_constructor_with_force_list_and_postprocessor PASSED
 
-======== 318 passed ========
+======== 326 passed ========
