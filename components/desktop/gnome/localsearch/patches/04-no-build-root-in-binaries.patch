@@ -1,0 +1,191 @@
+Keep the build and source directories out of the installed binaries.
+
+The indexer, the CLI and the landlock sandbox compile the build directory
+(BUILDROOT, BUILDDIR, BUILD_EXTRACTDIR) and the source directory (SRCROOT)
+into the binaries, to find the uninstalled helpers when the test suite runs
+them from the build root.  That puts build host paths into every installed
+binary.  Take the roots from LOCALSEARCH_BUILDROOT and LOCALSEARCH_SRCROOT
+instead, which the default meson test setup sets, and compile in only the
+helper directories relative to the build root.  Installed code without
+these variables always uses LIBEXECDIR.  Same approach as
+https://gitlab.gnome.org/GNOME/tinysparql/-/merge_requests/839
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/719).
+
+--- localsearch-3.12.0/meson.build.orig
++++ localsearch-3.12.0/meson.build
+@@ -390,6 +390,13 @@
+   test_protocol = 'exitcode'
+ endif
+ 
++# Lets uninstalled code (tests) find the in-tree helpers without compiling
++# the build directory into the binaries.
++test_setup_env = environment()
++test_setup_env.set('LOCALSEARCH_BUILDROOT', meson.global_build_root())
++test_setup_env.set('LOCALSEARCH_SRCROOT', meson.global_source_root())
++add_test_setup('uninstalled', env: test_setup_env, is_default: true)
++
+ subdir('tests')
+ 
+ run_uninstalled_conf = configuration_data()
+--- localsearch-3.12.0/src/indexer/meson.build.orig
++++ localsearch-3.12.0/src/indexer/meson.build
+@@ -88,9 +88,11 @@
+     dependencies: tracker_miner_fs_deps,
+     c_args: [
+         tracker_c_args,
+-        '-DBUILDROOT="@0@"'.format(meson.global_build_root()),
+-        '-DBUILDDIR="@0@"'.format(meson.current_build_dir()),
+-        '-DBUILD_EXTRACTDIR="@0@"'.format(meson.project_build_root() / 'src' / 'extractor'),
++        # Helper locations below the build root, used when running
++        # uninstalled (tests), see LOCALSEARCH_BUILDROOT in the top level
++        # meson.build
++        '-DBUILD_SUBDIR="@0@"'.format(meson.current_build_dir().replace(meson.global_build_root() + '/', '')),
++        '-DBUILD_EXTRACT_SUBDIR="@0@"'.format((meson.project_build_root() / 'src' / 'extractor').replace(meson.global_build_root() + '/', '')),
+         '-DLIBEXECDIR="@0@"'.format(get_option('prefix') / get_option('libexecdir')),
+     ],
+     install: true,
+--- localsearch-3.12.0/src/indexer/tracker-extract-watchdog.c.orig
++++ localsearch-3.12.0/src/indexer/tracker-extract-watchdog.c
+@@ -496,7 +496,8 @@
+ tracker_extract_watchdog_ensure_started (TrackerExtractWatchdog *watchdog)
+ {
+ 	g_autoptr (GError) error = NULL;
+-	g_autofree gchar *current_dir = NULL;
++	g_autofree gchar *current_dir = NULL, *in_tree_path = NULL;
++	const gchar *build_root;
+ 	g_autoptr (GStrvBuilder) strv_builder = NULL;
+ 	g_auto (GStrv) arguments = NULL;
+ 	const gchar *extract_path;
+@@ -524,11 +525,14 @@
+ 		return;
+ 	}
+ 
++	build_root = g_getenv ("LOCALSEARCH_BUILDROOT");
+ 	current_dir = g_get_current_dir ();
+ 
+-	if (g_strcmp0 (current_dir, BUILDROOT) == 0)
+-		extract_path = BUILD_EXTRACTDIR "/" EXECUTABLE_NAME;
+-	else
++	if (build_root && g_strcmp0 (current_dir, build_root) == 0) {
++		in_tree_path = g_build_filename (build_root, BUILD_EXTRACT_SUBDIR,
++		                                 EXECUTABLE_NAME, NULL);
++		extract_path = in_tree_path;
++	} else
+ 		extract_path = LIBEXECDIR "/" EXECUTABLE_NAME;
+ 
+ 	strv_builder = g_strv_builder_new ();
+--- localsearch-3.12.0/src/indexer/tracker-application.c.orig
++++ localsearch-3.12.0/src/indexer/tracker-application.c
+@@ -265,8 +265,8 @@
+ 		g_autoptr (GSocket) socket = NULL;
+ 		g_autoptr (GIOStream) stream = NULL;
+ 		g_autoptr (GFile) location = NULL;
+-		g_autofree char *guid = NULL, *current_dir = NULL;
+-		const char *helper_path;
++		g_autofree char *guid = NULL, *current_dir = NULL, *in_tree_path = NULL;
++		const char *helper_path, *build_root;
+ 
+ 		g_assert (instance->root);
+ 
+@@ -293,11 +293,14 @@
+ 
+ 		guid = g_dbus_generate_guid ();
+ 
++		build_root = g_getenv ("LOCALSEARCH_BUILDROOT");
+ 		current_dir = g_get_current_dir ();
+ 
+-		if (g_strcmp0 (current_dir, BUILDROOT) == 0)
+-			helper_path = BUILDDIR "/localsearch-endpoint-3";
+-		else
++		if (build_root && g_strcmp0 (current_dir, build_root) == 0) {
++			in_tree_path = g_build_filename (build_root, BUILD_SUBDIR,
++			                                 "localsearch-endpoint-3", NULL);
++			helper_path = in_tree_path;
++		} else
+ 			helper_path = LIBEXECDIR "/localsearch-endpoint-3";
+ 
+ 		location = g_file_get_child (instance->root, ".localsearch3");
+--- localsearch-3.12.0/src/cli/meson.build.orig
++++ localsearch-3.12.0/src/cli/meson.build
+@@ -48,7 +48,6 @@
+         '-DMAIN_COMMAND_NAME="@0@"'.format(main_command_name),
+         '-DLIBEXECDIR="@0@"'.format(join_paths(get_option('prefix'), get_option('libexecdir'))),
+         '-DPYTHON_UTILS_DIR="@0@"'.format(testutils_dir / 'trackertestutils'),
+-        '-DBUILDROOT="@0@"'.format(build_root),
+         '-DMANDIR="@0@"'.format(join_paths(get_option('prefix'), get_option('datadir'), 'man')),
+         '-DBINDIR="@0@"'.format(join_paths(get_option('prefix'), get_option('bindir'))),
+     ],
+--- localsearch-3.12.0/src/cli/tracker-cli-utils.c.orig
++++ localsearch-3.12.0/src/cli/tracker-cli-utils.c
+@@ -211,8 +211,14 @@
+ {
+ 	g_autoptr (GFile) build_root = NULL;
+ 	g_autoptr (GFile) path = NULL;
++	const gchar *build_root_path;
+ 
+-	build_root = g_file_new_for_path (BUILDROOT);
++	/* Set by the meson test setup, see the top level meson.build */
++	build_root_path = g_getenv ("LOCALSEARCH_BUILDROOT");
++	if (!build_root_path)
++		return FALSE;
++
++	build_root = g_file_new_for_path (build_root_path);
+ 	path = g_file_new_for_path (argv0);
+ 
+ 	return g_file_has_prefix (path, build_root);
+--- localsearch-3.12.0/src/cli/tracker-info.c.orig
++++ localsearch-3.12.0/src/cli/tracker-info.c
+@@ -315,7 +315,7 @@
+ 
+ 	if (inside_build_tree) {
+ 		/* Developer convenience - use uninstalled version if running from build tree */
+-		tracker_miner_fs_path = g_build_filename (BUILDROOT, "src", "indexer", "localsearch-3", NULL);
++		tracker_miner_fs_path = g_build_filename (g_getenv ("LOCALSEARCH_BUILDROOT"), "src", "indexer", "localsearch-3", NULL);
+ 	} else {
+ 		tracker_miner_fs_path = g_build_filename (LIBEXECDIR, "localsearch-3", NULL);
+ 	}
+--- localsearch-3.12.0/src/cli/tracker-extract.c.orig
++++ localsearch-3.12.0/src/cli/tracker-extract.c
+@@ -74,7 +74,7 @@
+ 
+ 	if (inside_build_tree) {
+ 		/* Developer convenience - use uninstalled version if running from build tree */
+-		tracker_extract_path = g_build_filename(BUILDROOT, "src", "extractor", EXTRACTOR_NAME, NULL);
++		tracker_extract_path = g_build_filename(g_getenv ("LOCALSEARCH_BUILDROOT"), "src", "extractor", EXTRACTOR_NAME, NULL);
+ 	} else {
+ 		tracker_extract_path = g_build_filename(LIBEXECDIR, EXTRACTOR_NAME, NULL);
+ 	}
+--- localsearch-3.12.0/src/common/meson.build.orig
++++ localsearch-3.12.0/src/common/meson.build
+@@ -42,8 +42,6 @@
+     '-DLIBDIR="@0@"'.format(get_option ('libdir')),
+     '-DDATADIR="@0@"'.format(get_option ('datadir')),
+     '-DPREFIX="@0@"'.format(get_option ('prefix')),
+-    '-DBUILDROOT="@0@"'.format(meson.global_build_root()),
+-    '-DSRCROOT="@0@"'.format(meson.global_source_root()),
+     '-DLIBEXECDIR="@0@"'.format(join_paths(get_option('prefix'), get_option('libexecdir'))),
+     '-DTRACKER_EXTRACTOR_RULES_DIR="@0@"'.format(tracker_extract_rules_dir),
+     '-DTRACKER_EXTRACTORS_DIR="@0@"'.format(tracker_extract_modules_dir)
+--- localsearch-3.12.0/src/common/tracker-landlock.c.orig
++++ localsearch-3.12.0/src/common/tracker-landlock.c
+@@ -302,14 +302,16 @@
+ 
+ 	current_dir = g_get_current_dir ();
+ 
+-	/* Detect running in-tree */
+-	if (g_strcmp0 (current_dir, BUILDROOT) == 0) {
++	/* Detect running in-tree, see LOCALSEARCH_BUILDROOT in the top
++	 * level meson.build */
++	if (g_getenv ("LOCALSEARCH_BUILDROOT") &&
++	    g_strcmp0 (current_dir, g_getenv ("LOCALSEARCH_BUILDROOT")) == 0) {
+ 		TrackerLandlockRule in_tree_rules[] = {
+-			{ BUILDROOT,
++			{ g_getenv ("LOCALSEARCH_BUILDROOT"),
+ 			  (LANDLOCK_ACCESS_FS_READ_FILE |
+ 			   LANDLOCK_ACCESS_FS_READ_DIR |
+ 			   LANDLOCK_ACCESS_FS_EXECUTE) },
+-			{ SRCROOT,
++			{ g_getenv ("LOCALSEARCH_SRCROOT"),
+ 			  (LANDLOCK_ACCESS_FS_READ_FILE |
+ 			   LANDLOCK_ACCESS_FS_READ_DIR) },
+ 		};

@@ -1,0 +1,30 @@
+Link with libsocket where the socket functions live there.
+
+The indexer (socketpair()) and the common code (socket(), connect() for the
+systemd notification) use socket functions, which are in libsocket on
+illumos and Solaris; the link fails there.  Look for libsocket and add it to
+the common dependencies; elsewhere it is not found and nothing changes.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/718).
+
+--- localsearch-3.12.0/meson.build.orig
++++ localsearch-3.12.0/meson.build
+@@ -54,6 +54,8 @@
+ 
+ libgif = cc.find_library('gif', required: get_option('gif'))
+ libmath = cc.find_library('m', required: false)
++# socket(), connect() and socketpair() are in libsocket on illumos and Solaris
++libsocket = cc.find_library('socket', required: false)
+ 
+ dbusmock = python.find_installation(
+   'python3', modules: ['dbusmock'], required: get_option('functional_tests'))
+--- localsearch-3.12.0/src/common/meson.build.orig
++++ localsearch-3.12.0/src/common/meson.build
+@@ -17,7 +17,7 @@
+   tracker_miners_common_sources += 'tracker-landlock.c'
+ endif
+ 
+-tracker_miners_common_dependencies = [glib, gio, gio_unix, libmath, tracker_sparql]
++tracker_miners_common_dependencies = [glib, gio, gio_unix, libmath, libsocket, tracker_sparql]
+ 
+ if battery_detection_library_name == 'upower'
+   tracker_miners_common_sources += 'tracker-power-upower.c'

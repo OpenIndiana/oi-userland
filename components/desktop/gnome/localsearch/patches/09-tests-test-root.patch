@@ -1,0 +1,20 @@
+Tests: set TEST_ROOT for the functional tests.
+
+The functional tests create their indexed directories below TEST_ROOT
+from configuration.json, but meson never sets it, so the directories are
+relative to the working directory.  With Python before 3.12,
+tempfile.mkdtemp() then returns relative paths, which pathlib's as_uri()
+rejects, and most functional tests fail.  Put them in the build directory
+of the functional tests.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/717).
+
+--- localsearch-3.12.0/tests/functional-tests/meson.build.orig
++++ localsearch-3.12.0/tests/functional-tests/meson.build
+@@ -11,6 +11,7 @@
+ config_json_full_path = meson.current_build_dir() / 'config' / 'configuration.json'
+ 
+ testconf.set('MOCK_VOLUME_MONITOR_DIR', meson.current_build_dir() / 'mockvolumemonitor')
++testconf.set('TEST_ROOT', meson.current_build_dir())
+ testconf.set('TEST_CLI_DIR', tracker_uninstalled_cli_dir)
+ testconf.set('TEST_DBUS_DAEMON_CONFIG_FILE', build_root / 'tests' / 'test-bus.conf')
+ testconf.set('TEST_DOMAIN_ONTOLOGY_RULE', meson.current_build_dir() / 'config' / 'test-domain.rule')
