@@ -2,11 +2,11 @@ py$(PYV): commands[0]> python -m pytest -vv --ignore=src
 ============================= test session starts ==============================
 platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
-benchmark: 5.3.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
 rootdir: $(@D)
 configfile: pytest.ini
 testpaths: tests
-collecting ... collected 1696 items
+collecting ... collected 1732 items
 
 tests/test_async_py3.py::test_gen_1[subclassed-slots] PASSED
 tests/test_async_py3.py::test_func_1[subclassed-slots] PASSED
@@ -141,6 +141,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[subclassed-s
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[subclassed-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[subclassed-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[subclassed-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[subclassed-slots] PASSED
@@ -177,6 +180,9 @@ tests/test_lazy_object_proxy.py::test_irshift[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iand[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_ior[subclassed-slots] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-slots-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-slots-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_neg[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_pos[subclassed-slots] PASSED
 tests/test_lazy_object_proxy.py::test_abs[subclassed-slots] PASSED
@@ -422,6 +428,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[subclassed-c
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[subclassed-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[subclassed-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[subclassed-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[subclassed-cext] PASSED
@@ -458,6 +467,9 @@ tests/test_lazy_object_proxy.py::test_irshift[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iand[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_ior[subclassed-cext] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-cext-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-cext-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_neg[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_pos[subclassed-cext] PASSED
 tests/test_lazy_object_proxy.py::test_abs[subclassed-cext] PASSED
@@ -703,6 +715,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[normal-cext]
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[normal-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[normal-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[normal-cext] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[normal-cext] PASSED
@@ -739,6 +754,9 @@ tests/test_lazy_object_proxy.py::test_irshift[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_iand[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_ior[normal-cext] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-cext-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-cext-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_neg[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_pos[normal-cext] PASSED
 tests/test_lazy_object_proxy.py::test_abs[normal-cext] PASSED
@@ -984,6 +1002,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[normal-slots
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[normal-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[normal-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[normal-slots] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[normal-slots] PASSED
@@ -1020,6 +1041,9 @@ tests/test_lazy_object_proxy.py::test_irshift[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_iand[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_ior[normal-slots] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-slots-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-slots-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_neg[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_pos[normal-slots] PASSED
 tests/test_lazy_object_proxy.py::test_abs[normal-slots] PASSED
@@ -1265,6 +1289,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[normal-simpl
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[normal-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[normal-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[normal-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[normal-simple] PASSED
@@ -1301,6 +1328,9 @@ tests/test_lazy_object_proxy.py::test_irshift[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iand[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_ior[normal-simple] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-simple-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[normal-simple-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_neg[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_pos[normal-simple] PASSED
 tests/test_lazy_object_proxy.py::test_abs[normal-simple] PASSED
@@ -1546,6 +1576,9 @@ tests/test_lazy_object_proxy.py::test_staticmethod_via_class_kwargs[subclassed-s
 tests/test_lazy_object_proxy.py::test_staticmethod_via_class_args_plus_kwargs[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iteration[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iter_builtin[subclassed-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_builtin[subclassed-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_generator_return[subclassed-simple] PASSED
+tests/test_lazy_object_proxy.py::test_next_non_iterator[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_context_manager[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_object_hash[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_mapping_key[subclassed-simple] PASSED
@@ -1582,6 +1615,9 @@ tests/test_lazy_object_proxy.py::test_irshift[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_iand[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_ixor[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_ior[subclassed-simple] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-simple-False] PASSED
+tests/test_lazy_object_proxy.py::test_ior_reflected_error[subclassed-simple-True] PASSED
+tests/test_lazy_object_proxy.py::test_ior_type_error[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_neg[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_pos[subclassed-simple] PASSED
 tests/test_lazy_object_proxy.py::test_abs[subclassed-simple] PASSED
@@ -1710,6 +1746,6 @@ tests/test_perf.py::test_proto[LocalsCachedPropertyProxy] PASSED
 =================================== XPASSES ====================================
 
 =========================== short test summary info ============================
-======== 1602 passed, 4 skipped, 36 xfailed, 54 xpassed ========
+======== 1638 passed, 4 skipped, 36 xfailed, 54 xpassed ========
   py$(PYV): OK
   congratulations :)

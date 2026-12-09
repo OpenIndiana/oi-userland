@@ -19,10 +19,10 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		lazy_object_proxy
-HUMAN_VERSION =			1.13.0
+HUMAN_VERSION =			1.13.1
 COMPONENT_SUMMARY =		A fast and thorough lazy object proxy.
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:ce34046cb021d69c72d05ddb83821ecfd4d2d0a5d43a93c5cd01c9e34779cf14
+	sha256:e92e2ab8b239fba9aea66daed97ac2c0c6eeba237329032f1320c0cc2ad12714
 COMPONENT_LICENSE =		BSD-2-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
