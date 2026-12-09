@@ -1,0 +1,18 @@
+Start the gsd-* daemons only from gnome-session 3 and later.
+
+The autostart files have OnlyShowIn=GNOME, and gnome-session 2.32 (the
+GNOME 2 session, gnome/gnome-session-2) launches every file for "GNOME" in
+/etc/xdg/autostart, so a GNOME 2 session also started these daemons next to
+its own settings daemon.  gnome-session 2.32 does not start an application
+whose AutostartCondition it does not know, and it does not know the GNOME3
+conditions.  gnome-session 45 does: "GNOME3 unless-session gnome-2" is true
+in every session it runs (gnome, gnome-login), so the daemons still start
+there.  OpenIndiana only: upstream has no GNOME 2 next to GNOME 45.
+
+--- gnome-settings-daemon-45.1/plugins/org.gnome.SettingsDaemon.Real.desktop.in.orig
++++ gnome-settings-daemon-45.1/plugins/org.gnome.SettingsDaemon.Real.desktop.in
+@@ -8,3 +8,4 @@
+ X-GNOME-Autostart-Notify=true
+ X-GNOME-AutoRestart=true
+ X-GNOME-HiddenUnderSystemd=@systemd_hidden@
++AutostartCondition=GNOME3 unless-session gnome-2
