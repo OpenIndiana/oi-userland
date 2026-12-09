@@ -1,0 +1,51 @@
+tests: start the dconf service after the D-Bus daemons, and ignore the
+SIGTERM that terminating the test D-Bus daemon sends to the test.
+
+With OpenIndiana's python-dbusmock (0.37.1) the tests fail in setUpClass
+(enable_service before the busses exist) and then hang in tearDownClass
+until meson kills them after 300 seconds.
+
+Backport of upstream commit 6e55c3cd64a49a446a3ba2f89b2fb16a67b21af1
+(in gnome-settings-daemon 46.beta and later):
+https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/commit/6e55c3cd64a49a446a3ba2f89b2fb16a67b21af1
+
+--- gnome-settings-daemon-45.1/tests/gsdtestcase.py.orig
++++ gnome-settings-daemon-45.1/tests/gsdtestcase.py
+@@ -76,10 +76,6 @@
+         os.environ['XDG_DATA_HOME'] = os.path.join(klass.workdir, 'data')
+         os.environ['XDG_RUNTIME_DIR'] = os.path.join(klass.workdir, 'runtime')
+ 
+-        # Make dconf discoverable (requires newer dbusmock API, is not needed otherwise)
+-        if hasattr(klass, 'enable_service'):
+-            klass.enable_service('ca.desrt.dconf')
+-
+         # Copy gschema file into XDG_DATA_HOME
+         gschema_dir = os.path.join(os.environ['XDG_DATA_HOME'], 'glib-2.0', 'schemas')
+         os.makedirs(gschema_dir)
+@@ -92,6 +88,10 @@
+         # Starts Xvfb and dbus busses
+         X11SessionTestCase.setUpClass()
+ 
++        # Make dconf discoverable (requires newer dbusmock API, is not needed otherwise)
++        if hasattr(klass, 'enable_service'):
++            klass.enable_service('ca.desrt.dconf')
++
+         klass.system_bus_con = klass.get_dbus(True)
+         klass.session_bus_con = klass.get_dbus(False)
+         klass.addClassCleanup(klass.system_bus_con.close)
+@@ -116,6 +116,15 @@
+             raise KeyboardInterrupt()
+         signal.signal(signal.SIGTERM, r)
+ 
++    @classmethod
++    def tearDownClass(klass):
++        #if hasattr(klass, 'disable_service'):
++        #    klass.disable_service('ca.desrt.dconf')
++
++        signal.signal(signal.SIGTERM, signal.SIG_IGN)
++        X11SessionTestCase.tearDownClass()
++        signal.signal(signal.SIGTERM, signal.SIG_DFL)
++
+     def setUp(self):
+         self.daemon_death_expected = False
+ 
