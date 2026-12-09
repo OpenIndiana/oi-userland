@@ -1,0 +1,155 @@
+Redirect the X11 windows only once the compositor manages the display.
+
+Backport of https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/3329
+(in mutter 47), as in solaris-userland's
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/mutter/patches/13-37543100.patch
+
+--- mutter-45.7/src/compositor/meta-compositor-x11.c.orig
++++ mutter-45.7/src/compositor/meta-compositor-x11.c
+@@ -188,6 +188,8 @@
+ 
+   compositor_x11->have_x11_sync_object = meta_sync_ring_init (xdisplay);
+ 
++  meta_x11_display_redirect_windows (x11_display, display);
++
+   return TRUE;
+ }
+ 
+--- mutter-45.7/src/core/display.c.orig
++++ mutter-45.7/src/core/display.c
+@@ -836,9 +836,9 @@
+ }
+ 
+ static void
+-on_x11_initialized (MetaDisplay  *display,
+-                    GAsyncResult *result,
+-                    gpointer      user_data)
++on_mandatory_x11_initialized (MetaDisplay  *display,
++                              GAsyncResult *result,
++                              gpointer      user_data)
+ {
+   g_autoptr (GError) error = NULL;
+ 
+@@ -869,9 +869,6 @@
+   MetaDisplay *display;
+   MetaDisplayPrivate *priv;
+   guint32 timestamp;
+-#ifdef HAVE_X11_CLIENT
+-  Window old_active_xwindow = None;
+-#endif
+   MetaMonitorManager *monitor_manager;
+   MetaSettings *settings;
+ 
+@@ -953,7 +950,7 @@
+       if (x11_display_policy == META_X11_DISPLAY_POLICY_MANDATORY)
+         {
+           meta_display_init_x11 (display, NULL,
+-                                 (GAsyncReadyCallback) on_x11_initialized,
++                                 (GAsyncReadyCallback) on_mandatory_x11_initialized,
+                                  NULL);
+         }
+ #endif /* HAVE_XWAYLAND */
+@@ -980,14 +977,6 @@
+   display->last_focus_time = timestamp;
+   display->last_user_time = timestamp;
+ 
+-#ifdef HAVE_X11
+-  if (!meta_is_wayland_compositor ())
+-    meta_prop_get_window (display->x11_display,
+-                          display->x11_display->xroot,
+-                          display->x11_display->atom__NET_ACTIVE_WINDOW,
+-                          &old_active_xwindow);
+-#endif
+-
+   if (!meta_compositor_manage (display->compositor, error))
+     {
+       g_object_unref (display);
+@@ -1008,30 +997,7 @@
+   g_signal_connect (display->gesture_tracker, "state-changed",
+                     G_CALLBACK (gesture_tracker_state_changed), display);
+ 
+-  /* We know that if mutter is running as a Wayland compositor,
+-   * we start out with no windows.
+-   */
+-#ifdef HAVE_X11_CLIENT
+-  if (!meta_is_wayland_compositor ())
+-    meta_display_manage_all_xwindows (display);
+-
+-  if (old_active_xwindow != None)
+-    {
+-      MetaWindow *old_active_window;
+-      old_active_window = meta_x11_display_lookup_x_window (display->x11_display,
+-                                                            old_active_xwindow);
+-      if (old_active_window)
+-        meta_window_focus (old_active_window, timestamp);
+-      else
+-        meta_display_unset_input_focus (display, timestamp);
+-    }
+-  else
+-    {
+-      meta_display_unset_input_focus (display, timestamp);
+-    }
+-#else
+   meta_display_unset_input_focus (display, timestamp);
+-#endif
+ 
+   g_signal_connect (stage, "notify::is-grabbed",
+                     G_CALLBACK (on_is_grabbed_changed), display);
+--- mutter-45.7/src/tests/x11-test.sh.orig
++++ mutter-45.7/src/tests/x11-test.sh
+@@ -34,6 +34,9 @@
+ MUTTER2_PID=$!
+ wait $MUTTER1_PID
+ 
++echo \# Waiting for the second mutter to finish loading
++gdbus wait --session org.gnome.Mutter.IdleMonitor
++
+ sleep 2
+ 
+ echo \# Terminating clients > /dev/stderr
+--- mutter-45.7/src/wayland/meta-xwayland.c.orig
++++ mutter-45.7/src/wayland/meta-xwayland.c
+@@ -1177,6 +1177,7 @@
+ {
+   MetaX11Display *x11_display = meta_display_get_x11_display (display);
+ 
++  meta_x11_display_redirect_windows (x11_display, display);
+   meta_xwayland_init_dnd (x11_display);
+   meta_xwayland_init_xrandr (manager, x11_display);
+ }
+--- mutter-45.7/src/x11/meta-x11-display.c.orig
++++ mutter-45.7/src/x11/meta-x11-display.c
+@@ -300,8 +300,32 @@
+ on_x11_display_opened (MetaX11Display *x11_display,
+                        MetaDisplay    *display)
+ {
++  Window old_active_xwindow = None;
++
++  if (!meta_is_wayland_compositor ())
++    {
++      meta_prop_get_window (display->x11_display,
++                            display->x11_display->xroot,
++                            display->x11_display->atom__NET_ACTIVE_WINDOW,
++                            &old_active_xwindow);
++    }
++
+   meta_display_manage_all_xwindows (display);
+-  meta_x11_display_redirect_windows (x11_display, display);
++
++  if (old_active_xwindow != None)
++    {
++      MetaWindow *old_active_window;
++
++      old_active_window = meta_x11_display_lookup_x_window (x11_display,
++                                                            old_active_xwindow);
++      if (old_active_window)
++        {
++          uint32_t timestamp;
++
++          timestamp = display->x11_display->timestamp;
++          meta_window_focus (old_active_window, timestamp);
++        }
++    }
+ }
+ 
+ static void
