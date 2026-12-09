@@ -1,0 +1,31 @@
+Do not announce an automatic suspend or hibernation.
+
+When the session is idle, the power plugin warns "Suspending soon because
+of inactivity" and then asks systemd-logind to suspend.  OpenIndiana has
+no logind, so nothing is suspended, and the warning only shows up on the
+lock screen.
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-settings-daemon/patches/03-suppress-power-plugins-message.patch
+
+--- gnome-settings-daemon-45.1/plugins/power/gsd-power-manager.c.orig
++++ gnome-settings-daemon-45.1/plugins/power/gsd-power-manager.c
+@@ -2456,14 +2456,18 @@
+                                      &manager->notification_sleep_warning);
+                 break;
+         case GSD_POWER_ACTION_SUSPEND:
++#ifndef __sun
+                 create_notification (_("Automatic suspend"), _("Suspending soon because of inactivity."),
+                                      NULL, NOTIFICATION_PRIVACY_SYSTEM,
+                                      &manager->notification_sleep_warning);
++#endif
+                 break;
+         case GSD_POWER_ACTION_HIBERNATE:
++#ifndef __sun
+                 create_notification (_("Automatic hibernation"), _("Suspending soon because of inactivity."),
+                                      NULL, NOTIFICATION_PRIVACY_SYSTEM,
+                                      &manager->notification_sleep_warning);
++#endif
+                 break;
+         default:
+                 g_assert_not_reached ();

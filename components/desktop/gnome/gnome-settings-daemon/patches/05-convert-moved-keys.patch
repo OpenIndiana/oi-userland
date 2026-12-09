@@ -1,0 +1,35 @@
+Update the GConf conversion file for keys that moved.
+
+The mouse double-click and drag-threshold keys and the font rendering
+keys are in gsettings-desktop-schemas now (org.gnome.desktop.peripherals.mouse,
+org.gnome.desktop.interface font-*), and the touchpad media key is gone.
+gsettings-data-convert (GConf) aborts on the missing schemas at every
+login, and gnome-session restarts it for about 20 seconds.
+
+https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/work_items/974
+
+--- gnome-settings-daemon-45.1/data/gnome-settings-daemon.convert.orig
++++ gnome-settings-daemon-45.1/data/gnome-settings-daemon.convert
+@@ -23,17 +23,16 @@
+ screensaver = /apps/gnome_settings_daemon/keybindings/screensaver
+ search = /apps/gnome_settings_daemon/keybindings/search
+ stop = /apps/gnome_settings_daemon/keybindings/stop
+-touchpad = /apps/gnome_settings_daemon/keybindings/touchpad
+ volume-down = /apps/gnome_settings_daemon/keybindings/volume_down
+ volume-mute = /apps/gnome_settings_daemon/keybindings/volume_mute
+ volume-up = /apps/gnome_settings_daemon/keybindings/volume_up
+ www = /apps/gnome_settings_daemon/keybindings/www
+ 
+-[org.gnome.settings-daemon.peripherals.mouse]
++[org.gnome.desktop.peripherals.mouse]
+ double-click = /desktop/gnome/peripherals/mouse/double_click
+ drag-threshold = /desktop/gnome/peripherals/mouse/drag_threshold
+ 
+-[org.gnome.settings-daemon.plugins.xsettings]
+-antialiasing = /desktop/gnome/font_rendering/antialiasing
+-hinting = /desktop/gnome/font_rendering/hinting
+-rgba-order = /desktop/gnome/font_rendering/rgba_order
++[org.gnome.desktop.interface]
++font-antialiasing = /desktop/gnome/font_rendering/antialiasing
++font-hinting = /desktop/gnome/font_rendering/hinting
++font-rgba-order = /desktop/gnome/font_rendering/rgba_order
