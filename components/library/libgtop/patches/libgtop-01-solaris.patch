@@ -2,9 +2,22 @@ Existing patch from desktop for building on Solaris - Needs reworking and cleanu
 
 XXX file upstream enhancement
 
-diff -urN libgtop-2.25.91/include/glibtop/procstate.h ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/include/glibtop/procstate.h
---- libgtop-2.25.91/include/glibtop/procstate.h	2008-05-23 22:13:20.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/include/glibtop/procstate.h	2009-02-25 17:16:38.052247000 +0000
+Based on oracle/solaris-userland
+components/gnome/libgtop/patches/libgtop-01-solaris.patch, with this
+change: Oracle's version makes glibtop_get_proc_mem() fill "share" from
+glibtop_get_proc_map(), i.e. a full read of /proc/<pid>/xmap, and adds a
+buf->flags shortcut to glibtop_get_proc_map_s() for that caller.  The
+kernel walks the whole address space for that read, which takes seconds
+for a process with large reservations (2-3 s for a Chromium renderer), so
+gnome-system-monitor's process table, which calls glibtop_get_proc_mem()
+for every process on every refresh, never fills.  The value was not
+shared memory either: it summed the virtual size of MAP_SHARED mappings.
+The shortcut also read an input flag from a buffer that callers leave
+uninitialised.  Both parts are left out here, so procmem.c stays as
+upstream (psinfo only, share not claimed in the flags).
+
+--- libgtop-2.41.5/include/glibtop/procstate.h.orig
++++ libgtop-2.41.5/include/glibtop/procstate.h
 @@ -69,6 +69,13 @@
      int has_cpu;
      int processor;
@@ -19,9 +32,8 @@ diff -urN libgtop-2.25.91/include/glibtop/procstate.h ../SUNWlibgtop-2.25.91.hac
  };
  
  void glibtop_get_proc_state(glibtop_proc_state *buf, pid_t pid);
-diff -urN libgtop-2.25.91/procmap.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/procmap.c
---- libgtop-2.25.91/procmap.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/procmap.c	2009-02-25 17:16:38.053079000 +0000
+--- /dev/null
++++ libgtop-2.41.5/procmap.c
 @@ -0,0 +1,252 @@
 +/* Copyright (C) 1998-99 Martin Baulig
 +   This file is part of LibGTop 1.0.
@@ -275,12 +287,11 @@ diff -urN libgtop-2.25.91/procmap.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.9
 +	s_close(fd);
 +	return entry;
 +}
-diff -urN libgtop-2.25.91/sysdeps/common/fsusage.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/common/fsusage.c
---- libgtop-2.25.91/sysdeps/common/fsusage.c	2008-05-23 22:13:22.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/common/fsusage.c	2009-02-25 17:25:57.183257000 +0000
-@@ -149,6 +149,15 @@
+--- libgtop-2.41.5/sysdeps/common/fsusage.c.orig
++++ libgtop-2.41.5/sysdeps/common/fsusage.c
+@@ -158,6 +158,15 @@
  #define _glibtop_get_fsusage_read_write(S, B, P) \
- 	_glibtop_freebsd_get_fsusage_read_write(S, B, P)
+ 	_glibtop_openbsd_get_fsusage_read_write(S, B, P)
  
 +#elif (defined(sun) || defined(__sun))
 +G_GNUC_INTERNAL void
@@ -294,9 +305,8 @@ diff -urN libgtop-2.25.91/sysdeps/common/fsusage.c ../SUNWlibgtop-2.25.91.hacked
  #else /* default fallback */
  #warning glibtop_get_fsusage .read .write are not implemented.
  static inline void
-diff -urN libgtop-2.25.91/sysdeps/common/mountlist.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/common/mountlist.c
---- libgtop-2.25.91/sysdeps/common/mountlist.c	2008-05-23 22:13:22.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/common/mountlist.c	2009-02-25 17:16:38.053543000 +0000
+--- libgtop-2.41.5/sysdeps/common/mountlist.c.orig
++++ libgtop-2.41.5/sysdeps/common/mountlist.c
 @@ -591,6 +591,17 @@
  
  	for (cur = &entries[0]; cur != NULL; cur = next) {
@@ -315,22 +325,20 @@ diff -urN libgtop-2.25.91/sysdeps/common/mountlist.c ../SUNWlibgtop-2.25.91.hack
  		if(all_fs || !ignore_mount_entry(cur)) {
  			/* add a new glibtop_mountentry */
  			glibtop_mountentry e;
-diff -urN libgtop-2.25.91/sysdeps/solaris/Makefile.am ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/Makefile.am
---- libgtop-2.25.91/sysdeps/solaris/Makefile.am	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/Makefile.am	2009-02-25 17:27:23.462319000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/Makefile.am.orig
++++ libgtop-2.41.5/sysdeps/solaris/Makefile.am
 @@ -8,7 +8,8 @@
  				  proclist.c procstate.c procuid.c \
  				  proctime.c procmem.c procsignal.c \
  				  prockernel.c procsegment.c procargs.c \
--				  procopenfiles.c \
-+				  procopenfiles.c sysinfo.c fsusage.c procwd.c \
+-				  procopenfiles.c procio.c disk.c \
++				  procopenfiles.c procio.c disk.c sysinfo.c fsusage.c procwd.c \
 +				  glibtop_private.c procaffinity.c \
  				  procmap.c netload.c ppp.c procdata.c netlist.c
  
  libgtop_sysdeps_2_0_la_LDFLAGS	= $(LT_VERSION_INFO)
-diff -urN libgtop-2.25.91/sysdeps/solaris/cpu.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/cpu.c
---- libgtop-2.25.91/sysdeps/solaris/cpu.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/cpu.c	2009-02-25 17:16:38.055204000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/cpu.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/cpu.c
 @@ -34,6 +34,7 @@
  
  static const unsigned long _glibtop_sysdeps_cpu_all =
@@ -339,9 +347,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/cpu.c ../SUNWlibgtop-2.25.91.hacked/li
  (1L << GLIBTOP_CPU_SYS) + (1L << GLIBTOP_CPU_IDLE) +
  (1L << GLIBTOP_XCPU_TOTAL) + (1L << GLIBTOP_XCPU_USER) +
  (1L << GLIBTOP_XCPU_SYS) + (1L << GLIBTOP_XCPU_IDLE) +
-diff -urN libgtop-2.25.91/sysdeps/solaris/fsusage.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/fsusage.c
---- libgtop-2.25.91/sysdeps/solaris/fsusage.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/fsusage.c	2009-02-25 17:20:33.608888000 +0000
+--- /dev/null
++++ libgtop-2.41.5/sysdeps/solaris/fsusage.c
 @@ -0,0 +1,99 @@
 +#include <config.h>
 +#include <glibtop.h>
@@ -442,10 +449,9 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/fsusage.c ../SUNWlibgtop-2.25.91.hacke
 +#endif
 +        buf->flags |= (1 << GLIBTOP_FSUSAGE_READ) | (1 << GLIBTOP_FSUSAGE_WRITE);
 +}
-diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_machine.h ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_machine.h
---- libgtop-2.25.91/sysdeps/solaris/glibtop_machine.h	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_machine.h	2009-02-25 17:16:38.055426000 +0000
-@@ -61,14 +61,14 @@
+--- libgtop-2.41.5/sysdeps/solaris/glibtop_machine.h.orig
++++ libgtop-2.41.5/sysdeps/solaris/glibtop_machine.h
+@@ -59,14 +59,14 @@
      int pagesize;		/* in bits to shift, ie. 2^pagesize gives Kb */
      int ticks;			/* clock ticks, as returned by sysconf() */
      unsigned long long boot;	/* boot time, although it's ui32 in kstat */
@@ -467,9 +473,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_machine.h ../SUNWlibgtop-2.25.
  };
  
  G_END_DECLS
-diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_private.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_private.c
---- libgtop-2.25.91/sysdeps/solaris/glibtop_private.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_private.c	2009-02-25 17:16:38.055744000 +0000
+--- /dev/null
++++ libgtop-2.41.5/sysdeps/solaris/glibtop_private.c
 @@ -0,0 +1,203 @@
 +#include <config.h>
 +#include <glibtop.h>
@@ -674,9 +679,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_private.c ../SUNWlibgtop-2.25.
 +	buf[ret] = '\0';
 +	return TRUE;
 +}
-diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_private.h ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_private.h
---- libgtop-2.25.91/sysdeps/solaris/glibtop_private.h	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_private.h	2009-02-25 17:16:38.057019000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/glibtop_private.h.orig
++++ libgtop-2.41.5/sysdeps/solaris/glibtop_private.h
 @@ -60,6 +60,8 @@
  /* Reread kstat chains */
  void glibtop_get_kstats(glibtop *);
@@ -686,10 +690,9 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_private.h ../SUNWlibgtop-2.25.
  G_END_DECLS
  
  #endif /* __GLIBTOP_PRIVATE_H__ */
-diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_server.h ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_server.h
---- libgtop-2.25.91/sysdeps/solaris/glibtop_server.h	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/glibtop_server.h	2009-02-25 17:16:38.057265000 +0000
-@@ -29,9 +29,15 @@
+--- libgtop-2.41.5/sysdeps/solaris/glibtop_server.h.orig
++++ libgtop-2.41.5/sysdeps/solaris/glibtop_server.h
+@@ -30,9 +30,15 @@
  #define GLIBTOP_SUID_SWAP		0
  #define GLIBTOP_SUID_UPTIME		0
  #define GLIBTOP_SUID_LOADAVG		0
@@ -705,20 +708,18 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/glibtop_server.h ../SUNWlibgtop-2.25.9
  #define GLIBTOP_SUID_PROCLIST		0
  #define GLIBTOP_SUID_PROC_STATE		0
  #define GLIBTOP_SUID_PROC_UID		0
-@@ -44,7 +50,10 @@
+@@ -45,7 +51,9 @@
  #define GLIBTOP_SUID_PROC_MAP		0
  #define GLIBTOP_SUID_NETLOAD		0
  #define GLIBTOP_SUID_NETLIST		0
 +#define GLIBTOP_SUID_PROC_WD		0
  #define GLIBTOP_SUID_PPP		0
 +#define GLIBTOP_SUID_PROC_AFFINITY	0
-+
+ #define GLIBTOP_SUID_PROC_OPEN_FILES	0
+ #define GLIBTOP_SUID_PROC_IO		0
  
- G_END_DECLS
- 
-diff -urN libgtop-2.25.91/sysdeps/solaris/msg_limits.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/msg_limits.c
---- libgtop-2.25.91/sysdeps/solaris/msg_limits.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/msg_limits.c	2009-02-25 17:16:38.058081000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/msg_limits.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/msg_limits.c
 @@ -37,14 +37,24 @@
  (1L << GLIBTOP_IPC_MSGMNB) + (1L << GLIBTOP_IPC_MSGMNI) +
  (1L << GLIBTOP_IPC_MSGTQL);
@@ -759,9 +760,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/msg_limits.c ../SUNWlibgtop-2.25.91.ha
  {
  #if GLIBTOP_SOLARIS_RELEASE < 51000
  
-diff -urN libgtop-2.25.91/sysdeps/solaris/netload.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/netload.c
---- libgtop-2.25.91/sysdeps/solaris/netload.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/netload.c	2009-02-25 17:16:38.059013000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/netload.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/netload.c
 @@ -37,6 +37,17 @@
  
  #include <net/if.h>
@@ -875,9 +875,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/netload.c ../SUNWlibgtop-2.25.91.hacke
 +    get_ipv6(server, buf, interface);
 +#endif /* HAVE_IFADDRS_H */
  }
-diff -urN libgtop-2.25.91/sysdeps/solaris/procaffinity.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procaffinity.c
---- libgtop-2.25.91/sysdeps/solaris/procaffinity.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procaffinity.c	2009-02-25 17:16:38.060320000 +0000
+--- /dev/null
++++ libgtop-2.41.5/sysdeps/solaris/procaffinity.c
 @@ -0,0 +1,84 @@
 +/* Copyright (C) 2007 Joe Marcus Clarke <marcus@FreeBSD.org>
 +   This file is part of LibGTop 2.
@@ -963,60 +962,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/procaffinity.c ../SUNWlibgtop-2.25.91.
 +*/
 +}
 +
-diff -urN libgtop-2.25.91/sysdeps/solaris/procmem.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procmem.c
---- libgtop-2.25.91/sysdeps/solaris/procmem.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procmem.c	2009-02-25 17:16:38.061600000 +0000
-@@ -22,12 +22,14 @@
- #include <config.h>
- #include <glibtop.h>
- #include <glibtop/procmem.h>
-+#include <glibtop/procmap.h>
- 
- #include "glibtop_private.h"
- 
- static const unsigned long _glibtop_sysdeps_proc_mem =
- (1L << GLIBTOP_PROC_MEM_SIZE) + (1L << GLIBTOP_PROC_MEM_VSIZE) +
--(1L << GLIBTOP_PROC_MEM_RESIDENT) + (1L << GLIBTOP_PROC_MEM_RSS);
-+(1L << GLIBTOP_PROC_MEM_RESIDENT) + (1L << GLIBTOP_PROC_MEM_RSS) +
-+(1L << GLIBTOP_PROC_MEM_SHARE);
- 
- /* Init function. */
- 
-@@ -61,5 +63,31 @@
- 	buf->size = buf->vsize = psinfo.pr_size << pagesize << 10;
- 	buf->resident = buf->rss = psinfo.pr_rssize << pagesize << 10;
- #endif
-+/* get Shared Memory  */
-+        glibtop_proc_map mapbuf;
-+        glibtop_map_entry *maps;
-+        unsigned i;
-+        buf->share = 0;
-+	
-+	/* we have to optimize the performance of libgtop, because update the information will occupy too much cpu.
-+ 
-+           here I would like to make a little update:set glibtop_proc_map.flags=1,so as to let glibtop_get_proc_map_s()
-+           only return the ones this function need: memwritable
-+ 
-+           we do the check in glibtop_get_proc_map_s(), don't run the others part which don't need by this function,
-+	   I think this will accelerate the transaction lots,
-+           Also this will not affect the existing codes, because when nobody set glibtop_proc_map.flags,
-+           glibtop_get_proc_map() will return all as before. zhua
-+	*/
-+	mapbuf.flags = 2;
-+ 
-+        maps = glibtop_get_proc_map_s(server, &mapbuf, pid);
-+ 
-+        for (i = 0; i < mapbuf.number; ++i) {
-+                if (maps[i].perm & GLIBTOP_MAP_PERM_SHARED)
-+                        buf->share += maps[i].shared_clean;
-+        }
-+        g_free(maps);
-+ 
- 	buf->flags = _glibtop_sysdeps_proc_mem;
- }
-diff -urN libgtop-2.25.91/sysdeps/solaris/procstate.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procstate.c
---- libgtop-2.25.91/sysdeps/solaris/procstate.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procstate.c	2009-02-25 17:16:38.062411000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/procstate.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/procstate.c
 @@ -62,6 +62,26 @@
  	buf->gid = psinfo.pr_egid;
  	buf->ruid = psinfo.pr_uid;
@@ -1044,9 +991,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/procstate.c ../SUNWlibgtop-2.25.91.hac
  
  #ifdef HAVE_PROCFS_H
  	switch(psinfo.pr_lwp.pr_state)
-diff -urN libgtop-2.25.91/sysdeps/solaris/proctime.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/proctime.c
---- libgtop-2.25.91/sysdeps/solaris/proctime.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/proctime.c	2009-02-25 17:16:38.062715000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/proctime.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/proctime.c
 @@ -43,6 +43,11 @@
  glibtop_get_proc_time_s (glibtop *server, glibtop_proc_time *buf,
  			 pid_t pid)
@@ -1092,9 +1038,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/proctime.c ../SUNWlibgtop-2.25.91.hack
  	}
  
  	buf->flags = _glibtop_sysdeps_proc_time;
-diff -urN libgtop-2.25.91/sysdeps/solaris/procwd.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procwd.c
---- libgtop-2.25.91/sysdeps/solaris/procwd.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/procwd.c	2009-02-25 17:16:38.062977000 +0000
+--- /dev/null
++++ libgtop-2.41.5/sysdeps/solaris/procwd.c
 @@ -0,0 +1,98 @@
 +/* Copyright (C) 2007 Benoît Dejean
 +   This file is part of LibGTop 2.
@@ -1194,9 +1139,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/procwd.c ../SUNWlibgtop-2.25.91.hacked
 +	return (char**) g_ptr_array_free(dirs, FALSE);
 +}
 +
-diff -urN libgtop-2.25.91/sysdeps/solaris/sem_limits.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/sem_limits.c
---- libgtop-2.25.91/sysdeps/solaris/sem_limits.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/sem_limits.c	2009-02-25 17:16:38.063802000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/sem_limits.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/sem_limits.c
 @@ -39,14 +39,22 @@
  (1L << GLIBTOP_IPC_SEMUSZ) + (1L << GLIBTOP_IPC_SEMVMX) +
  (1L << GLIBTOP_IPC_SEMAEM);
@@ -1234,10 +1178,9 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sem_limits.c ../SUNWlibgtop-2.25.91.ha
 +#endif
  {
  #if GLIBTOP_SOLARIS_RELEASE < 51000
-    	kvm_t *kd = server->machine.kd;
-diff -urN libgtop-2.25.91/sysdeps/solaris/shm_limits.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/shm_limits.c
---- libgtop-2.25.91/sysdeps/solaris/shm_limits.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/shm_limits.c	2009-02-25 17:16:38.064069000 +0000
+    	kvm_t *kd = server->machine->kd;
+--- libgtop-2.41.5/sysdeps/solaris/shm_limits.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/shm_limits.c
 @@ -30,7 +30,9 @@
  static const struct nlist nlst[] = { {"glibtop_shm_limits"}, {NULL} };
  
@@ -1277,9 +1220,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/shm_limits.c ../SUNWlibgtop-2.25.91.ha
  {
  #if GLIBTOP_SOLARIS_RELEASE < 51000
  
-diff -urN libgtop-2.25.91/sysdeps/solaris/siglist.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/siglist.c
---- libgtop-2.25.91/sysdeps/solaris/siglist.c	2008-05-23 22:13:24.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/siglist.c	2009-02-25 17:16:38.064867000 +0000
+--- libgtop-2.41.5/sysdeps/solaris/siglist.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/siglist.c
 @@ -61,6 +61,7 @@
     { 35, "SIGTHAW", "Checkpoint Thaw" },
     { 36, "SIGCANCEL","Thread Cancelation" },
@@ -1319,9 +1261,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/siglist.c ../SUNWlibgtop-2.25.91.hacke
 +#endif
     {  0, NULL, NULL }
  };
-diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/sysinfo.c
---- libgtop-2.25.91/sysdeps/solaris/sysinfo.c	1970-01-01 00:00:00.000000000 +0000
-+++ ../SUNWlibgtop-2.25.91.hacked/libgtop-2.25.91/sysdeps/solaris/sysinfo.c	2009-02-25 17:16:38.065095000 +0000
+--- /dev/null
++++ libgtop-2.41.5/sysdeps/solaris/sysinfo.c
 @@ -0,0 +1,48 @@
 +/* $Id: sysinfo.c,v 1.22 2004/11/28 01:32:55 bdejean Exp $ */
 +
@@ -1371,8 +1312,8 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacke
 +	init_sysinfo (server);
 +	return &sysinfo;
 +}
---- a/sysdeps/solaris/open.c	2017-10-27 23:27:47.201639710 -0700
-+++ b/sysdeps/solaris/open.c	2017-10-27 23:29:13.969490610 -0700
+--- libgtop-2.41.5/sysdeps/solaris/open.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/open.c
 @@ -209,34 +209,34 @@
  	    }
      }
@@ -1436,28 +1377,14 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacke
 +//#endif
      server->machine->me = getpid();
  }
---- a/glibtop.h 2017-10-27 20:32:08.852858820 -0700
-+++ b/glibtop.h 2017-10-27 20:32:18.170926960 -0700
-@@ -59,6 +59,7 @@
- #include <glibtop/global.h>
-
- #include <glibtop_server.h>
-+#include <glibtop_machine.h>
-
- #ifndef GLIBTOP_MOUNTENTRY_LEN
- #define GLIBTOP_MOUNTENTRY_LEN 79
---- a/sysdeps/solaris/procmap.c	2017-10-26 16:14:15.708456884 -0700
-+++ b/sysdeps/solaris/procmap.c	2017-10-26 16:14:36.424701783 -0700
-@@ -54,9 +54,16 @@
+--- libgtop-2.41.5/sysdeps/solaris/procmap.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/procmap.c
+@@ -54,9 +54,12 @@
  glibtop_get_proc_map_s (glibtop *server, glibtop_proc_map *buf,	pid_t pid)
  {
     	int fd, i, nmaps, pr_err, heap;
 +
 +        char filename [BUFSIZ];
-+	/* use flags as a check condition, if it is 1, check, or, not check... zhua */
-+	int check = buf->flags;
-+	/* set flags back to 0 */
-+	buf->flags = 0;
 +
  #if GLIBTOP_SOLARIS_RELEASE >= 50600
  	prxmap_t *maps;
@@ -1466,7 +1393,7 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacke
  #else
  	prmap_t *maps;
  #endif
-@@ -123,16 +130,44 @@
+@@ -123,15 +126,15 @@
  	buf->total = nmaps * sizeof(glibtop_map_entry);
  	entry = g_malloc0(buf->total);
  
@@ -1483,40 +1410,12 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacke
 +//#endif
  	for(heap = 0,i = 0; i < nmaps; ++i)
  	{
- 	   	int len;
+-	   	int len;
++	   	int rv;
  
-+		/* take a check to see if we need all information, if not, just get what we need.. 
-+		   Also please see comments in get_process_memory_writable() of gnome-system-monitor zhua */
-+		if (check == 1)
-+		{
-+			if(maps[i].pr_mflags & MA_WRITE){
-+		   	entry[i].perm |= GLIBTOP_MAP_PERM_WRITE;
-+		   	entry[i].size = maps[i].pr_size;
-+			}
-+                if(maps[i].pr_mflags & MA_SHARED){
-+                        entry[i].perm |= GLIBTOP_MAP_PERM_SHARED;
-+			/* here use shared_clean to store Shared Memory */
-+                        entry[i].shared_clean = maps[i].pr_size; 
-+                	}
-+		}
-+                else
-+                if (check == 2)
-+                {
-+                       if(maps[i].pr_mflags & MA_SHARED){
-+                        entry[i].perm |= GLIBTOP_MAP_PERM_SHARED;
-+                       /* here use shared_clean to store Shared Memory */
-+                        entry[i].shared_clean = maps[i].pr_size;
-+                       }
-+                }
-+		else {
-+		
-+	   	int len, rv;
-+ 
-+
  	   	entry[i].start = maps[i].pr_vaddr;
  		entry[i].end = maps[i].pr_vaddr + maps[i].pr_size;
- 
-@@ -177,25 +212,40 @@
+@@ -177,25 +180,39 @@
  		   entry[i].flags |= (1L << GLIBTOP_MAP_ENTRY_FILENAME);
  		}
  		else
@@ -1558,17 +1457,27 @@ diff -urN libgtop-2.25.91/sysdeps/solaris/sysinfo.c ../SUNWlibgtop-2.25.91.hacke
 +                }
  #endif
  	}
-+        }
  
 -#if GLIBTOP_SOLARIS_RELEASE >= 50600
-+//#if GLIBTOP_SOLARIS_RELEASE >= 50600
- 
+-
 -	if(Pr)
 -	   	server->machine->pfree(Pr);
 -#endif
++//#if GLIBTOP_SOLARIS_RELEASE >= 50600
++
 +//	if(Pr)
 +//	   	server->machine.pfree(Pr);
 +//#endif
  	buf->flags = _glibtop_sysdeps_proc_map;
  	s_close(fd);
  	return entry;
+--- libgtop-2.41.5/glibtop.h.orig
++++ libgtop-2.41.5/glibtop.h
+@@ -59,6 +59,7 @@
+ #include <glibtop/global.h>
+ 
+ #include <glibtop_server.h>
++#include <glibtop_machine.h>
+ 
+ #ifndef GLIBTOP_MOUNTENTRY_LEN
+ #define GLIBTOP_MOUNTENTRY_LEN	79

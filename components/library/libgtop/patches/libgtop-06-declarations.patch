@@ -1,0 +1,24 @@
+Declare isdigit() and glibtop_warn_io_r(): GCC 14 rejects implicit declarations.
+Upstream status: submitted
+(https://gitlab.gnome.org/GNOME/libgtop/-/merge_requests/56).
+
+--- libgtop-2.41.5/sysdeps/solaris/netlist.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/netlist.c
+@@ -22,6 +22,7 @@
+ #include <kstat.h>
+ 
+ #include <glibtop/netlist.h>
++#include <glibtop/error.h>
+ 
+ 
+ 
+--- libgtop-2.41.5/sysdeps/solaris/netload.c.orig
++++ libgtop-2.41.5/sysdeps/solaris/netload.c
+@@ -26,6 +26,7 @@
+ 
+ #include "glibtop_private.h"
+ 
++#include <ctype.h>
+ #include <errno.h>
+ #include <string.h>
+ #include <kstat.h>
