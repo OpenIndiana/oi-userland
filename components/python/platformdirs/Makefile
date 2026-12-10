@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		platformdirs
-HUMAN_VERSION =			4.14.9
+HUMAN_VERSION =			4.14.10
 COMPONENT_SUMMARY =		A small Python package for determining appropriate platform-specific dirs, e.g. a \`user data dir\`.
 COMPONENT_PROJECT_URL =		https://github.com/tox-dev/platformdirs
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:c6b188e03ffd4dfe1bf8c4bcb47cd94711af244a9852dbff60297bd753684d5d
+	sha256:4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -47,6 +47,9 @@ COMPONENT_POST_TEST_ACTION += $(RM) -r $(COMPONENT_TEST_BUILD_DIR)/.xdg_runtime_
 
 # Testing needs the XDG_CONFIG_HOME variable
 COMPONENT_TEST_ENV += XDG_CONFIG_HOME=$(COMPONENT_TEST_BUILD_DIR)/.xdg_config_home
+
+# https://github.com/tox-dev/platformdirs/issues/769
+PYTEST_ADDOPTS += --deselect tests/platformdirs/test_windows.py::test_user_projects_dir_raises_without_home
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/hatch-fancy-pypi-readme
