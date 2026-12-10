@@ -1,0 +1,43 @@
+Run the test suite with $(MAKE), not with "make".
+
+"make check" called a hard-coded "make" for the tests. Where make is not
+GNU make (illumos, Solaris, the BSDs) the system make ran the tests with
+"sh -e" and stopped at the first failing test.
+
+Not submitted upstream yet.
+
+--- gloox-1.0.28/Makefile.am.orig
++++ gloox-1.0.28/Makefile.am
+@@ -17,12 +17,12 @@
+ check: test
+ 
+ test:
+-	make -C src test
++	$(MAKE) -C src test
+ 
+ leakcheck: leaktest
+ 
+ leaktest:
+-	make -C src leaktest
++	$(MAKE) -C src leaktest
+ 
+ includetest:
+-	make -C src includetest
++	$(MAKE) -C src includetest
+--- gloox-1.0.28/src/Makefile.am.orig
++++ gloox-1.0.28/src/Makefile.am
+@@ -117,12 +117,12 @@
+ EXTRA_DIST = version.rc
+ 
+ test:
+-	make -C tests test
++	$(MAKE) -C tests test
+ 
+ check: test
+ 
+ leaktest:
+-	make -C tests leaktest
++	$(MAKE) -C tests leaktest
+ 
+ leakcheck: leaktest
+ 

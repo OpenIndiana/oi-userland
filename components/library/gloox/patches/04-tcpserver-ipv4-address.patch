@@ -1,0 +1,22 @@
+Bind the TCP server socket to an IPv4 address.
+
+ConnectionTCPServer::connect() gets its socket from DNS::getSocket(), which
+is always an IPv4 (PF_INET) socket, but asked getaddrinfo() for any address
+family. With AI_PASSIVE and no host, illumos (like other systems that
+prefer IPv6) returns the IPv6 wildcard address first, and bind() of that
+address to the IPv4 socket fails, so the server never listens (test
+connectiontcpserver: listen, connect and accept fail).
+
+Not submitted upstream yet.
+
+--- gloox-1.0.28/src/connectiontcpserver.cpp.orig
++++ gloox-1.0.28/src/connectiontcpserver.cpp
+@@ -117,7 +117,7 @@
+     struct addrinfo *res;
+ 
+     memset( &hints, 0, sizeof hints );
+-    hints.ai_family = AF_UNSPEC;
++    hints.ai_family = AF_INET;
+     hints.ai_socktype = SOCK_STREAM;
+     hints.ai_flags = AI_PASSIVE;
+     status = getaddrinfo( m_server.empty() ? 0 : m_server.c_str(), util::int2string( m_port ).c_str(), &hints, &res );

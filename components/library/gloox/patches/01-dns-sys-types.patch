@@ -1,0 +1,18 @@
+Include <sys/types.h> before <arpa/nameser.h> in dns.h.
+
+<arpa/nameser.h> uses uchar_t and uint16_t from <sys/types.h> but does
+not include it on illumos and Solaris (nor on some BSDs). Every file that
+includes dns.h first then fails to compile.
+
+Not submitted upstream yet.
+
+--- gloox-1.0.28/src/dns.h.orig
++++ gloox-1.0.28/src/dns.h
+@@ -23,6 +23,7 @@
+ #endif
+ 
+ #ifdef HAVE_ARPA_NAMESER_H
++# include <sys/types.h>
+ # include <arpa/nameser.h>
+ #endif
+ 
