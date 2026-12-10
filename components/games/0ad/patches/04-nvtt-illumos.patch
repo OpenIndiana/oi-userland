@@ -1,0 +1,119 @@
+Build the bundled NVTT on illumos (POSH_OS_SOLARIS).  The fix is a new
+patch for NVTT that build.sh applies after the existing ones.
+
+Not submitted upstream yet.
+
+--- 0ad-0.28.0/libraries/source/nvtt/build.sh.orig
++++ 0ad-0.28.0/libraries/source/nvtt/build.sh
+@@ -67,6 +67,7 @@
+ patch -d nvtt-${PV} -p1 <patches/0004-Properly-detect-ppc64le-systems.patch
+ patch -d nvtt-${PV} -p1 <patches/0005-Fix-compiler-flags-on-ppc64le-systems.patch
+ patch -d nvtt-${PV} -p1 <patches/0006-Fix-altivec-include-on-ppc64le-systems.patch
++patch -d nvtt-${PV} -p1 <patches/0007-Support-illumos.patch
+ 
+ # build
+ (
+--- /dev/null
++++ 0ad-0.28.0/libraries/source/nvtt/patches/0007-Support-illumos.patch
+@@ -0,0 +1,101 @@
++Support illumos (POSH_OS_SOLARIS): treat it like Linux for the GCC
++definitions, sysconf() and execinfo backtraces (REG_RIP from
++<ucontext.h>), use isfinite()/isnan() and the {get,put}c_unlocked
++loops (there is no f{read,write}_unlocked).
++
++--- a/src/src/nvcore/Debug.cpp
+++++ b/src/src/nvcore/Debug.cpp
++@@ -44,7 +44,11 @@
++ #   include <unistd.h> // getpid
++ #endif
++ 
++-#if NV_OS_LINUX && defined(HAVE_EXECINFO_H)
+++#if NV_OS_SOLARIS
+++#   include <ucontext.h> // REG_RIP
+++#endif
+++
+++#if (NV_OS_LINUX || NV_OS_SOLARIS) && defined(HAVE_EXECINFO_H)
++ #   include <execinfo.h> // backtrace
++ #   if NV_CC_GNUC // defined(HAVE_CXXABI_H)
++ #       include <cxxabi.h>
++--- a/src/src/nvcore/nvcore.h
+++++ b/src/src/nvcore/nvcore.h
++@@ -62,6 +62,9 @@
++ #   define NV_OS_DARWIN 1 //ACS should we keep this on IOS?
++ #   define NV_OS_UNIX 1
++ #   define NV_OS_IOS 1
+++#elif defined POSH_OS_SOLARIS
+++#   define NV_OS_SOLARIS 1
+++#   define NV_OS_UNIX 1
++ #elif defined POSH_OS_UNIX
++ #   define NV_OS_UNIX 1
++ #elif defined POSH_OS_WIN64
++@@ -294,7 +297,7 @@
++ #       error "MSVC: Platform not supported"
++ #   endif
++ #elif NV_CC_GNUC
++-#   if NV_OS_LINUX
+++#   if NV_OS_LINUX || NV_OS_SOLARIS
++ #       include "DefsGnucLinux.h"
++ #   elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_NETBSD || NV_OS_OPENBSD
++ #       include "DefsGnucDarwin.h"
++--- a/src/src/nvcore/StdStream.h
+++++ b/src/src/nvcore/StdStream.h
++@@ -162,7 +162,7 @@
++             return (uint)_fwrite_nolock(data, 1, len, m_fp);
++ #elif NV_OS_LINUX
++             return (uint)fwrite_unlocked(data, 1, len, m_fp);
++-#elif NV_OS_DARWIN
+++#elif NV_OS_DARWIN || NV_OS_SOLARIS
++             // @@ No error checking, always returns len.
++             for (uint i = 0; i < len; i++) {
++                 putc_unlocked(((char *)data)[i], m_fp);
++@@ -212,7 +212,7 @@
++             return (uint)_fread_nolock(data, 1, len, m_fp);
++ #elif NV_OS_LINUX
++             return (uint)fread_unlocked(data, 1, len, m_fp);
++-#elif NV_OS_DARWIN
+++#elif NV_OS_DARWIN || NV_OS_SOLARIS
++             // @@ No error checking, always returns len.
++             for (uint i = 0; i < len; i++) {
++                 ((char *)data)[i] = getc_unlocked(m_fp);
++--- a/src/src/nvmath/nvmath.h
+++++ b/src/src/nvmath/nvmath.h
++@@ -181,7 +181,7 @@
++     {
++ #if NV_OS_WIN32 || NV_OS_XBOX
++         return _finite(f) != 0;
++-#elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_NETBSD || NV_OS_OPENBSD || NV_OS_ORBIS
+++#elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_NETBSD || NV_OS_OPENBSD || NV_OS_ORBIS || NV_OS_SOLARIS
++         return isfinite(f);
++ #elif NV_OS_LINUX
++         return finitef(f);
++@@ -196,7 +196,7 @@
++     {
++ #if NV_OS_WIN32 || NV_OS_XBOX
++         return _isnan(f) != 0;
++-#elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_NETBSD || NV_OS_OPENBSD || NV_OS_ORBIS || NV_OS_LINUX
+++#elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_NETBSD || NV_OS_OPENBSD || NV_OS_ORBIS || NV_OS_LINUX || NV_OS_SOLARIS
++         return isnan(f);
++ #else
++ #   error "isNan not supported"
++--- a/src/src/nvthread/nvthread.cpp
+++++ b/src/src/nvthread/nvthread.cpp
++@@ -8,7 +8,7 @@
++ #include "Win32.h"
++ #elif NV_OS_UNIX
++ #include <sys/types.h>
++-#if !NV_OS_LINUX
+++#if !NV_OS_LINUX && !NV_OS_SOLARIS
++ #include <sys/sysctl.h>
++ #endif
++ #include <unistd.h>
++@@ -90,7 +90,7 @@
++     return 6;
++ #elif NV_OS_XBOX
++     return 3; // or 6?
++-#elif NV_OS_LINUX || NV_OS_NETBSD // Linux, Solaris, & AIX
+++#elif NV_OS_LINUX || NV_OS_NETBSD || NV_OS_SOLARIS // Linux, Solaris, & AIX
++     return sysconf(_SC_NPROCESSORS_ONLN);
++ #elif NV_OS_DARWIN || NV_OS_FREEBSD || NV_OS_OPENBSD
++     int numCPU;
