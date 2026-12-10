@@ -12,30 +12,54 @@
 # Copyright 2016 Jim Klimov <jimklimov@gmail.com>
 #
 
+BUILD_STYLE=	justmake
+BUILD_BITS=	NO_ARCH
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		openmsx
-COMPONENT_VERSION=	0.3.1
-COMPONENT_PROJECT_URL=	http://dev.openttdcoop.org/projects/$(COMPONENT_NAME)
+COMPONENT_VERSION=	0.4.2
+COMPONENT_PROJECT_URL=	https://github.com/OpenTTD/OpenMSX
 COMPONENT_FMRI=		games/openttd/$(COMPONENT_NAME)
-COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
-COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-all.zip
+COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)-source
+COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_HASH=	\
-	sha256:92e293ae89f13ad679f43185e83fb81fb8cad47fe63f4af3d3d9f955130460f5
-#COMPONENT_ARCHIVE_URL=	https://binaries.openttd.org/extra/$(COMPONENT_NAME)/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_URL=	https://proxy.binaries.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+	sha256:0f5196f9045c9123ed9207930a73871811654e46e7de2d079be8f8ee501ba840
+COMPONENT_ARCHIVE_URL=	https://cdn.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_LICENSE=	GPL-2.0-only
+# docs/license.txt is generated from this file during the build.
+COMPONENT_LICENSE_FILE=	docs/license.ptxt
 COMPONENT_SUMMARY=	Opensource music set for OpenTTD
-COMPONENT_CLASSIFICATION="Applications/Games"
+COMPONENT_CLASSIFICATION=	Applications/Games
 
-CONFIGURE_DEFAULT_DIRS=no
-CONFIGURE_PREFIX=/usr
+TEST_TARGET=	$(NO_TESTS)
+include $(WS_MAKE_RULES)/common.mk
 
-include $(WS_TOP)/make-rules/prep.mk
-include $(WS_TOP)/make-rules/ips.mk
+# The build edits and removes files in the tree; work on a copy.
+CLONEY_ARGS=	CLONEY_MODE="copy"
 
-OPENTTD_SHARE_DIR=$(CONFIGURE_PREFIX)/share/openttd
-PKG_OPTIONS +=	-D OPENTTD_SHARE_DIR="$(OPENTTD_SHARE_DIR)"
-PKG_OPTIONS +=	-D COMPONENT_SRC="$(COMPONENT_SRC)"
+# The helper scripts start with "#! /usr/bin/env python", which is not
+# installed on OpenIndiana; run them with the build Python.
+COMPONENT_PRE_BUILD_ACTION += \
+	$(GSED) -i -e '1s|^\#! */usr/bin/env python$$|\#!$(PYTHON)|' \
+		$(@D)/scripts/*.py ;
 
-build: prep
-install: build
+# scripts/translations.sh uses grep -a, which only GNU grep knows.
+PATH=	$(PATH.gnu)
+
+# The source archive also carries a pre-generated openmsx.obm; remove it so
+# the base set description is generated from the sources.
+COMPONENT_PRE_BUILD_ACTION += $(RM) $(@D)/openmsx.obm ;
+
+# The upstream build collects the base set in $(BASESET)/; OpenTTD
+# finds base sets in its global data directory.
+BASESET=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
+OPENTTD_BASESET_DIR=	$(PROTOUSRSHAREDIR)/openttd/baseset/$(BASESET)
+COMPONENT_INSTALL_ACTION = \
+	$(MKDIR) $(OPENTTD_BASESET_DIR) ; \
+	$(CP) $(@D)/$(BASESET)/* $(OPENTTD_BASESET_DIR)
+
+# Build tools
+REQUIRED_PACKAGES += runtime/python-$(subst .,,$(PYTHON_VERSION))
+REQUIRED_PACKAGES += shell/bash
+
+# Auto-generated dependencies
