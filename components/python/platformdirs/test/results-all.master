@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 2909 items
+collecting ... collected 2924 items / 1 deselected / 2923 selected
 
 tests/platformdirs/test_android.py::test_android_app_below_system_directories PASSED
 tests/platformdirs/test_android.py::test_android_active[/data/data/com.termux/files/usr-/data/data/com.app/files/usr/bin/sh-/data/data/a/files-D-A] PASSED
@@ -439,10 +439,10 @@ tests/platformdirs/test_windows.py::test_site_applications_path_multipath_keeps_
 tests/platformdirs/test_windows.py::test_windows_dir_follows_known_folder[templates] PASSED
 tests/platformdirs/test_windows.py::test_windows_dir_follows_known_folder[publicshare] PASSED
 tests/platformdirs/test_windows.py::test_windows_dir_follows_known_folder[bin] PASSED
-tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public_with_unavailable_home PASSED
-tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public_fallback[unset] PASSED
-tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public_fallback[empty] PASSED
-tests/platformdirs/test_windows.py::test_user_projects_dir_raises_without_home PASSED
+tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public[public] PASSED
+tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public[system-drive] PASSED
+tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public[default] PASSED
+tests/platformdirs/test_windows.py::test_get_win_folder_from_env_vars_public[unusable-home] PASSED
 tests/platformdirs/test_windows.py::test_user_projects_dir_ignores_empty_home SKIPPED
 tests/platformdirs/test_windows.py::test_roaming_uses_appdata PASSED
 tests/platformdirs/test_windows.py::test_non_roaming_uses_local_appdata PASSED
@@ -1901,6 +1901,10 @@ tests/test_macos.py::test_find_macos_runtime_file_in_native_fallback_inside_xdg_
 tests/test_macos.py::test_macos_place_and_find_after_fallback PASSED
 tests/test_macos.py::test_macos_find_when_xdg_names_native_path PASSED
 tests/test_macos.py::test_macos_search_existing_xdg PASSED
+tests/test_macos.py::test_macos_search_missing_runtime_with_unsearchable_xdg_parent[False] PASSED
+tests/test_macos.py::test_macos_search_missing_runtime_with_unsearchable_xdg_parent[True] PASSED
+tests/test_macos.py::test_macos_search_existing_runtime_with_unsearchable_xdg_parent[False] PASSED
+tests/test_macos.py::test_macos_search_existing_runtime_with_unsearchable_xdg_parent[True] PASSED
 tests/test_macos.py::test_macos_site_runtime_creates_private_directory PASSED
 tests/test_macos.py::test_macos_user_runtime_dir_rejects_foreign_parent PASSED
 tests/test_macos.py::test_macos_user_runtime_dir_follows_owned_parent_link[absolute] PASSED
@@ -1917,6 +1921,7 @@ tests/test_main.py::test_run_prints_missing_home_and_continues[home-empty] PASSE
 tests/test_main.py::test_run_prints_missing_home_and_continues[home-relative] PASSED
 tests/test_main.py::test_run_prints_missing_home_and_continues[home-dot] PASSED
 tests/test_main.py::test_run_prints_permission_error_and_continues PASSED
+tests/test_main.py::test_run_prints_missing_temp_dir_and_continues PASSED
 tests/test_pytest_plugin.py::test_platformdirs_isolated_yields_tmp_path PASSED
 tests/test_pytest_plugin.py::test_platformdirs_isolated_redirects PASSED
 tests/test_pytest_plugin.py::test_platformdirs_isolated_is_opt_in PASSED
@@ -1930,6 +1935,8 @@ tests/test_testing.py::test_isolated_dirs_relative_root_survives_chdir[dot] PASS
 tests/test_testing.py::test_isolated_dirs_relative_root_survives_chdir[named] PASSED
 tests/test_testing.py::test_isolated_dirs_redirects_every_accessor PASSED
 tests/test_testing.py::test_isolated_dirs_find_runtime_file_bypasses_xdg_runtime_dir PASSED
+tests/test_testing.py::test_isolated_dirs_place_runtime_file_group_writable_parent[unix] PASSED
+tests/test_testing.py::test_isolated_dirs_place_runtime_file_group_writable_parent[macos] PASSED
 tests/test_testing.py::test_isolated_dirs_redirects_android PASSED
 tests/test_testing.py::test_isolated_dirs_restores_android PASSED
 tests/test_testing.py::test_isolated_dirs_layout[user_data] PASSED
@@ -2522,6 +2529,13 @@ tests/test_unix.py::test_unusable_home_uses_passwd_entry[macos-empty] PASSED
 tests/test_unix.py::test_unusable_home_uses_passwd_entry[macos-relative] PASSED
 tests/test_unix.py::test_relative_passwd_home_raises[unix] PASSED
 tests/test_unix.py::test_relative_passwd_home_raises[macos] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[unix-unset] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[unix-empty] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[unix-relative] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[macos-unset] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[macos-empty] PASSED
+tests/test_unix.py::test_empty_passwd_home_raises[macos-relative] PASSED
+tests/test_unix.py::test_root_passwd_home_resolves PASSED
 tests/test_unix.py::test_place_file_without_home_creates_nothing[home-unset-unix] PASSED
 tests/test_unix.py::test_place_file_without_home_creates_nothing[home-unset-macos] PASSED
 tests/test_unix.py::test_place_file_without_home_creates_nothing[home-empty-unix] PASSED
@@ -2918,6 +2932,6 @@ tests/test_unix.py::test_unix_user_dir_leaves_existing_mode[existing-app-dir] PA
 
 - generated xml file: $(@D)/.tox/py$(PYV)/tmp/junit.xml -
 ============================= slowest 10 durations =============================
-======== 2863 passed, 46 skipped ========
+======== 2877 passed, 46 skipped, 1 deselected ========
   py$(PYV): OK
   congratulations :)
