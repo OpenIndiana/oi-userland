@@ -100,5 +100,6 @@ PKG_HARDLINKS += usr/gnu/$(GNU_TRIPLET)/bin/strip
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += compress/zstd
+REQUIRED_PACKAGES += library/msgpack
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += system/library
