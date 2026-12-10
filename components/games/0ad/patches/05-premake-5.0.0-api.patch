@@ -1,0 +1,41 @@
+premake 5.0.0 removed the deprecated flags "NoPCH" and
+"MultiProcessorCompile" in favour of the enablepch and
+multiprocessorcompile functions (since 5.0.0-beta8); 0 A.D. 0.28.0 still
+uses the flags, which the premake 5.0.0-beta7 bundled with it accepted.
+Use the functions when premake has them, so the game builds with the
+system premake5 5.0.0.
+
+Backport of upstream commit df48ad58132ac7d3fbae6e079f594ffd4d3e4f9b
+("Add support for premake-5.0.0-beta8"):
+https://gitea.wildfiregames.com/0ad/0ad/commit/df48ad58132ac7d3fbae6e079f594ffd4d3e4f9b
+
+--- 0ad-0.28.0/build/premake/premake5.lua.orig
++++ 0ad-0.28.0/build/premake/premake5.lua
+@@ -293,7 +293,12 @@
+ 	-- various platform-specific build flags
+ 	if os.istarget("windows") then
+ 
+-		flags { "MultiProcessorCompile" }
++		if multiprocessorcompile ~= nil then
++			-- since 5.0.0-beta8
++			multiprocessorcompile("On")
++		else
++			flags { "MultiProcessorCompile" }
++		end
+ 
+ 		-- Since KB4088875 Windows 7 has a soft requirement for SSE2.
+ 		-- Windows 8+ and Firefox ESR52 make it hard requirement.
+@@ -576,7 +581,12 @@
+ 		files { pch_dir.."precompiled.h", pch_dir.."precompiled.cpp" }
+ 	else
+ 		defines { "CONFIG_ENABLE_PCH=0" }
+-		flags { "NoPCH" }
++		if enablepch ~= nil then
++			-- since 5.0.0-beta8
++			enablepch("Off")
++		else
++			flags { "NoPCH" }
++		end
+ 	end
+ 
+ 	-- next is source root dir, for absolute (nonrelative) includes
