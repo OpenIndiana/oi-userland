@@ -571,6 +571,7 @@ $(RESOLVE_DEPS):	Makefile $(BUILD_DIR) $(DEPENDED)
 	$(PKGMOGRIFY) $(WS_TRANSFORMS)/PRINT_COMPONENT_FMRIS $(DEPENDED) | \
 		$(GSED) -e '/^[\t ]*$$/d' -e '/^#/d' ;) | $(SORT) -u >$@
 
+FAKE_MANIFESTS += ca-certificates.p5m
 FAKE_MANIFESTS += ogl-select.p5m
 FAKE_MANIFESTS += runtime-perl.p5m
 FAKE_MANIFESTS += runtime-ruby.p5m
