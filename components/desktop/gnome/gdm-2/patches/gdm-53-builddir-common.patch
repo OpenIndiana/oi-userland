@@ -1,0 +1,27 @@
+common/gdm-marshal.h is generated in the build directory, but daemon/ and
+gui/simple-greeter/ only look for it in the source directory, so a build
+outside the source tree fails.  Add the build directory of common/ to
+the include path.
+
+Not for upstream: GDM 2.30 is no longer maintained.
+
+--- gdm-2.30.7/daemon/Makefile.am
++++ gdm-2.30.7/daemon/Makefile.am
+@@ -4,6 +4,7 @@
+ 	-I.						\
+ 	-I..						\
+ 	-I$(top_srcdir)/common				\
++	-I$(top_builddir)/common				\
+ 	-DAUTHDIR=\"$(authdir)\"			\
+ 	-DBINDIR=\"$(bindir)\"				\
+ 	-DDATADIR=\"$(datadir)\"			\
+--- gdm-2.30.7/gui/simple-greeter/Makefile.am
++++ gdm-2.30.7/gui/simple-greeter/Makefile.am
+@@ -6,6 +6,7 @@
+ 
+ AM_CPPFLAGS = \
+ 	-I$(top_srcdir)/common				\
++	-I$(top_builddir)/common				\
+ 	-I$(top_srcdir)/gui/simple-greeter/libnotificationarea	\
+ 	-DDMCONFDIR=\""$(dmconfdir)"\"			\
+ 	-DGDMCONFDIR=\"$(gdmconfdir)\"                  \

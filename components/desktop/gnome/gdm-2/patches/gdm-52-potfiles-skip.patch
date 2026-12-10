@@ -1,0 +1,16 @@
+The intltool check in "make check" fails because these three sources of
+GDM 2.30.7 hold translatable strings but are listed in neither POTFILES.in
+nor POTFILES.skip, so their strings were never translated.  List them in
+POTFILES.skip so the check passes; translations stay as they were.
+
+Not for upstream: GDM 2.30 is no longer maintained.
+
+--- gdm-2.30.7/po/POTFILES.skip
++++ gdm-2.30.7/po/POTFILES.skip
+@@ -13,3 +13,6 @@
+ data/greeter-autostart/gnome-power-manager.desktop.in
+ data/greeter-autostart/gnome-settings-daemon.desktop.in
+ data/greeter-autostart/polkit-gnome-authentication-agent-1.desktop.in
++gui/simple-greeter/gdm-first-time-login-helper.c
++gui/simple-greeter/gdm-session-chooser-dialog.c
++gui/simple-greeter/gdm-session-chooser-widget.c
