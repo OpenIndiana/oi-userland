@@ -1,0 +1,36 @@
+Give shared libraries a soname on Solaris and illumos too.
+
+Without one, the link editor records the library by the path it was given
+on the command line, so a program linked against a sibling project gets
+NEEDED ../../bin/libFoo.so and does not find the library once installed.
+The Solaris and illumos link editor takes the soname with -h.
+
+Not submitted upstream yet.
+
+--- premake-core-5.0.0/src/tools/gcc.lua.orig
++++ premake-core-5.0.0/src/tools/gcc.lua
+@@ -611,6 +611,8 @@
+ 					table.insert(r, '-Wl,--out-implib="' .. cfg.linktarget.relpath .. '"')
+ 				elseif cfg.system == p.LINUX or table.contains(os.getSystemTags(cfg.system), "bsd") then
+ 					table.insert(r, '-Wl,-soname=' .. p.quoted(cfg.linktarget.name))
++				elseif table.contains(os.getSystemTags(cfg.system), "solaris") then
++					table.insert(r, '-Wl,-h,' .. p.quoted(cfg.linktarget.name))
+ 				elseif table.contains(os.getSystemTags(cfg.system), "darwin") then
+ 					table.insert(r, '-Wl,-install_name,' .. p.quoted('@rpath/' .. cfg.linktarget.name))
+ 				end
+--- premake-core-5.0.0/tests/tools/test_gcc.lua.orig
++++ premake-core-5.0.0/tests/tools/test_gcc.lua
+@@ -517,6 +517,13 @@
+ 		test.contains({ "-shared", "-Wl,-soname=libMyProject.so" }, gcc.getldflags(cfg))
+ 	end
+ 
++	function suite.ldflags_onSolarisSharedLib()
++		system "solaris"
++		kind "SharedLib"
++		prepare()
++		test.contains({ "-shared", "-Wl,-h,libMyProject.so" }, gcc.getldflags(cfg))
++	end
++
+ 	function suite.ldflags_onWindows_onWholeArchive()
+ 		system "windows"
+ 		links { "MyProject2" }
