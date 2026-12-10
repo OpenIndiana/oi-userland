@@ -1,0 +1,24 @@
+Do not count the unfinished "connect" check of the ConnectionBOSH test.
+
+The check has no condition: it is "if( 1 ) ++fail;" with its failure
+message commented out, so the test always reports one failure, on every
+platform.  The connection itself is exercised before it; only the
+unconditional failure goes.
+
+Not reported upstream: gloox looks abandoned, its bug tracker and the
+mailing lists linked from https://camaya.net/support/ are gone.
+
+--- gloox-1.0.28/src/tests/connectionbosh/connectionbosh_test.cpp.orig
++++ gloox-1.0.28/src/tests/connectionbosh/connectionbosh_test.cpp
+@@ -194,11 +194,6 @@
+   fc->setTest( 1 );
+   cb->connect();
+   fcb->doLoop();
+-  if( 1 )
+-  {
+-    ++fail;
+-//     fprintf( stderr, "test '%s' failed\n", name.c_str() );
+-  }
+ 
+ 
+   delete cb;
