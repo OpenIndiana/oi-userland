@@ -27,11 +27,11 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		cups
-COMPONENT_VERSION=	2.4.20
+COMPONENT_VERSION=	2.4.21
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_PROJECT_URL=	https://openprinting.github.io/cups/
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-source.tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:213084ea7bf4f9fb718a9743eed81ef2600b8c90448ead7fa77cedcf0eadc076
+COMPONENT_ARCHIVE_HASH=	sha256:fb3d22d149be67073fd69d2d47dbd7fdee6ef9a10cbbb05bad3d68b7924c53b2
 COMPONENT_ARCHIVE_URL=  https://github.com/OpenPrinting/cups/archive/refs/tags/v$(HUMAN_VERSION).tar.gz
 COMPONENT_LICENSE=	Apache 2.0 with an exception to allow linking against GNU GPL2-only software
 
