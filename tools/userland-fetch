@@ -248,25 +248,38 @@ def download(url, filename=None, user_agent_arg=None, quiet=None,allow_partial=T
             filename = req.get_full_url().split('/')[-1]
         retry = 1
         dl = 0
-        i = urlopen(req)
-        if 'transfer-encoding' in i.headers and i.headers['transfer-encoding'] == 'chunked':
+        try:
+            i = urlopen(req)
+        except HTTPError as e:
+            # Some servers (e.g. cdn.openttd.org) refuse HEAD but serve
+            # GET; download without knowing the length then.
+            if e.code != 405:
+                raise
+            i = None
+        if i is None:
             length = 0
+            allow_partial = False
             if not quiet:
-                print("length unknown (streamed/chunked)")
+                print("length unknown (HEAD not allowed)")
         else:
-            try:
-                length = int(i.headers['content-length'])
-                if not quiet:
-                    print("length %i bytes" % (length))
-            except (KeyError,ValueError,TypeError):
+            if 'transfer-encoding' in i.headers and i.headers['transfer-encoding'] == 'chunked':
                 length = 0
                 if not quiet:
-                    print("length unknown")
-        if not 'accept-ranges' in i.headers or i.headers['accept-ranges'] != 'bytes':
-            if not quiet:
-                print("No partial download support from server")
-            allow_partial = False
-        i.close()
+                    print("length unknown (streamed/chunked)")
+            else:
+                try:
+                    length = int(i.headers['content-length'])
+                    if not quiet:
+                        print("length %i bytes" % (length))
+                except (KeyError,ValueError,TypeError):
+                    length = 0
+                    if not quiet:
+                        print("length unknown")
+            if not 'accept-ranges' in i.headers or i.headers['accept-ranges'] != 'bytes':
+                if not quiet:
+                    print("No partial download support from server")
+                allow_partial = False
+            i.close()
         req.method = "GET"
         # This might speed things up and keep memory usage down
         while retry <= 3:
