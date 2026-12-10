@@ -1,0 +1,19 @@
+Link minihttptestserver with the socket libraries.
+
+minihttptestserver calls socket(), bind() and accept() but was linked
+without miniupnpc-private, which carries the system socket libraries
+(libsocket, libnsl and libresolv on illumos and Solaris, libnetwork on
+Haiku). There the link fails and no test can run.
+
+Not submitted upstream yet.
+
+--- miniupnpc-2.3.5/CMakeLists.txt.orig
++++ miniupnpc-2.3.5/CMakeLists.txt
+@@ -248,6 +248,7 @@
+ 
+   if (NOT WIN32)
+     add_executable (minihttptestserver src/minihttptestserver.c)
++    target_link_libraries (minihttptestserver PRIVATE miniupnpc-private)
+   endif()
+ 
+ # set (UPNPC_INSTALL_TARGETS ${UPNPC_INSTALL_TARGETS} testminixml minixmlvalid testupnpreplyparse testigddescparse testminiwget)
