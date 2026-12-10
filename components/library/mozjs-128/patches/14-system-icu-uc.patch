@@ -1,0 +1,21 @@
+The system ICU check asks pkg-config for icu-i18n only.  icu-i18n.pc lists
+icu-uc as Requires.private, so MOZ_ICU_LIBS is "-licui18n" alone.  The js
+shell (and every other program linked with libjs_static.a) calls libicuuc
+functions directly, and the illumos link-editor does not resolve symbols
+from implicit dependencies, so the link fails with "symbol belongs to
+implicit dependency libicuuc.so".  Ask for icu-uc as well.
+
+Not submitted upstream yet.
+
+
+--- firefox-128.14.0/js/moz.configure.orig
++++ firefox-128.14.0/js/moz.configure
+@@ -1305,7 +1305,7 @@
+     return enable_system_icu
+ 
+ 
+-system_icu = pkg_check_modules("MOZ_ICU", "icu-i18n >= 73.1", when="--with-system-icu")
++system_icu = pkg_check_modules("MOZ_ICU", "icu-i18n >= 73.1 icu-uc", when="--with-system-icu")
+ 
+ 
+ @depends(enable_system_icu_option)

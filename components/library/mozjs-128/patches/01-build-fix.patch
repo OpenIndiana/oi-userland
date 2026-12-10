@@ -1,0 +1,17 @@
+--- firefox-128.14.0/js/moz.configure.orig
++++ firefox-128.14.0/js/moz.configure
+@@ -1255,12 +1255,12 @@
+ 
+ has_readline = check_symbol(
+     "readline",
+-    flags=["-lreadline"],
++    flags=["-lreadline", "-lcurses"],
+     when="--enable-readline",
+     onerror=lambda: die("No system readline library found"),
+ )
+ 
+-set_config("EDITLINE_LIBS", ["-lreadline"], when=has_readline)
++set_config("EDITLINE_LIBS", ["-lreadline", "-lcurses"], when=has_readline)
+ 
+ 
+ @depends("--enable-readline", editline, when=editline)
