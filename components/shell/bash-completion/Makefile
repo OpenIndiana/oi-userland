@@ -17,12 +17,12 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         bash-completion
-COMPONENT_VERSION=      2.18.0
+COMPONENT_VERSION=      2.19.0
 COMPONENT_SUMMARY=      Programmable completion functions for bash
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=  https://github.com/scop/bash-completion
 COMPONENT_ARCHIVE=      $(COMPONENT_NAME)-$(COMPONENT_VERSION).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:88bcf85124f77f74f2f2f8bcd16ac4382d807a827ede742a64940c7116aea33f
+COMPONENT_ARCHIVE_HASH= sha256:2cd4103fedb5ab801d5dcee45fecc894a5452a76c9d4986039692b2f8899829f
 COMPONENT_ARCHIVE_URL=	https://github.com/scop/bash-completion/releases/download/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         utility/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=System/Shells
