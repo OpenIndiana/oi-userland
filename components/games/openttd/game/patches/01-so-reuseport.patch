@@ -1,0 +1,16 @@
+illumos has no SO_REUSEPORT; use SO_REUSEADDR as on Windows.
+Upstream: https://github.com/OpenTTD/OpenTTD/pull/16269 (closed, not merged)
+
+--- openttd-15.3/src/network/core/os_abstraction.cpp.orig
++++ openttd-15.3/src/network/core/os_abstraction.cpp
+@@ -167,8 +167,8 @@
+  */
+ bool SetReusePort(SOCKET d)
+ {
+-#ifdef _WIN32
+-	/* Windows has no SO_REUSEPORT, but for our usecases SO_REUSEADDR does the same job. */
++#if defined(_WIN32) || !defined(SO_REUSEPORT)
++	/* Windows and illumos have no SO_REUSEPORT, but for our usecases SO_REUSEADDR does the same job. */
+ 	int reuse_port = 1;
+ 	return setsockopt(d, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse_port, sizeof(reuse_port)) == 0;
+ #else
