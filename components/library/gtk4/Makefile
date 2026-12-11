@@ -23,10 +23,10 @@ include ../../../make-rules/shared-macros.mk
 # https://blog.gtk.org/2016/09/01/versioning-and-long-term-stability-promise-in-gtk/
 
 COMPONENT_NAME =		gtk
-HUMAN_VERSION =			4.16.13
+HUMAN_VERSION =			4.18.6
 COMPONENT_SUMMARY =		The GTK toolkit
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:ddf3d9e12b848139a945d191d5ca56b78d0647f53b55b8bca5f9902b61624498
+	sha256:e1817c650ddc3261f9a8345b3b22a26a5d80af154630dedc03cc7becefffd0fa
 COMPONENT_PROJECT_URL =		https://www.gtk.org/
 COMPONENT_FMRI =		library/desktop/gtk4
 COMPONENT_CLASSIFICATION =	Desktop (GNOME)/Libraries

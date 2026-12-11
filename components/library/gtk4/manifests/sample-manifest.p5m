@@ -10,7 +10,7 @@
 #
 
 #
-# Copyright 2025 <contributor>
+# Copyright 2026 <contributor>
 #
 
 set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
@@ -27,7 +27,6 @@ file path=usr/bin/gtk4-builder-tool
 file path=usr/bin/gtk4-demo
 file path=usr/bin/gtk4-demo-application
 file path=usr/bin/gtk4-encode-symbolic-svg
-file path=usr/bin/gtk4-icon-browser
 file path=usr/bin/gtk4-image-tool
 file path=usr/bin/gtk4-launch
 file path=usr/bin/gtk4-node-editor
@@ -113,6 +112,7 @@ file path=usr/include/gtk-4.0/gdk/x11/gdkx11selection.h
 file path=usr/include/gtk-4.0/gdk/x11/gdkx11surface.h
 file path=usr/include/gtk-4.0/gdk/x11/gdkx11utils.h
 file path=usr/include/gtk-4.0/gsk/gl/gskglrenderer.h
+file path=usr/include/gtk-4.0/gsk/gpu/gskglrenderer.h
 file path=usr/include/gtk-4.0/gsk/gpu/gskvulkanrenderer.h
 file path=usr/include/gtk-4.0/gsk/gsk.h
 file path=usr/include/gtk-4.0/gsk/gskcairorenderer.h
@@ -179,6 +179,11 @@ file path=usr/include/gtk-4.0/gtk/deprecated/gtkliststore.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtklockbutton.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtkmessagedialog.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtkrender.h
+file path=usr/include/gtk-4.0/gtk/deprecated/gtkshortcutlabel.h
+file path=usr/include/gtk-4.0/gtk/deprecated/gtkshortcutsgroup.h
+file path=usr/include/gtk-4.0/gtk/deprecated/gtkshortcutssection.h
+file path=usr/include/gtk-4.0/gtk/deprecated/gtkshortcutsshortcut.h
+file path=usr/include/gtk-4.0/gtk/deprecated/gtkshortcutswindow.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtkshow.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtkstatusbar.h
 file path=usr/include/gtk-4.0/gtk/deprecated/gtkstylecontext.h
@@ -356,12 +361,7 @@ file path=usr/include/gtk-4.0/gtk/gtksettings.h
 file path=usr/include/gtk-4.0/gtk/gtkshortcut.h
 file path=usr/include/gtk-4.0/gtk/gtkshortcutaction.h
 file path=usr/include/gtk-4.0/gtk/gtkshortcutcontroller.h
-file path=usr/include/gtk-4.0/gtk/gtkshortcutlabel.h
 file path=usr/include/gtk-4.0/gtk/gtkshortcutmanager.h
-file path=usr/include/gtk-4.0/gtk/gtkshortcutsgroup.h
-file path=usr/include/gtk-4.0/gtk/gtkshortcutssection.h
-file path=usr/include/gtk-4.0/gtk/gtkshortcutsshortcut.h
-file path=usr/include/gtk-4.0/gtk/gtkshortcutswindow.h
 file path=usr/include/gtk-4.0/gtk/gtkshortcuttrigger.h
 file path=usr/include/gtk-4.0/gtk/gtksignallistitemfactory.h
 file path=usr/include/gtk-4.0/gtk/gtksingleselection.h
@@ -434,7 +434,6 @@ file path=usr/lib/$(MACH64)/pkgconfig/gtk4-unix-print.pc
 file path=usr/lib/$(MACH64)/pkgconfig/gtk4-x11.pc
 file path=usr/lib/$(MACH64)/pkgconfig/gtk4.pc
 file path=usr/share/applications/org.gtk.Demo4.desktop
-file path=usr/share/applications/org.gtk.IconBrowser4.desktop
 file path=usr/share/applications/org.gtk.PrintEditor4.desktop
 file path=usr/share/applications/org.gtk.WidgetFactory4.desktop
 file path=usr/share/applications/org.gtk.gtk4.NodeEditor.desktop
@@ -445,6 +444,7 @@ file path=usr/share/gir-1.0/GdkX11-4.0.gir
 file path=usr/share/gir-1.0/Gsk-4.0.gir
 file path=usr/share/gir-1.0/Gtk-4.0.gir
 file path=usr/share/glib-2.0/schemas/org.gtk.Demo4.gschema.xml
+file path=usr/share/glib-2.0/schemas/org.gtk.gtk4.Inspector.gschema.xml
 file path=usr/share/glib-2.0/schemas/org.gtk.gtk4.Settings.ColorChooser.gschema.xml
 file path=usr/share/glib-2.0/schemas/org.gtk.gtk4.Settings.Debug.gschema.xml
 file path=usr/share/glib-2.0/schemas/org.gtk.gtk4.Settings.EmojiChooser.gschema.xml
@@ -475,14 +475,12 @@ file path=usr/share/gtk-4.0/emoji/zh.gresource
 file path=usr/share/gtk-4.0/gtk4builder.rng
 file path=usr/share/gtk-4.0/valgrind/gtk.supp
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.Demo4.svg
-file path=usr/share/icons/hicolor/scalable/apps/org.gtk.IconBrowser4.svg
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.PrintEditor4.Devel.svg
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.PrintEditor4.svg
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.WidgetFactory4.svg
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.gtk4.NodeEditor.Devel.svg
 file path=usr/share/icons/hicolor/scalable/apps/org.gtk.gtk4.NodeEditor.svg
 file path=usr/share/icons/hicolor/symbolic/apps/org.gtk.Demo4-symbolic.svg
-file path=usr/share/icons/hicolor/symbolic/apps/org.gtk.IconBrowser4-symbolic.svg
 file path=usr/share/icons/hicolor/symbolic/apps/org.gtk.PrintEditor4-symbolic.svg
 file path=usr/share/icons/hicolor/symbolic/apps/org.gtk.WidgetFactory4-symbolic.svg
 file path=usr/share/icons/hicolor/symbolic/apps/org.gtk.gtk4.NodeEditor-symbolic.svg
@@ -610,7 +608,6 @@ file path=usr/share/man/man1/gtk4-builder-tool.1
 file path=usr/share/man/man1/gtk4-demo-application.1
 file path=usr/share/man/man1/gtk4-demo.1
 file path=usr/share/man/man1/gtk4-encode-symbolic-svg.1
-file path=usr/share/man/man1/gtk4-icon-browser.1
 file path=usr/share/man/man1/gtk4-image-tool.1
 file path=usr/share/man/man1/gtk4-launch.1
 file path=usr/share/man/man1/gtk4-node-editor.1
@@ -620,7 +617,6 @@ file path=usr/share/man/man1/gtk4-rendernode-tool.1
 file path=usr/share/man/man1/gtk4-update-icon-cache.1
 file path=usr/share/man/man1/gtk4-widget-factory.1
 file path=usr/share/metainfo/org.gtk.Demo4.appdata.xml
-file path=usr/share/metainfo/org.gtk.IconBrowser4.appdata.xml
 file path=usr/share/metainfo/org.gtk.PrintEditor4.appdata.xml
 file path=usr/share/metainfo/org.gtk.WidgetFactory4.appdata.xml
 file path=usr/share/metainfo/org.gtk.gtk4.NodeEditor.appdata.xml
