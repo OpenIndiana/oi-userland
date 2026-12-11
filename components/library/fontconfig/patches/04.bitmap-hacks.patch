@@ -1,6 +1,6 @@
---- fontconfig-2.16.0/src/fcmatch.c.orig
-+++ fontconfig-2.16.0/src/fcmatch.c
-@@ -50,6 +50,15 @@
+--- fontconfig-2.18.4/src/fcmatch.c.orig
++++ fontconfig-2.18.4/src/fcmatch.c
+@@ -52,6 +52,15 @@
  	return -1.0;
      }
      v = v2 - v1;
@@ -16,8 +16,8 @@
      if (v < 0)
  	v = -v;
      *bestValue = FcValueCanonicalize (value2);
-@@ -857,6 +866,46 @@
-     return new;
+@@ -851,6 +860,46 @@
+     return newp;
  }
  
 +static void
@@ -61,10 +61,10 @@
 +}
 +
  static FcPattern *
- FcFontSetMatchInternal (FcFontSet   **sets,
- 			int	    nsets,
-@@ -872,6 +921,8 @@
-     FcCompareData   data;
+ FcFontSetMatchInternal (FcFontSet **sets,
+                         int         nsets,
+@@ -866,6 +915,8 @@
+     FcCompareData       data;
      const FcPatternElt *elt;
  
 +    FcChangeFormat ( p );
@@ -72,9 +72,9 @@
      for (i = 0; i < PRI_END; i++)
  	bestscore[i] = 0;
      best = 0;
-@@ -1212,6 +1263,8 @@
-     FcValue	    patternLang;
-     FcCompareData   data;
+@@ -1175,6 +1226,8 @@
+     FcValue       patternLang;
+     FcCompareData data;
  
 +    FcChangeFormat ( p );
 +
