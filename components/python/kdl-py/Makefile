@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		kdl_py
-HUMAN_VERSION =			1.5.1
+HUMAN_VERSION =			1.5.2
 COMPONENT_SUMMARY =		A parser for the KDL language.
 COMPONENT_PROJECT_URL =		https://github.com/tabatkins/kdlpy/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:6f24caeb3fa37ede08a7969cd49b015ae6ed52d65029f626ca01c8e359391105
+	sha256:ce9a65d6d638a8290f908fc8559fd9f91c7f3c35f5fcb338e7cc8f3eb4c49e46
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -33,10 +33,6 @@ TEST_STYLE = pytest
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
-
-# https://github.com/tabatkins/kdlpy/issues/17
-PYTEST_ADDOPTS += --deselect tests/test_kdl1.py::test_v1_upstream_corpus_present
-PYTEST_ADDOPTS += --deselect tests/test_upstream.py::test_upstream_corpus_present
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/setuptools
