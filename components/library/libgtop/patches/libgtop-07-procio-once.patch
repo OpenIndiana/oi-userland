@@ -1,0 +1,18 @@
+procio.c is listed in both the sysdeps and the suid library, so linking
+libgtop-2.0.so fails with multiply-defined symbols; proc_io needs no suid
+(GLIBTOP_SUID_PROC_IO is 0), so build it only into the sysdeps library.
+Upstream status: submitted
+(https://gitlab.gnome.org/GNOME/libgtop/-/merge_requests/56).
+
+--- libgtop-2.41.5/sysdeps/solaris/Makefile.am.orig
++++ libgtop-2.41.5/sysdeps/solaris/Makefile.am
+@@ -17,8 +17,7 @@
+ libgtop_sysdeps_2_0_la_LIBADD	= @DL_LIB@
+ 
+ libgtop_sysdeps_suid_2_0_la_SOURCES	= open_suid.c close_suid.c \
+-				  shm_limits.c msg_limits.c sem_limits.c \
+-				  procio.c
++				  shm_limits.c msg_limits.c sem_limits.c
+ 
+ libgtop_sysdeps_suid_2_0_la_LDFLAGS	= $(LT_VERSION_INFO)
+ 

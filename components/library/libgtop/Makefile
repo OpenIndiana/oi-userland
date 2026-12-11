@@ -14,40 +14,35 @@
 # Copyright 2020 Marco van Wieringen
 #
 
-BUILD_BITS= 64
 include ../../../make-rules/shared-macros.mk
 
-COMPONENT_NAME= libgtop
-COMPONENT_VERSION= 2.40.0
-COMPONENT_REVISION= 1
-COMPONENT_SUMMARY= Library to get system specific data
-COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
-COMPONENT_ARCHIVE= $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= \
-  sha256:78f3274c0c79c434c03655c1b35edf7b95ec0421430897fb1345a98a265ed2d4
-COMPONENT_ARCHIVE_URL= \
-  https://download.gnome.org/sources/$(COMPONENT_NAME)/2.40/$(COMPONENT_ARCHIVE)
-COMPONENT_PROJECT_URL = https://www.gnome.org
-COMPONENT_CLASSIFICATION = System/Libraries
-COMPONENT_FMRI = library/libgtop
-COMPONENT_LICENSE = GPLv2
-COMPONENT_LICENSE_FILE = COPYING
+COMPONENT_NAME=		libgtop
+HUMAN_VERSION=		2.41.5
+COMPONENT_SUMMARY=	Library to get system specific data
+COMPONENT_ARCHIVE_HASH=	\
+  sha256:e23e58345c8cd4db99138ca4fd68ea9030f8f68f74cca9d5a88dd480e5d42482
+COMPONENT_CLASSIFICATION=	System/Libraries
+COMPONENT_FMRI=		library/libgtop
+COMPONENT_LICENSE=	GPL-2.0-or-later
+COMPONENT_LICENSE_FILE=	COPYING
 
 TEST_TARGET= $(NO_TESTS)
 
+include $(WS_MAKE_RULES)/gnome.mk
 include $(WS_MAKE_RULES)/common.mk
 
-PATH=$(PATH.gnu)
+COMPONENT_PREP_ACTION += (cd $(@D) && $(ENV) PATH="$(PATH)" $(AUTORECONF) -fi) ;
 
-COMPONENT_PREP_ACTION = (cd $(@D) && autoreconf -fi)
+# config.status runs $(MAKE) to set up the automake dependency tracking
+# files, which needs GNU make
+CONFIGURE_ENV += MAKE="$(GMAKE)"
 
-CONFIGURE_OPTIONS += --sysconfdir=/etc
+CONFIGURE_OPTIONS += --disable-static
+
+COMPONENT_POST_INSTALL_ACTION += $(RM) $(PROTOUSRSHAREDIR)/info/dir ;
 
 CONFIGURE_ENV    += PERL=$(PERL)
 CONFIGURE_ENV    += PYTHON=$(PYTHON)
-
-COMPONENT_BUILD_ENV += CC="$(CC)"
-COMPONENT_BUILD_ENV += CFLAGS="$(CFLAGS)"
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += library/glib2
