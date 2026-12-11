@@ -525,7 +525,7 @@ $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
 		done \
 		| $(SORT) -u \
 		| $(PYTHON) -c 'import re,sys; [print(re.escape(s.rstrip("\n"))) for s in sys.stdin]' \
-		| while read d ; do \
+		| while read -r d ; do \
 			printf '<transform depend type=require pkg.debug.depend.type=link \\\n' ; \
 			printf '    pkg.debug.depend.file=%s$$ -> drop >\n' "$${d#/}" ; \
 		done >> $@
