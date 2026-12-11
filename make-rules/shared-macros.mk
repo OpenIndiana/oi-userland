@@ -37,7 +37,7 @@ PATH = $(PATH.illumos)
 # $(shell) function invocation.
 #
 # We prefer bash as the shell
-SHELL = /bin/bash
+SHELL = /usr/bin/bash
 # Full paths to used tools
 CUT = /usr/bin/cut
 GETCONF = /usr/bin/getconf
