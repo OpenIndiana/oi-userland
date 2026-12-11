@@ -96,6 +96,25 @@ CONFIGURE_ENV += CC="$(CC)"
 CONFIGURE_ENV += CXX="$(CXX)"
 CONFIGURE_ENV += F77="$(F77)"
 CONFIGURE_ENV += FC="$(FC)"
+# The configure step runs under env -i, so the ccache wrapper scripts in
+# tools/ccache-wrap would not see the variables they exec through.
+# Only the environment is set: meson does not accept CCACHE=... as a build option.
+ifneq ($(strip $(CCACHE)),)
+CONFIGURE_ENV += CCACHE="$(CCACHE)"
+CONFIGURE_ENV += CC_gcc_32="$(CC_gcc_32)"
+CONFIGURE_ENV += CC_gcc_64="$(CC_gcc_64)"
+CONFIGURE_ENV += CXX_gcc_32="$(CXX_gcc_32)"
+CONFIGURE_ENV += CXX_gcc_64="$(CXX_gcc_64)"
+CONFIGURE_ENV.$(BITS) += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
+endif
+
+ifneq ($(strip $(CCACHE_DIR)),)
+CONFIGURE_ENV += CCACHE_DIR="$(CCACHE_DIR)"
+endif
+
+ifneq ($(strip $(CCACHE_LOGFILE)),)
+CONFIGURE_ENV += CCACHE_LOGFILE="$(CCACHE_LOGFILE)"
+endif
 ifneq ($(strip $(CFLAGS)),)
 CONFIGURE_ENV += CFLAGS="$(strip $(CFLAGS))"
 endif
