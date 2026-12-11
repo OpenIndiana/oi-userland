@@ -29,28 +29,18 @@ COMPONENT_LICENSE= MIT
 COMPONENT_LICENSE_FILE= LICENSE
 
 TEST_TARGET= $(NO_TESTS)
+
+# golang downloads modules readonly
+clean::
+	$(CHMOD) -R +w $(BUILD_DIR)
+
 include $(WS_MAKE_RULES)/common.mk
 
 DATE=$(shell date -u +%Y-%m-%d-T%TZ)
 
-# Upstream now builds with Go modules (go.mod, no vendor directory), so the
-# GOPATH pointing into the source tree that older releases used is gone: the
-# module cache must stay in its default location to be reusable.
-#
-# The build PATH starts with /usr/gcc/$(GCC_VERSION)/bin, and that directory
-# contains the gccgo driver (self-report: "go version go1.18 gccgo"). It
-# shadows the real toolchain in /usr/bin/go and cannot parse go.mod of current
-# releases:
-#   go: errors parsing go.mod:
-#   .../go.mod:3: invalid go version '1.26.0': must match format 1.23
-#   .../go.mod:5: unknown block type: tool
-# The upstream Makefile uses GO?=go, so point it at the mediator link directly.
-# The rules run the build under env -i, so HOME (and therefore the default Go
-# module and build cache locations) is not inherited. Pass it through and name
-# the module cache explicitly, otherwise go refuses to resolve the modules:
-#   go: module cache not found: neither GOMODCACHE nor GOPATH is set
-COMPONENT_BUILD_ENV += HOME="$(HOME)"
-COMPONENT_BUILD_ENV += GOMODCACHE="$(HOME)/go/pkg/mod"
+COMPONENT_BUILD_ENV += GOCACHE="$(@D)/.gocache"
+COMPONENT_BUILD_ENV += GOPATH="$(@D)/.gopath"
+# The default gccgo is unable to build chezmoi so force golang
 COMPONENT_BUILD_ENV += GO=/usr/bin/go
 COMPONENT_BUILD_ENV += GOOS="illumos"
 COMPONENT_BUILD_ENV += PREFIX=/usr
@@ -58,8 +48,9 @@ COMPONENT_BUILD_ENV += VERSION="v$(COMPONENT_VERSION)"
 COMPONENT_BUILD_ENV += DATE="'$(DATE)'"
 COMPONENT_BUILD_ENV += BUILT_BY="oi-userland"
 
-COMPONENT_INSTALL_ENV += HOME="$(HOME)"
-COMPONENT_INSTALL_ENV += GOMODCACHE="$(HOME)/go/pkg/mod"
+COMPONENT_INSTALL_ENV += GOCACHE="$(@D)/.gocache"
+COMPONENT_INSTALL_ENV += GOPATH="$(@D)/.gopath"
+# The default gccgo is unable to build chezmoi so force golang
 COMPONENT_INSTALL_ENV += GO=/usr/bin/go
 COMPONENT_INSTALL_ENV += GOOS="illumos"
 COMPONENT_INSTALL_ENV += PREFIX=/usr
@@ -68,10 +59,7 @@ COMPONENT_INSTALL_ENV += DATE="'$(DATE)'"
 COMPONENT_INSTALL_ENV += BUILT_BY="oi-userland"
 
 # Go doesn't like symbolic links, so copy the source directory
-COMPONENT_COPY_ACTION= ( cp -rL $(SOURCE_DIR)/* $(@D) )
-
-# Upstream Makefile doesn't create PROTO_DIR
-COMPONENT_PRE_BUILD_ACTION= ( install -d "$(PROTO_DIR)/usr/bin" )
+CLONEY_MODE = copy
 
 # Build dependencies
 REQUIRED_PACKAGES += developer/golang
