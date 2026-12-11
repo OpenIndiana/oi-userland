@@ -1,0 +1,61 @@
+Containers with hardware encryption (internal SSD of Macs with a T2 chip,
+Apple silicon; NX_CRYPTO_SW not set in nx_flags) have a container keybag
+wrapped with a key that stays in the Secure Enclave. apfs-fuse refused the
+whole container ("Initialization of KeyManager failed"), so not even the
+unencrypted volumes could be mounted. Fail only on software-encrypted
+containers; on hardware-encrypted ones go on without the keybag, and say
+plainly that an encrypted volume there (FileVault on) can only be unlocked
+by macOS, instead of asking for a password that cannot work.
+
+Upstream report: https://github.com/sgan81/apfs-fuse/issues/133#issuecomment-7424501190
+
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsContainer.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsContainer.cpp
+@@ -186,8 +186,18 @@
+ 	{
+ 		if (!m_keymgr.Init(m_nx.nx_keylocker.pr_start_addr, m_nx.nx_keylocker.pr_block_count, m_nx.nx_uuid))
+ 		{
+-			std::cerr << "Initialization of KeyManager failed." << std::endl;
+-			return false;
++			// Without NX_CRYPTO_SW the container uses hardware
++			// encryption (Macs with a T2 chip, Apple silicon): its
++			// keybag is wrapped with a key that never leaves the
++			// Secure Enclave, so it cannot be read here.  Volumes
++			// that are not encrypted (FileVault off) do not need it.
++			if (m_nx.nx_flags & NX_CRYPTO_SW)
++			{
++				std::cerr << "Initialization of KeyManager failed." << std::endl;
++				return false;
++			}
++			if (g_debug & Dbg_Info)
++				std::cout << "Container keybag is hardware-protected; only unencrypted volumes can be mounted." << std::endl;
+ 		}
+ 	}
+ 
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsContainer.h.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsContainer.h
+@@ -54,6 +54,7 @@
+ 	bool GetVolumeKey(uint8_t *key, const apfs_uuid_t &vol_uuid, const char *password = nullptr);
+ 	bool GetPasswordHint(std::string &hint, const apfs_uuid_t &vol_uuid);
+ 	bool IsUnencrypted() const { return m_keymgr.IsUnencrypted(); }
++	bool HasKeybag() const { return m_keymgr.IsValid(); }
+ 
+ 	void dump(BlockDumper& bd);
+ 
+--- apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsVolume.cpp.orig
++++ apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3/ApfsLib/ApfsVolume.cpp
+@@ -75,6 +75,14 @@
+ 
+ 		std::cout << "Volume " << m_sb.apfs_volname << " is encrypted." << std::endl;
+ 
++		if (!m_container.HasKeybag())
++		{
++			std::cerr << "The volume key is protected by the Secure Enclave "
++				"(hardware encryption, Mac with T2 chip or Apple silicon): "
++				"only macOS on that Mac can unlock it." << std::endl;
++			return false;
++		}
++
+ 		if (!m_container.GetVolumeKey(vek, m_sb.apfs_vol_uuid))
+ 		{
+ 			if (m_container.GetPasswordHint(str, m_sb.apfs_vol_uuid))
