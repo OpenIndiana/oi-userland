@@ -14,7 +14,7 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		c_icap
-COMPONENT_VERSION=	0.6.5
+COMPONENT_VERSION=	0.6.6
 COMPONENT_SUMMARY=	Implementation of an ICAP server
 COMPONENT_DESCRIPTION=	c-icap is an implementation of an ICAP server. It can be \
 			used with HTTP proxies that support the ICAP protocol to \
@@ -23,7 +23,7 @@ COMPONENT_DESCRIPTION=	c-icap is an implementation of an ICAP server. It can be 
 			protocol. The open source Squid 3.x proxy server supports it. 
 COMPONENT_SRC=		c-icap-server-C_ICAP_$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	C_ICAP_$(COMPONENT_VERSION).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:6ac51b6dd39690a6ccc62e807f065e92131498687d4201a69ae9570b68bab1e5
+COMPONENT_ARCHIVE_HASH=	sha256:8b26659f490d0d96a0ba71edfc5df7d18a13540f90ac62ff579b70ee6088ce01
 COMPONENT_PROJECT_URL=	https://c-icap.sourceforge.net/
 COMPONENT_ARCHIVE_URL=	https://github.com/c-icap/c-icap-server/archive/refs/tags/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI= 	antivirus/$(COMPONENT_NAME)
@@ -36,14 +36,13 @@ include $(WS_MAKE_RULES)/common.mk
 
 CXXFLAGS += -std=c++11
 
-# Provide location for openssl 3.1 headers/libraries
+# Provide location for openssl 3 headers/libraries
 CFLAGS += -I$(OPENSSL_INCDIR)
 LDFLAGS  += -L$(OPENSSL_LIBDIR)
 
 COMPONENT_PREP_ACTION= ( cd $(@D) && PATH="$(PATH)" autoreconf -f -i -v -W all )
 
 CONFIGURE_OPTIONS += CPPFLAGS=-I/usr/include/openldap
-CONFIGURE_OPTIONS += --sysconfdir=$(ETCDIR)
 CONFIGURE_OPTIONS += --disable-dependency-tracking
 
 # Auto-generated dependencies
