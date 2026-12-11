@@ -21,6 +21,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			openssl
 COMPONENT_VERSION=		3.5.10
+COMPONENT_REVISION=		1
 COMPONENT_SUMMARY=		OpenSSL software library is a robust, commercial-grade, full-featured toolkit for general-purpose cryptography and secure communication
 COMPONENT_PROJECT_URL=		https://openssl-library.org/
 COMPONENT_SRC=			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -142,5 +143,6 @@ COMPONENT_TEST_TRANSFORMS += '-e "s/,  *[0-9]* wallclock.*//"'	# delete timings
 COMPONENT_TEST_TRANSFORMS += '-e "/^make\[/d"'			# delete make logs
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES += crypto/ca-certificates
 REQUIRED_PACKAGES += runtime/perl
 REQUIRED_PACKAGES += system/library
