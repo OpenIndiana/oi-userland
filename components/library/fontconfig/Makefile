@@ -20,12 +20,12 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		fontconfig
-COMPONENT_VERSION=	2.17.1
+COMPONENT_VERSION=	2.18.4
 COMPONENT_SUMMARY=	Fontconfig - Font configuration and customization library
 COMPONENT_PROJECT_URL=	https://www.freedesktop.org/wiki/Software/fontconfig
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:9f5cae93f4fffc1fbc05ae99cdfc708cd60dfd6612ffc0512827025c026fa541
+COMPONENT_ARCHIVE_HASH= sha256:95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
 COMPONENT_ARCHIVE_URL= 	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		system/library/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION= System/Libraries
