@@ -13,6 +13,7 @@ test_set_match_multiple (test_database.DataFilesTestCase.test_set_match_multiple
 test_simple_glob (test_database.DataFilesTestCase.test_simple_glob) ... ok
 test_dependent_dists (test_database.DepGraphTestCase.test_dependent_dists) ... ok
 test_dependent_dists_egg (test_database.DepGraphTestCase.test_dependent_dists_egg) ... ok
+test_dependent_dists_no_duplicates (test_database.DepGraphTestCase.test_dependent_dists_no_duplicates) ... ok
 test_graph_bad_version_to_dot (test_database.DepGraphTestCase.test_graph_bad_version_to_dot) ... ok
 test_graph_disconnected_to_dot (test_database.DepGraphTestCase.test_graph_disconnected_to_dot) ... ok
 test_graph_to_dot (test_database.DepGraphTestCase.test_graph_to_dot) ... ok
@@ -21,12 +22,20 @@ test_make_graph_egg (test_database.DepGraphTestCase.test_make_graph_egg) ... ok
 test_repr (test_database.DepGraphTestCase.test_repr) ... ok
 test_required_dists (test_database.DepGraphTestCase.test_required_dists) ... ok
 test_byte_compile (test_util.FileOpsTestCase.test_byte_compile) ... ok
+test_byte_compile_current_cache (test_util.FileOpsTestCase.test_byte_compile_current_cache) ... ok
+test_byte_compile_dry_run (test_util.FileOpsTestCase.test_byte_compile_dry_run) ... ok
+test_byte_compile_hashed_invalidation (test_util.FileOpsTestCase.test_byte_compile_hashed_invalidation) ... ok
+test_byte_compile_optimization (test_util.FileOpsTestCase.test_byte_compile_optimization) ... ok
 test_commit (test_util.FileOpsTestCase.test_commit) ... ok
 test_copy_check (test_util.FileOpsTestCase.test_copy_check) ... ok
 test_ensure_dir (test_util.FileOpsTestCase.test_ensure_dir) ... ok
 test_ensure_removed (test_util.FileOpsTestCase.test_ensure_removed) ... ok
+test_ensure_removed_dangling_symlink (test_util.FileOpsTestCase.test_ensure_removed_dangling_symlink) ... ok
+test_ensure_removed_directory_symlink (test_util.FileOpsTestCase.test_ensure_removed_directory_symlink) ... ok
 test_is_writable (test_util.FileOpsTestCase.test_is_writable) ... ok
 test_rollback (test_util.FileOpsTestCase.test_rollback) ... ok
+test_iterator_dangling_symlink (test_resources.FileResourceIterationTestCase.test_iterator_dangling_symlink) ... ok
+test_iterator_disappearing_child (test_resources.FileResourceIterationTestCase.test_iterator_disappearing_child) ... ok
 test_bytes_path (test_resources.FileResourceTestCase.test_bytes_path) ... skipped 'This test on Python 2 only'
 test_contents (test_resources.FileResourceTestCase.test_contents) ... ok
 test_existing_resource (test_resources.FileResourceTestCase.test_existing_resource) ... ok
@@ -34,13 +43,16 @@ test_iterator (test_resources.FileResourceTestCase.test_iterator) ... ok
 test_nested (test_resources.FileResourceTestCase.test_nested) ... ok
 test_nonexistent_resource (test_resources.FileResourceTestCase.test_nonexistent_resource) ... ok
 test_root_resources (test_resources.FileResourceTestCase.test_root_resources) ... ok
+test_exports_name_case (test_util.GlobTestCase.test_exports_name_case) ... ok
 test_get_extras (test_util.GlobTestCase.test_get_extras) ... ok
 test_glob_all (test_util.GlobTestCase.test_glob_all) ... ok
 test_glob_set_head (test_util.GlobTestCase.test_glob_set_head) ... ok
 test_glob_set_middle (test_util.GlobTestCase.test_glob_set_middle) ... ok
 test_glob_set_tail (test_util.GlobTestCase.test_glob_set_tail) ... ok
 test_invalid_glob_pattern (test_util.GlobTestCase.test_invalid_glob_pattern) ... ok
+test_parse_epoch_requirement (test_util.GlobTestCase.test_parse_epoch_requirement) ... ok
 test_parse_requirement (test_util.GlobTestCase.test_parse_requirement) ... ok
+test_recursive_glob_after_wildcard (test_util.GlobTestCase.test_recursive_glob_after_wildcard) ... ok
 test_recursive_glob_head (test_util.GlobTestCase.test_recursive_glob_head) ... ok
 test_recursive_glob_middle (test_util.GlobTestCase.test_recursive_glob_middle) ... ok
 test_recursive_glob_tail (test_util.GlobTestCase.test_recursive_glob_tail) ... ok
@@ -58,6 +70,7 @@ test_check_version (test_metadata.LegacyMetadataTestCase.test_check_version) ...
 test_check_version_strict (test_metadata.LegacyMetadataTestCase.test_check_version_strict) ... ok
 test_description (test_metadata.LegacyMetadataTestCase.test_description) ... ok
 test_description_folding (test_metadata.LegacyMetadataTestCase.test_description_folding) ... ok
+test_empty_keywords_and_platform (test_metadata.LegacyMetadataTestCase.test_empty_keywords_and_platform) ... ok
 test_fields (test_metadata.LegacyMetadataTestCase.test_fields) ... ok
 test_fullname (test_metadata.LegacyMetadataTestCase.test_fullname) ... ok
 test_instantiation (test_metadata.LegacyMetadataTestCase.test_instantiation) ... ok
@@ -75,6 +88,7 @@ test_absolute (test_version.LegacyVersionTestCase.test_absolute) ... ok
 test_equality (test_version.LegacyVersionTestCase.test_equality) ... ok
 test_ordering (test_version.LegacyVersionTestCase.test_ordering) ... ok
 test_prereleases (test_version.LegacyVersionTestCase.test_prereleases) ... ok
+test_scheme_suggestions (test_version.LegacyVersionTestCase.test_scheme_suggestions) ... ok
 test_aggregation (test_locators.LocatorTestCase.test_aggregation) ... ok
 test_all_versions (test_locators.LocatorTestCase.test_all_versions) ... ok
 test_decompression_limit (test_locators.LocatorTestCase.test_decompression_limit)
@@ -93,6 +107,9 @@ test_scraper (test_locators.LocatorTestCase.test_scraper) ... ok
 test_unicode_project_name (test_locators.LocatorTestCase.test_unicode_project_name) ... ok
 test_url_preference (test_locators.LocatorTestCase.test_url_preference) ... ok
 test_xmlrpc (test_locators.LocatorTestCase.test_xmlrpc) ... skipped 'PyPI XML-RPC not available'
+test_findall_file_symlinks (test_manifest.ManifestSymlinkTestCase.test_findall_file_symlinks) ... ok
+test_findall_skips_directory_and_broken_symlinks (test_manifest.ManifestSymlinkTestCase.test_findall_skips_directory_and_broken_symlinks) ... ok
+test_include_file_symlink (test_manifest.ManifestSymlinkTestCase.test_include_file_symlink) ... ok
 test_add (test_manifest.ManifestTestCase.test_add) ... ok
 test_add_many (test_manifest.ManifestTestCase.test_add_many) ... ok
 test_clear (test_manifest.ManifestTestCase.test_clear) ... ok
@@ -119,11 +136,17 @@ test_compatible_normalized_release (test_markers.MarkersTestCase.test_compatible
 test_compatible_precision (test_markers.MarkersTestCase.test_compatible_precision) ... ok
 test_compatible_prerelease (test_markers.MarkersTestCase.test_compatible_prerelease) ... ok
 test_compatible_reversed_operands (test_markers.MarkersTestCase.test_compatible_reversed_operands) ... ok
+test_implementation_version_comparisons (test_markers.MarkersTestCase.test_implementation_version_comparisons) ... ok
 test_interpret (test_markers.MarkersTestCase.test_interpret) ... ok
+test_nested_parentheses (test_markers.MarkersTestCase.test_nested_parentheses) ... ok
 test_other_version_operators_keep_legacy_labels (test_markers.MarkersTestCase.test_other_version_operators_keep_legacy_labels) ... ok
+test_unterminated_parentheses (test_markers.MarkersTestCase.test_unterminated_parentheses) ... ok
+test_variable_or_string_alone_is_not_a_marker (test_markers.MarkersTestCase.test_variable_or_string_alone_is_not_a_marker) ... ok
+test_wildcard_equality (test_markers.MarkersTestCase.test_wildcard_equality) ... ok
 test_add_requirements (test_metadata.MetadataTestCase.test_add_requirements) ... ok
 test_init (test_metadata.MetadataTestCase.test_init)
 Test initialisation ... ok
+test_legacy_keywords_conversion (test_metadata.MetadataTestCase.test_legacy_keywords_conversion) ... ok
 test_requirements (test_metadata.MetadataTestCase.test_requirements) ... ok
 test_urls_are_independent_dictionaries (test_metadata.MetadataTestCase.test_urls_are_independent_dictionaries) ... ok
 test_urls_json_metadata (test_metadata.MetadataTestCase.test_urls_json_metadata) ... ok
@@ -181,14 +204,17 @@ test_exports_iteration (test_database.TestDatabase.test_exports_iteration) ... o
 test_get_distribution (test_database.TestDatabase.test_get_distribution) ... ok
 test_get_distributions (test_database.TestDatabase.test_get_distributions) ... ok
 test_modules (test_database.TestDatabase.test_modules) ... ok
+test_modules_from_egg_info_dir (test_database.TestDatabase.test_modules_from_egg_info_dir) ... ok
 test_provides (test_database.TestDatabase.test_provides) ... ok
 test_read_exports (test_database.TestDatabase.test_read_exports) ... ok
 test_yield_distribution (test_database.TestDatabase.test_yield_distribution) ... ok
 test_check_installed_files (test_database.TestDistribution.test_check_installed_files) ... ok
+test_check_installed_files_other_hasher (test_database.TestDistribution.test_check_installed_files_other_hasher) ... ok
 test_comparison (test_database.TestDistribution.test_comparison) ... ok
 test_get_distinfo_file (test_database.TestDistribution.test_get_distinfo_file) ... ok
 test_get_resources_path (test_database.TestDistribution.test_get_resources_path) ... ok
 test_hash (test_database.TestDistribution.test_hash) ... ok
+test_hash_with_explicit_hasher (test_database.TestDistribution.test_hash_with_explicit_hasher) ... ok
 test_instantiation (test_database.TestDistribution.test_instantiation) ... ok
 test_list_distinfo_files (test_database.TestDistribution.test_list_distinfo_files) ... ok
 test_list_installed_files (test_database.TestDistribution.test_list_installed_files) ... ok
@@ -230,20 +256,30 @@ test_basic_versions (test_version.VersionTestCase.test_basic_versions) ... ok
 test_comparison (test_version.VersionTestCase.test_comparison) ... ok
 test_comparison_operators (test_version.VersionTestCase.test_comparison_operators) ... ok
 test_comparison_pep440 (test_version.VersionTestCase.test_comparison_pep440) ... ok
+test_development_release_number_separators (test_version.VersionTestCase.test_development_release_number_separators) ... ok
+test_development_release_separator_combinations (test_version.VersionTestCase.test_development_release_separator_combinations) ... ok
+test_development_release_separators_with_implicit_number (test_version.VersionTestCase.test_development_release_separators_with_implicit_number) ... ok
 test_epoch_prerelease_detection (test_version.VersionTestCase.test_epoch_prerelease_detection) ... ok
+test_epoch_requirement_matcher (test_version.VersionTestCase.test_epoch_requirement_matcher) ... ok
 test_equivalent_versions (test_version.VersionTestCase.test_equivalent_versions) ... ok
+test_exact_version_with_prefix (test_version.VersionTestCase.test_exact_version_with_prefix) ... ok
 test_fix_200 (test_version.VersionTestCase.test_fix_200) ... ok
 test_hash (test_version.VersionTestCase.test_hash) ... ok
 test_huge_version (test_version.VersionTestCase.test_huge_version) ... ok
 test_implicit_suffix_numbers (test_version.VersionTestCase.test_implicit_suffix_numbers) ... ok
+test_invalid_development_release_number_separators (test_version.VersionTestCase.test_invalid_development_release_number_separators) ... ok
 test_local_segment_order (test_version.VersionTestCase.test_local_segment_order) ... ok
+test_many_trailing_zeros_parses_in_linear_time (test_version.VersionTestCase.test_many_trailing_zeros_parses_in_linear_time) ... ok
 test_matcher (test_version.VersionTestCase.test_matcher) ... ok
 test_matcher_arbitrary_equality (test_version.VersionTestCase.test_matcher_arbitrary_equality) ... ok
 test_matcher_equality_and_hash (test_version.VersionTestCase.test_matcher_equality_and_hash) ... ok
+test_matcher_exclusive_ordered_comparison (test_version.VersionTestCase.test_matcher_exclusive_ordered_comparison) ... ok
+test_matcher_exclusive_ordered_comparison_matrix (test_version.VersionTestCase.test_matcher_exclusive_ordered_comparison_matrix) ... ok
 test_matcher_invalid_requirements (test_version.VersionTestCase.test_matcher_invalid_requirements) ... ok
 test_matcher_local (test_version.VersionTestCase.test_matcher_local) ... ok
 test_matcher_local_constraints (test_version.VersionTestCase.test_matcher_local_constraints) ... ok
 test_matcher_name (test_version.VersionTestCase.test_matcher_name) ... ok
+test_matcher_prefix_release (test_version.VersionTestCase.test_matcher_prefix_release) ... ok
 test_matcher_requires_version_class_and_operator (test_version.VersionTestCase.test_matcher_requires_version_class_and_operator) ... ok
 test_matcher_single_component_compatible_release (test_version.VersionTestCase.test_matcher_single_component_compatible_release) ... ok
 test_non_ascii_version_components (test_version.VersionTestCase.test_non_ascii_version_components) ... ok
@@ -264,6 +300,7 @@ test_build_and_install_pure (test_wheel.WheelTestCase.test_build_and_install_pur
 test_build_and_install_scripts (test_wheel.WheelTestCase.test_build_and_install_scripts) ... skipped 'The test distribution is not 3.x compatible'
 test_build_tags (test_wheel.WheelTestCase.test_build_tags) ... ok
 test_compatible_tags (test_wheel.WheelTestCase.test_compatible_tags) ... ok
+test_compatible_tags_earlier_macos (test_wheel.WheelTestCase.test_compatible_tags_earlier_macos) ... skipped 'macOS only'
 test_custom_executable (test_wheel.WheelTestCase.test_custom_executable) ... ok
 test_info (test_wheel.WheelTestCase.test_info) ... ok
 test_invalid (test_wheel.WheelTestCase.test_invalid) ... ok
@@ -280,18 +317,24 @@ test_valid_filename (test_wheel.WheelTestCase.test_valid_filename) ... ok
 test_valid_name (test_wheel.WheelTestCase.test_valid_name) ... ok
 test_verify (test_wheel.WheelTestCase.test_verify) ... ok
 test_version_incompatibility (test_wheel.WheelTestCase.test_version_incompatibility) ... ok
+test_wheel_update_path_escape (test_wheel.WheelTestCase.test_wheel_update_path_escape) ... ok
 test_contents (test_resources.ZipResourceTestCase.test_contents) ... ok
 test_dir_in_zip (test_resources.ZipResourceTestCase.test_dir_in_zip) ... ok
+test_directory_boundaries (test_resources.ZipResourceTestCase.test_directory_boundaries) ... ok
+test_directory_prefix (test_resources.ZipResourceTestCase.test_directory_prefix) ... ok
+test_empty_directories (test_resources.ZipResourceTestCase.test_empty_directories) ... ok
+test_empty_directories_with_separator (test_resources.ZipResourceTestCase.test_empty_directories_with_separator) ... ok
 test_existing_resource (test_resources.ZipResourceTestCase.test_existing_resource) ... ok
 test_finder_for_path (test_resources.ZipResourceTestCase.test_finder_for_path) ... ok
 test_iterator (test_resources.ZipResourceTestCase.test_iterator) ... ok
+test_iterator_with_empty_directories (test_resources.ZipResourceTestCase.test_iterator_with_empty_directories) ... ok
 test_non_package (test_resources.ZipResourceTestCase.test_non_package) ... ok
 test_nonexistent_resource (test_resources.ZipResourceTestCase.test_nonexistent_resource) ... ok
 test_root_resources (test_resources.ZipResourceTestCase.test_root_resources) ... ok
 
 ----------------------------------------------------------------------
-Ran 282 tests
+Ran 325 tests
 
-OK (skipped=28)
+OK (skipped=29)
   py$(PYV): OK
   congratulations :)
