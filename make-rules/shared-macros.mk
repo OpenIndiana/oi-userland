@@ -221,7 +221,8 @@ endif
 #
 
 # This is the default version of Python
-PYTHON_VERSION = 3.9
+PYTHON_DEFAULT = 3.9
+PYTHON_VERSION ?= $(PYTHON_DEFAULT)
 
 # List of all Python versions we fully support (i.e. build Python modules for).
 # The list should always be in ascending order (newest version last).
@@ -244,6 +245,7 @@ PYTHON_VERSIONS_OBSOLETING = 3.7
 
 # Python definitions
 PYTHON = /usr/bin/python$(PYTHON_VERSION)
+PYTHON.default = /usr/bin/python$(PYTHON_DEFAULT)
 TOX = /usr/bin/tox-$(PYTHON_VERSION)
 
 # The default is site-packages, but that directory belongs to the end-user.

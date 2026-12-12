@@ -505,7 +505,7 @@ $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
 		| while read f ; do \
 			r="$$($(REALPATH) -mLs --relative-to=. "$$f")" ; \
 			[ "$$f" == "$$r" ] && continue ; \
-			f=$$($(PYTHON) -c "import re; print(re.escape(\"$$f\"))") ; \
+			f=$$($(PYTHON.default) -c "import re; print(re.escape(\"$$f\"))") ; \
 			printf '<transform depend type=require pkg.debug.depend.type=link \\\n' ; \
 			printf '    pkg.debug.depend.file=%s$$ -> \\\n' "$$f" ; \
 			printf '    edit pkg.debug.depend.file ^.*$$ %s >\n' "$$r" ; \
@@ -524,7 +524,7 @@ $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
 			done ; \
 		done \
 		| $(SORT) -u \
-		| $(PYTHON) -c 'import re,sys; [print(re.escape(s.rstrip("\n"))) for s in sys.stdin]' \
+		| $(PYTHON.default) -c 'import re,sys; [print(re.escape(s.rstrip("\n"))) for s in sys.stdin]' \
 		| while read -r d ; do \
 			printf '<transform depend type=require pkg.debug.depend.type=link \\\n' ; \
 			printf '    pkg.debug.depend.file=%s$$ -> drop >\n' "$${d#/}" ; \
