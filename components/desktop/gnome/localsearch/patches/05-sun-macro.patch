@@ -1,0 +1,40 @@
+Do not name a variable "sun".
+
+gcc on illumos (and Solaris) predefines the macro "sun" to 1 in the GNU C
+modes, so the union member "sun" in tracker_systemd_notify() becomes the
+number 1 and the file does not compile.  Rename the member to "un".
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/718).
+
+--- localsearch-3.12.0/src/common/tracker-systemd.c.orig
++++ localsearch-3.12.0/src/common/tracker-systemd.c
+@@ -27,9 +27,9 @@
+ tracker_systemd_notify (const char *message) {
+ 	union sockaddr_union {
+ 		struct sockaddr sa;
+-		struct sockaddr_un sun;
++		struct sockaddr_un un;
+ 	} socket_addr = {
+-		.sun.sun_family = AF_UNIX,
++		.un.sun_family = AF_UNIX,
+ 	};
+ 	size_t path_length, message_length;
+ 	g_autofd int fd = -1;
+@@ -54,14 +54,14 @@
+ 
+ 	path_length = strlen (socket_path);
+ 	/* Ensure there is room for NUL byte */
+-	if (path_length >= sizeof (socket_addr.sun.sun_path))
++	if (path_length >= sizeof (socket_addr.un.sun_path))
+ 		return -E2BIG;
+ 
+-	memcpy (socket_addr.sun.sun_path, socket_path, path_length);
++	memcpy (socket_addr.un.sun_path, socket_path, path_length);
+ 
+ 	/* Support for abstract socket */
+-	if (socket_addr.sun.sun_path[0] == '@')
+-		socket_addr.sun.sun_path[0] = 0;
++	if (socket_addr.un.sun_path[0] == '@')
++		socket_addr.un.sun_path[0] = 0;
+ 
+ 	fd = socket (AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+ 	if (fd < 0)

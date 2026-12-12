@@ -1,0 +1,48 @@
+Build without struct tm member tm_gmtoff.
+
+tracker_date_format_to_iso8601() takes the zone offset of a parsed %z/%Z
+date from tm_gmtoff, a BSD/glibc extension that illumos does not have, so
+the extractor utilities do not compile.  Check for the member; without it
+use the local zone: the illumos strptime() converts a time with a zone to
+local time.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/718).
+
+--- localsearch-3.12.0/meson.build.orig
++++ localsearch-3.12.0/meson.build
+@@ -312,6 +312,7 @@
+ conf.set('HAVE_POSIX_FADVISE', cc.has_function('posix_fadvise', prefix : '#include <fcntl.h>'))
+ conf.set('HAVE_STATVFS64', cc.has_header_symbol('sys/statvfs.h', 'statvfs64', args: '-D_LARGEFILE64_SOURCE'))
+ conf.set('HAVE_STRNLEN', cc.has_function('strnlen', prefix : '#include <string.h>'))
++conf.set('HAVE_TM_GMTOFF', cc.has_member('struct tm', 'tm_gmtoff', prefix : '#include <time.h>'))
+ conf.set('HAVE_MEMFD_CREATE', cc.has_function('memfd_create', prefix : '#define _GNU_SOURCE\n#include <sys/mman.h>'))
+ conf.set('HAVE_LANDLOCK', have_landlock)
+ 
+--- localsearch-3.12.0/config-miners.h.meson.in.orig
++++ localsearch-3.12.0/config-miners.h.meson.in
+@@ -59,6 +59,9 @@
+ /* Define to 1 if you have the `strnlen' function. */
+ #mesondefine HAVE_STRNLEN
+ 
++/* Define if struct tm has a tm_gmtoff member */
++#mesondefine HAVE_TM_GMTOFF
++
+ /* Define to 1 if you have the `memfd_create' function. */
+ #mesondefine HAVE_MEMFD_CREATE
+ 
+--- localsearch-3.12.0/src/extractor/utils/tracker-utils.c.orig
++++ localsearch-3.12.0/src/extractor/utils/tracker-utils.c
+@@ -467,7 +467,14 @@
+ 	else if (!strstr (format, "%z") && !strstr (format, "%Z"))
+ 		tz = g_time_zone_new_local ();
+ 	else
++#ifdef HAVE_TM_GMTOFF
+ 		tz = g_time_zone_new_offset (date_tm.tm_gmtoff);
++#else
++		/* Without tm_gmtoff (illumos), strptime() converts a time
++		 * with a %z or %Z zone to local time.
++		 */
++		tz = g_time_zone_new_local ();
++#endif
+ 
+ 	date_time = g_date_time_new (tz,
+ 	                             date_tm.tm_year + 1900,

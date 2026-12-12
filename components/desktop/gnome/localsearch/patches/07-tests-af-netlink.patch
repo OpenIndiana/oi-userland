@@ -1,0 +1,21 @@
+Tests: try AF_NETLINK sockets only where they exist.
+
+The net-access extractor module of the sandbox tests checks that it cannot
+open sockets, AF_NETLINK ones included.  Netlink is Linux only; on illumos
+the module does not compile.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/717).
+
+--- localsearch-3.12.0/tests/functional-tests/test-extractor-modules/malice/net-access/net-access.c.orig
++++ localsearch-3.12.0/tests/functional-tests/test-extractor-modules/malice/net-access/net-access.c
+@@ -35,9 +35,11 @@
+ 	if (fd >= 0)
+ 		goto fail;
+ 
++#ifdef AF_NETLINK
+ 	fd = socket(AF_NETLINK, SOCK_STREAM, 0);
+ 	if (fd >= 0)
+ 		goto fail;
++#endif
+ 
+ 	return TRUE;
+ 

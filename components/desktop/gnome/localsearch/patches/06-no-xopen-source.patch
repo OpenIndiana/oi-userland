@@ -1,0 +1,33 @@
+Do not restrict the namespace with _XOPEN_SOURCE.
+
+tracker-utils.c and the extractor's tracker-main.c define _XOPEN_SOURCE
+without a value, which requests X/Open Issue 3 (XPG3); tracker-utils.c adds
+_XOPEN_SOURCE_EXTENDED for XPG4v2.  The illumos headers honour that and hide
+what the files use beyond it: getline() and strtok_r() in tracker-utils.c,
+struct timeval (needed by <sys/resource.h>) in tracker-main.c.  On glibc
+the project-wide -D_GNU_SOURCE (tracker_c_args) exposes everything anyway,
+strptime() included, so the defines have no effect there.  Drop them.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/718).
+
+--- localsearch-3.12.0/src/extractor/utils/tracker-utils.c.orig
++++ localsearch-3.12.0/src/extractor/utils/tracker-utils.c
+@@ -19,9 +19,6 @@
+ 
+ #include "config-miners.h"
+ 
+-#define _XOPEN_SOURCE
+-#define _XOPEN_SOURCE_EXTENDED 1	/* strptime is XPG4v2 */
+-
+ #include <time.h>
+ #include <string.h>
+ #include <stdio.h>
+--- localsearch-3.12.0/src/extractor/tracker-main.c.orig
++++ localsearch-3.12.0/src/extractor/tracker-main.c
+@@ -20,7 +20,6 @@
+ 
+ #include "config-miners.h"
+ 
+-#define _XOPEN_SOURCE
+ #include <time.h>
+ #include <stdlib.h>
+ #include <locale.h>
