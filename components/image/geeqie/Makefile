@@ -18,13 +18,12 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		geeqie
-COMPONENT_VERSION=	2.9
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	3.6
 COMPONENT_SUMMARY=	Geeqie is a lightweight image viewer and organizer
 COMPONENT_PROJECT_URL=	https://www.geeqie.org/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:5f0214778112da6daf3736a6ea04c10b093ea339dcc54676435a097ef8dfcd2d
+COMPONENT_ARCHIVE_HASH=	sha256:55a8cb2b528483be4b03501b31372c62c67701e64bdf401bfff6bba56e97fb71
 COMPONENT_ARCHIVE_URL=	https://github.com/BestImageViewer/$(COMPONENT_NAME)/releases/download/v$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         image/viewer/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=	Applications/Graphics and Imaging
@@ -38,8 +37,9 @@ PATH= $(PATH.gnu)
 CFLAGS += $(XPG6MODE)
 LDFLAGS += -lm -lsocket -lnsl
 
-# libheic is in encumbered
+# libheic, libavformat and libavutil are in encumbered
 CONFIGURE_OPTIONS += -Dheif=disabled
+CONFIGURE_OPTIONS += -Dvideometadata=disabled
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
@@ -51,12 +51,9 @@ REQUIRED_PACKAGES += image/library/libraw
 REQUIRED_PACKAGES += image/library/libtiff
 REQUIRED_PACKAGES += image/library/openjpeg
 REQUIRED_PACKAGES += library/desktop/cairo
-REQUIRED_PACKAGES += library/desktop/clutter
-REQUIRED_PACKAGES += library/desktop/clutter/clutter-gtk
 REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
-REQUIRED_PACKAGES += library/desktop/gspell-3
-REQUIRED_PACKAGES += library/desktop/gtk3
-REQUIRED_PACKAGES += library/desktop/libchamplain
+REQUIRED_PACKAGES += library/desktop/graphene
+REQUIRED_PACKAGES += library/desktop/gtk4
 REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/imath
