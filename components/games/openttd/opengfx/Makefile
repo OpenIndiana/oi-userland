@@ -12,33 +12,39 @@
 # Copyright 2016 Jim Klimov <jimklimov@gmail.com>
 #
 
+BUILD_STYLE=	archive
+BUILD_BITS=	NO_ARCH
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		opengfx
-COMPONENT_VERSION=	0.5.2
-COMPONENT_PROJECT_URL=	http://dev.openttdcoop.org/projects/$(COMPONENT_NAME)
+COMPONENT_VERSION=	8.0
+COMPONENT_PROJECT_URL=	https://github.com/OpenTTD/OpenGFX
 COMPONENT_FMRI=		games/openttd/$(COMPONENT_NAME)
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-all.zip
 COMPONENT_ARCHIVE_HASH=	\
-	sha256:19be61f1cb04cbb3cb9602f0b8eb6e6f56ecbefbfdd6e0e03f9579e5a5c1cbc8
-#COMPONENT_ARCHIVE_URL=	https://binaries.openttd.org/extra/$(COMPONENT_NAME)/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_URL=	https://proxy.binaries.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+	sha256:43a0c1dabf39cb865394f3a6cc36d4da5c10ecfaaf55652043104806810903be
+COMPONENT_ARCHIVE_URL=	https://cdn.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_LICENSE=	GPL-2.0-only
+COMPONENT_LICENSE_FILE=	license.txt
 COMPONENT_SUMMARY=	Opensource graphics set for OpenTTD
-COMPONENT_CLASSIFICATION="Applications/Games"
+COMPONENT_CLASSIFICATION=	Applications/Games
 
-CONFIGURE_DEFAULT_DIRS=no
-CONFIGURE_PREFIX=/usr
+TEST_TARGET=	$(NO_TESTS)
+include $(WS_MAKE_RULES)/common.mk
 
-include $(WS_TOP)/make-rules/prep.mk
-include $(WS_TOP)/make-rules/ips.mk
+# The release zip holds a single tar with the base set files.
+COMPONENT_POST_UNPACK_ACTION += \
+	$(GTAR) -C $(COMPONENT_DIR) -xf $(COMPONENT_DIR)/$(COMPONENT_SRC).tar ; \
+	$(RM) $(COMPONENT_DIR)/$(COMPONENT_SRC).tar ;
 
-OPENTTD_SHARE_DIR=$(CONFIGURE_PREFIX)/share/openttd
-PKG_OPTIONS +=	-D OPENTTD_SHARE_DIR="$(OPENTTD_SHARE_DIR)"
-PKG_OPTIONS +=	-D COMPONENT_SRC="$(COMPONENT_SRC)"
+# OpenTTD finds base sets in its global data directory.
+OPENTTD_BASESET_DIR=	$(PROTOUSRSHAREDIR)/openttd/baseset/$(COMPONENT_SRC)
 
-COMPONENT_POST_UNPACK_ACTION = \
-	( cd $(COMPONENT_DIR) && tar xf - < $(COMPONENT_SRC).tar && rm $(COMPONENT_SRC).tar )
+build:	prep
 
-build: prep
 install: build
+	$(MKDIR) $(OPENTTD_BASESET_DIR)
+	$(CP) $(SOURCE_DIR)/* $(OPENTTD_BASESET_DIR)
+
+# Auto-generated dependencies
