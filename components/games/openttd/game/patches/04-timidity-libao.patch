@@ -1,0 +1,16 @@
+Let timidity play through libao (-OO), which uses PulseAudio, instead of its
+default OSS /dev/dsp. On machines with more than one audio device /dev/dsp
+can be a device without speakers (e.g. HDMI audio), and the music is silent.
+Not submitted upstream: OpenTTD does not accept AI-written contributions (CONTRIBUTING.md, Use of AI)
+
+--- openttd-15.3/src/music/extmidi.cpp.orig
++++ openttd-15.3/src/music/extmidi.cpp
+@@ -30,7 +30,7 @@
+ 
+ #ifndef EXTERNAL_PLAYER
+ /** The default external midi player. */
+-#define EXTERNAL_PLAYER "timidity"
++#define EXTERNAL_PLAYER "timidity -OO"
+ #endif
+ 
+ /** Factory for the midi player that uses external players. */
