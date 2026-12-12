@@ -1,5 +1,5 @@
---- trealla-3.8.1/GNUmakefile.orig	2026-08-26 08:43:20.000000000 +0200
-+++ trealla-3.8.1/GNUmakefile	2026-08-27 18:07:50.405853961 +0200
+--- trealla-4.1.2/GNUmakefile.orig
++++ trealla-4.1.2/GNUmakefile
 @@ -1,7 +1,7 @@
  # Installation paths
  .DEFAULT_GOAL := all
@@ -18,16 +18,16 @@
  QEMU_RISCV_CC ?= riscv64-unknown-elf-gcc
  QEMU_RISCV_AR ?= riscv64-unknown-elf-ar
  QEMU_RISCV_SIZE ?= riscv64-unknown-elf-size
-@@ -38,7 +38,7 @@
- GIT_VERSION := "$(shell git describe --abbrev=4 --dirty --always --tags)"
- COMPILER_IS_GCC := $(shell $(CC) --version | grep -E -o 'g?cc')
+@@ -85,7 +85,7 @@
+ endif
+ GIT_VERSION := "$(GIT_VERSION)"
  
 -CFLAGS = -MMD -MP -Isrc -I/usr/local/include -DVERSION='$(GIT_VERSION)' \
 +CFLAGS = -MMD -MP -Isrc \
  	-DDEFAULT_LIBRARY_PATH='"$(LIBDIR)/library"' \
  	-O3 $(OPT) \
  	-Wall -Wextra \
-@@ -70,7 +70,7 @@
+@@ -119,7 +119,7 @@
  CFLAGS += -DINDEX_PROFILE
  endif
  
@@ -36,8 +36,8 @@
  
  UNAME_S := $(shell uname -s)
  
-@@ -91,6 +91,12 @@
- LDFLAGS += -lnetwork
+@@ -160,6 +160,12 @@
+ TLS_KEG ?= $(OPENSSL)
  endif
  
 +ifeq ($(UNAME_S), SunOS)
@@ -47,9 +47,9 @@
 +endif
 +
  ifdef HOMEBREW_PREFIX
- LDFLAGS += -L$(HOMEBREW_PREFIX)/opt/libffi/lib -L$(HOMEBREW_PREFIX)/opt/openssl@3/lib
- CFLAGS += -I$(HOMEBREW_PREFIX)/opt/libffi/include -I$(HOMEBREW_PREFIX)/opt/openssl@3/include
-@@ -147,8 +153,8 @@
+ LDFLAGS += -L$(HOMEBREW_PREFIX)/opt/libffi/lib
+ CFLAGS += -I$(HOMEBREW_PREFIX)/opt/libffi/include
+@@ -222,8 +228,8 @@
  endif
  
  ifdef READLINE
@@ -60,7 +60,7 @@
  endif
  
  ifdef EDITLINE
-@@ -176,7 +182,7 @@
+@@ -251,7 +257,7 @@
  endif
  
  ifndef NOFFI
