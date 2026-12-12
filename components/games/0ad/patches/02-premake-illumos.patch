@@ -1,0 +1,112 @@
+Teach premake5.lua about the "solaris" target (premake's name for
+illumos): build with -fPIC and -z defs, set the runpath, use the solaris
+sysdep directory, link libsocket and libnsl, and build Atlas and Collada
+(with -DLINUX, as the bundled FCollada is built).
+
+Not submitted upstream yet.
+
+--- 0ad-0.28.0/build/premake/premake5.lua.orig
++++ 0ad-0.28.0/build/premake/premake5.lua
+@@ -383,6 +383,12 @@
+ 				if next(sanitizers) == nil then
+ 					linkoptions { "-Wl,--no-undefined", "-Wl,--as-needed", "-Wl,-z,relro" }
+ 				end
++			elseif os.istarget("solaris") then
++				-- the illumos link-editor knows neither --as-needed nor -z relro
++				buildoptions { "-fPIC" }
++				if next(sanitizers) == nil then
++					linkoptions { "-Wl,-z,defs" }
++				end
+ 			end
+ 
+ 			if arch == "x86" then
+@@ -456,7 +462,7 @@
+ 			defines { "INSTALLED_LIBDIR=" .. _OPTIONS["libdir"] }
+ 		end
+ 
+-		if os.istarget("linux") or os.istarget("bsd") then
++		if os.istarget("linux") or os.istarget("bsd") or os.istarget("solaris") then
+ 			-- To use our local shared libraries, they need to be found in the
+ 			-- runtime dynamic linker path. Add their path to -rpath.
+ 			if _OPTIONS["libdir"] then
+@@ -1011,6 +1017,7 @@
+ 		windows = { "lib/sysdep/os/win", "lib/sysdep/os/win/wposix", "lib/sysdep/os/win/whrt" },
+ 		macosx = { "lib/sysdep/os/osx", "lib/sysdep/os/unix" },
+ 		bsd = { "lib/sysdep/os/bsd", "lib/sysdep/os/unix", "lib/sysdep/os/unix/x" },
++		solaris = { "lib/sysdep/os/solaris", "lib/sysdep/os/unix" },
+ 	}
+ 	for i,v in pairs(sysdep_dirs[os.target()]) do
+ 		table.insert(source_dirs, v);
+@@ -1056,7 +1063,7 @@
+ 		files { glad_path.."src/gl.cpp" }
+ 		if os.istarget("windows") then
+ 			files { glad_path.."src/wgl.cpp" }
+-		elseif os.istarget("linux") or os.istarget("bsd") then
++		elseif os.istarget("linux") or os.istarget("bsd") or os.istarget("solaris") then
+ 			files { glad_path.."src/egl.cpp", glad_path.."src/glx.cpp" }
+ 		end
+ 	end
+@@ -1195,12 +1202,17 @@
+ 			architecture("x86_64")
+ 		end
+ 
+-	elseif os.istarget("linux") or os.istarget("bsd") then
++	elseif os.istarget("linux") or os.istarget("bsd") or os.istarget("solaris") then
+ 
+ 		if not _OPTIONS["android"] and not (os.getversion().description == "OpenBSD") then
+ 			links { "rt" }
+ 		end
+ 
++		if os.istarget("solaris") then
++			-- socket functions are in libsocket and libnsl on illumos
++			links { "socket", "nsl" }
++		end
++
+ 		if _OPTIONS["android"] then
+ 			-- NDK's STANDALONE-TOOLCHAIN.html says this is required
+ 			linkoptions { "-Wl,--fix-cortex-a8" }
+@@ -1283,7 +1295,7 @@
+ 		if _OPTIONS["macosx-version-min"] then
+ 			xcodebuildsettings { MACOSX_DEPLOYMENT_TARGET = _OPTIONS["macosx-version-min"] }
+ 		end
+-	elseif os.istarget("linux") or os.istarget("bsd") then
++	elseif os.istarget("linux") or os.istarget("bsd") or os.istarget("solaris") then
+ 		if os.getversion().description == "FreeBSD" then
+ 			buildoptions { "-fPIC" }
+ 			linkoptions { "-fPIC" }
+@@ -1467,6 +1479,15 @@
+ 
+ 		linkoptions { "-rdynamic" }
+ 
++	elseif os.istarget("solaris") then
++		-- the bundled FCollada is built with -DLINUX on every non-Darwin
++		-- system, and its headers need the same define
++		defines { "LINUX" }
++
++		buildoptions { "-fno-strict-aliasing" }
++
++		linkoptions { "-rdynamic" }
++
+ 	elseif os.istarget("macosx") then
+ 		-- define MACOS-something?
+ 
+@@ -1599,7 +1620,7 @@
+ 			architecture("x86_64")
+ 		end
+ 
+-	elseif os.istarget("linux") or os.istarget("bsd") then
++	elseif os.istarget("linux") or os.istarget("bsd") or os.istarget("solaris") then
+ 
+ 		if link_execinfo then
+ 			links {
+@@ -1609,6 +1630,10 @@
+ 		if not _OPTIONS["android"] and not (os.getversion().description == "OpenBSD") then
+ 			links { "rt" }
+ 		end
++		if os.istarget("solaris") then
++			-- socket functions are in libsocket and libnsl on illumos
++			links { "socket", "nsl" }
++		end
+ 
+ 		if _OPTIONS["android"] then
+ 			-- NDK's STANDALONE-TOOLCHAIN.html says this is required

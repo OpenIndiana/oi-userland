@@ -1,0 +1,37 @@
+Follow window resizes in fullscreen mode.
+
+With GNOME on X11 (and XWayland), mutter first fits the new window below the
+top bar and only then makes it fullscreen. SetVideoMode() reads the window
+size in between (e.g. 3072x1846 instead of 3072x1920), and ResizeWindow()
+ignored the following SDL_WINDOWEVENT_RESIZED in fullscreen. The renderer
+and the GUI kept the smaller height, so the picture was drawn offset from the
+mouse coordinates: one had to point above a button to click it.
+
+Backport of upstream commit 1ba396cc878839dd9317966e1733010b101bf22c
+("Fix cursor offset in fullscreen on Wayland", PR #9335, fixes #6909),
+adapted to the 0.28.0 resize handling.
+
+Upstream: https://gitea.wildfiregames.com/0ad/0ad/pulls/9335
+--- 0ad-0.28.0/source/ps/VideoMode.cpp.orig
++++ 0ad-0.28.0/source/ps/VideoMode.cpp
+@@ -699,9 +699,19 @@
+ {
+ 	ENSURE(m_IsInitialised);
+ 
+-	// Ignore if not windowed
+ 	if (m_IsFullscreen)
++	{
++		// The window manager may resize a fullscreen window after
++		// SetVideoMode read its size (GNOME on X11 first fits it below the
++		// top bar). Follow the resize, or the renderer keeps the old height
++		// and the picture is offset from the cursor.
++		if (w == m_CurrentW && h == m_CurrentH)
++			return true;
++		m_CurrentW = w;
++		m_CurrentH = h;
++		UpdateRenderer(w, h);
+ 		return true;
++	}
+ 
+ 	// Ignore if the size hasn't changed
+ 	if (w == m_WindowedW && h == m_WindowedH)
