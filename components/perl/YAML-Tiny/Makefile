@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		YAML-Tiny
-HUMAN_VERSION =			1.77
+HUMAN_VERSION =			1.78
 COMPONENT_SUMMARY =		Read/Write YAML files with as little code as possible
 COMPONENT_CPAN_AUTHOR =		ETHER
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:be2be7de3eacc14a384958ea43a23366985447a5a47c5b4294c452771df1f7a3
+	sha256:b6675c2a8a07bc0e82e3b2626ceb17b55e1329f29802de7a5149dd26ab189eee
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
