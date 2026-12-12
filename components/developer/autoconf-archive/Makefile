@@ -28,6 +28,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         autoconf-archive
 COMPONENT_VERSION=  	2026.11.11
+COMPONENT_REVISION=		1
 #HUMAN_VERSION=  		2026.11.11
 COMPONENT_SUMMARY=      GNU Autoconf Archive
 COMPONENT_PROJECT_URL=  https://www.gnu.org/software/autoconf-archive/
@@ -37,7 +38,7 @@ COMPONENT_ARCHIVE_URL=	https://ftp.gnu.org/gnu/autoconf-archive/$(COMPONENT_ARCH
 COMPONENT_ARCHIVE_HASH= sha256:2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26
 COMPONENT_FMRI=         developer/build/autoconf-archive
 COMPONENT_CLASSIFICATION=Development/GNU
-COMPONENT_LICENSE=      GPLv3  
+COMPONENT_LICENSE=      GPLv3
 
 include $(WS_MAKE_RULES)/common.mk
 
