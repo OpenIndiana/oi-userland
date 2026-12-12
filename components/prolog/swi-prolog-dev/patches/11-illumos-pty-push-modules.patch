@@ -1,0 +1,46 @@
+illumos: push ptem/ldterm/ttcompat on the xpce terminal's pty slave
+
+XPCE's console (used by swipl-win and shell/1) opens the slave side of its
+pty with a plain open() in open_pty_slave().  On illumos that leaves a bare
+STREAMS pipe: it is not a terminal, so SWI-Prolog's SetTtyState() reports
+"Failed to set terminal: Invalid argument" and the line discipline's output
+post-processing (OPOST/ONLCR) never turns CR into LF.  Push the same three
+modules packages/xpce/src/unx/process.c already pushes for process_create/3.
+
+--- swipl-11.1.1/packages/xpce/src/txt/terminal.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/terminal.c
+@@ -12490,6 +12490,9 @@
+ 
+ #include <fcntl.h>
+ #include <termios.h>
++#ifdef __sun
++#include <stropts.h>				/* I_PUSH */
++#endif
+ #include <sys/ioctl.h>
+ #include <signal.h>
+ 
+@@ -12534,7 +12537,23 @@
+ 
+ static int
+ open_pty_slave(RlcData b)
+-{ return open(b->pty.slave_name, O_RDWR|O_NOCTTY|O_CLOEXEC);
++{ int fd = open(b->pty.slave_name, O_RDWR|O_NOCTTY|O_CLOEXEC);
++
++#ifdef I_PUSH
++  /* illumos (and Solaris) deliver the slave side of a pty as a bare STREAMS
++     pipe: unless the line-discipline modules are pushed it is not a terminal,
++     so tcgetattr()/tcsetattr() fail with EINVAL and no output post-processing
++     (OPOST/ONLCR) happens -- CR is written literally.  Same as process.c does
++     when it establishes a pty for process_create/3.
++  */
++  if ( fd >= 0 )
++  { ioctl(fd, I_PUSH, "ptem");	/* don't worry if these fail */
++    ioctl(fd, I_PUSH, "ldterm");
++    ioctl(fd, I_PUSH, "ttcompat");
++  }
++#endif
++
++  return fd;
+ }
+ 
+ /**
