@@ -1,0 +1,79 @@
+Keep the Xorg keyboard layout when no input source is configured.
+
+Without systemd-localed, gnome-shell derives an input source from the UI
+locale when neither the user nor the greeter has one, and can pick an
+unrelated layout (ja_JP maps to the IBus engine anthy, which is not
+installed).  On illumos Xorg sets up the keyboard itself (HAL or
+xorg.conf), so leave its keymap alone when there is no usable input
+source; configured sources that exist are still applied.  The indicator
+and the on-screen keyboard handle the absent source too.
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-shell/patches/11-28793216.patch
+
+--- gnome-shell-45.10/js/ui/status/keyboard.js.orig
++++ gnome-shell-45.10/js/ui/status/keyboard.js
+@@ -591,12 +591,8 @@
+                 infosList.push({type, id, displayName, shortName});
+         }
+ 
+-        if (infosList.length === 0) {
+-            let type = INPUT_SOURCE_TYPE_XKB;
+-            let id = KeyboardManager.DEFAULT_LAYOUT;
+-            let [, displayName, shortName] = this._xkbInfo.get_layout_info(id);
+-            infosList.push({type, id, displayName, shortName});
+-        }
++        // With no usable input source, retain Xorg's configured keymap.
++        // An unavailable IBus engine must not force a US keyboard layout.
+ 
+         let inputSourcesByShortName = {};
+         for (let i = 0; i < infosList.length; i++) {
+@@ -631,6 +627,8 @@
+ 
+         if (this._mruSources.length > 0)
+             this._mruSources[0].activate(false);
++        else
++            this.emit('current-source-changed', null);
+ 
+         // All ibus engines are preloaded here to reduce the launching time
+         // when users switch the input sources.
+@@ -1075,6 +1073,9 @@
+         Main.overview.hide();
+ 
+         let source = this._inputSourceManager.currentSource;
++        if (!source)
++            return;
++
+         let xkbLayout = '';
+         let xkbVariant = '';
+ 
+--- gnome-shell-45.10/js/ui/keyboard.js.orig
++++ gnome-shell-45.10/js/ui/keyboard.js
+@@ -2209,7 +2209,7 @@
+     _onSourceChanged(inputSourceManager, _oldSource) {
+         let source = inputSourceManager.currentSource;
+         this._currentSource = source;
+-        this.emit('active-group', source.id);
++        this.emit('active-group', source?.id ?? 'us');
+     }
+ 
+     _onContentPurposeHintsChanged(method) {
+@@ -2247,6 +2247,9 @@
+         if (Main.inputMethod.terminalMode)
+             return 'us-extended';
+ 
++        if (!this._currentSource)
++            return 'us';
++
+         // Special case for Korean, if Hangul mode is disabled, use the 'us' keymap
+         if (this._currentSource.id === 'hangul') {
+             const inputSourceManager = InputSourceManager.getInputSourceManager();
+@@ -2267,7 +2270,7 @@
+         if (string == null)
+             return false;
+         /* Let ibus methods fall through keyval emission */
+-        if (fromKey && this._currentSource.type === InputSourceManager.INPUT_SOURCE_TYPE_IBUS)
++        if (fromKey && this._currentSource?.type === InputSourceManager.INPUT_SOURCE_TYPE_IBUS)
+             return false;
+ 
+         Main.inputMethod.commit(string);
