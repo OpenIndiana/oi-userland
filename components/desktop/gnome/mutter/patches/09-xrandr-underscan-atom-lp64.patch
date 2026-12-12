@@ -1,0 +1,26 @@
+Pass the "underscan" property value as a 32-bit item.
+
+Format-32 property data must be an array of 32-bit items, but the
+"underscan" value was passed as an Xlib Atom (unsigned long, 64 bits on
+LP64).  xcb sends the first 4 bytes: on little-endian 64-bit that is the
+atom, on big-endian 64-bit (sparcv9) it is 0.  The X server then rejects
+the property change with BadValue, which mutter treats as fatal, so
+gnome-shell aborts whenever it applies a monitor configuration on an
+output with an "underscan" property (for example after a resolution
+change).
+
+Upstream status: not reported; mutter 50 removed the X11 backend
+(https://gitlab.gnome.org/GNOME/mutter/-/commit/871ded20fce663380c67bea9d6e23e8c96dcf435).
+
+--- mutter-45.7/src/backends/x11/meta-output-xrandr.c.orig
++++ mutter-45.7/src/backends/x11/meta-output-xrandr.c
+@@ -96,7 +96,8 @@
+                                  gboolean    underscanning)
+ {
+   Display *xdisplay = xdisplay_from_output (output);
+-  Atom prop, valueatom;
++  Atom prop;
++  xcb_atom_t valueatom;
+   const char *value;
+ 
+   prop = XInternAtom (xdisplay, "underscan", False);

@@ -1,0 +1,45 @@
+Build cogl's DMA-BUF handle without <linux/dma-buf.h>.
+
+cogl-dma-buf-handle.c needs the Linux header only for the DMA-BUF sync
+ioctl.  On other systems let the sync fail with G_IO_ERROR_NOT_SUPPORTED.
+Only the native (KMS) backend creates DMA-BUF handles, and it is not built
+here, so the X11 session never reaches this code.
+
+https://gitlab.gnome.org/GNOME/mutter/-/work_items/5260
+
+--- mutter-45.7/cogl/cogl/cogl-dma-buf-handle.c.orig
++++ mutter-45.7/cogl/cogl/cogl-dma-buf-handle.c
+@@ -37,7 +37,13 @@
+ #include <errno.h>
+ #include <gio/gio.h>
+ #include <glib/gstdio.h>
++#ifdef __linux__
+ #include <linux/dma-buf.h>
++#else
++/* no DMA-BUF sync ioctl: sync_read () fails */
++#define DMA_BUF_SYNC_START 0
++#define DMA_BUF_SYNC_END 0
++#endif
+ #include <sys/ioctl.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
+@@ -106,6 +112,11 @@
+            uint64_t           start_or_end,
+            GError           **error)
+ {
++#ifndef __linux__
++  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
++                       "DMA-BUF sync is not supported on this platform");
++  return FALSE;
++#else
+   struct dma_buf_sync sync = { 0 };
+ 
+   sync.flags = start_or_end | DMA_BUF_SYNC_READ;
+@@ -132,6 +143,7 @@
+     }
+ 
+   return TRUE;
++#endif
+ }
+ 
+ gboolean

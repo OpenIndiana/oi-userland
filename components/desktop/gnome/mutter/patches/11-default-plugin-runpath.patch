@@ -1,0 +1,19 @@
+Give the default plugin a RUNPATH to the private mutter libraries.
+
+libdefault.so needs libmutter-clutter-13.so.0 from $(libdir)/mutter-13, but
+unlike the other mutter libraries it has no RUNPATH, so pkgdepend cannot
+resolve that dependency.
+
+Backport of https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/4150
+(https://gitlab.gnome.org/GNOME/mutter/-/commit/f385b276d800137b2145cc32015c8ceea780c1a7),
+in mutter 48.
+
+--- mutter-45.7/src/compositor/plugins/meson.build.orig
++++ mutter-45.7/src/compositor/plugins/meson.build
+@@ -15,5 +15,6 @@
+     libmutter_clutter_dep,
+   ],
+   install_dir: pkglibdir / 'plugins',
++  install_rpath: pkglibdir,
+   install: true,
+ )

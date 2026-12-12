@@ -1,0 +1,29 @@
+Build the X11 seat without <linux/input-event-codes.h>.
+
+meta-seat-x11.c includes the Linux header only for BTN_LEFT, BTN_RIGHT and
+BTN_MIDDLE, the evdev codes it maps X11 buttons to.  illumos has no such
+header, so define the three codes there, as src/core/keybindings.c does
+for KEY_GRAVE.
+
+Based on the meta-seat-x11.c part of solaris-userland's
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/mutter/patches/02-compile.patch
+
+Upstream status: not reported; mutter 50 removed the X11 backend
+(https://gitlab.gnome.org/GNOME/mutter/-/commit/871ded20fce663380c67bea9d6e23e8c96dcf435).
+
+--- mutter-45.7/src/backends/x11/meta-seat-x11.c.orig
++++ mutter-45.7/src/backends/x11/meta-seat-x11.c
+@@ -18,7 +18,13 @@
+  */
+ #include "config.h"
+ 
++#ifdef __linux__
+ #include <linux/input-event-codes.h>
++#else
++#define BTN_LEFT 0x110
++#define BTN_RIGHT 0x111
++#define BTN_MIDDLE 0x112
++#endif
+ #include <X11/extensions/XInput2.h>
+ #include <X11/extensions/XKB.h>
+ 

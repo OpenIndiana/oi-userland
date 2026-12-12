@@ -1,0 +1,21 @@
+Do not define _XOPEN_SOURCE in src/core/delete.c.
+
+delete.c defines _XOPEN_SOURCE without a value, "for kill()".  On illumos
+that selects the XPG3 namespace, which hides struct timeval, and
+src/core/util-private.h (meta_timeval_to_microseconds) no longer compiles.
+kill() is POSIX and needs no feature macro; mutter is built with
+-D_GNU_SOURCE, so on glibc the define changes nothing either.
+
+https://gitlab.gnome.org/GNOME/mutter/-/work_items/5259
+
+--- mutter-45.7/src/core/delete.c.orig
++++ mutter-45.7/src/core/delete.c
+@@ -20,8 +20,6 @@
+  * along with this program; if not, see <http://www.gnu.org/licenses/>.
+  */
+ 
+-#define _XOPEN_SOURCE /* for kill() */
+-
+ #define MAX_QUEUED_EVENTS 400
+ 
+ #include "config.h"

@@ -1,0 +1,218 @@
+Cursor names: use the CSS names with a legacy fallback, and never define
+or free a cursor that failed to load (X11).
+
+mutter 45 asks the cursor theme for legacy names such as "dnd-none" and
+"dnd-copy". adwaita-icon-theme 50 has only the CSS names, so the drag
+cursor fails to load; on X11 XcursorLibraryLoadCursor then returns None
+and meta_cursor_renderer_x11_update_cursor calls XFreeCursor (None):
+BadCursor, fatal in gnome-shell at the start of every drag and drop
+(dnd.js set_cursor (DND_IN_DRAG)).
+
+Backport of these upstream commits, adapted to 45.7 (translate_meta_cursor
+is still static here, and the X11 lookup is in meta_create_x_cursor):
+
+https://gitlab.gnome.org/GNOME/mutter/-/commit/d970c9db1abdb0e1f26aeff43518265471ba303b
+https://gitlab.gnome.org/GNOME/mutter/-/commit/9f89421ef5abfe5143a777aa33eee308e81a7055
+https://gitlab.gnome.org/GNOME/mutter/-/commit/f99c6badb95309e47e019d3622c9db5dd559da30
+https://gitlab.gnome.org/GNOME/mutter/-/commit/847f0150175990015c43959c9d1295642c7f6723
+https://gitlab.gnome.org/GNOME/mutter/-/commit/4a4ab8c533c15bc7768e0568cf5b69fdc459311c
+https://gitlab.gnome.org/GNOME/mutter/-/commit/d2c6b77059faa07c2af33f0c616e70ba25abf564
+(merge requests 3295, 3532 and 3718; in mutter 46 and 47)
+
+--- mutter-45.7/src/backends/meta-cursor-sprite-xcursor.c.orig
++++ mutter-45.7/src/backends/meta-cursor-sprite-xcursor.c
+@@ -50,41 +50,41 @@
+   switch (cursor)
+     {
+     case META_CURSOR_DEFAULT:
+-      return "left_ptr";
++      return "default";
+     case META_CURSOR_NORTH_RESIZE:
+-      return "top_side";
++      return "n-resize";
+     case META_CURSOR_SOUTH_RESIZE:
+-      return "bottom_side";
++      return "s-resize";
+     case META_CURSOR_WEST_RESIZE:
+-      return "left_side";
++      return "w-resize";
+     case META_CURSOR_EAST_RESIZE:
+-      return "right_side";
++      return "e-resize";
+     case META_CURSOR_SE_RESIZE:
+-      return "bottom_right_corner";
++      return "se-resize";
+     case META_CURSOR_SW_RESIZE:
+-      return "bottom_left_corner";
++      return "sw-resize";
+     case META_CURSOR_NE_RESIZE:
+-      return "top_right_corner";
++      return "ne-resize";
+     case META_CURSOR_NW_RESIZE:
+-      return "top_left_corner";
++      return "nw-resize";
+     case META_CURSOR_MOVE_OR_RESIZE_WINDOW:
+-      return "fleur";
++      return "move";
+     case META_CURSOR_BUSY:
+-      return "watch";
++      return "wait";
+     case META_CURSOR_DND_IN_DRAG:
+-      return "dnd-none";
++      return "default";
+     case META_CURSOR_DND_MOVE:
+-      return "dnd-move";
++      return "default";
+     case META_CURSOR_DND_COPY:
+-      return "dnd-copy";
++      return "copy";
+     case META_CURSOR_DND_UNSUPPORTED_TARGET:
+-      return "dnd-none";
++      return "no-drop";
+     case META_CURSOR_POINTING_HAND:
+-      return "hand2";
++      return "pointer";
+     case META_CURSOR_CROSSHAIR:
+       return "crosshair";
+     case META_CURSOR_IBEAM:
+-      return "xterm";
++      return "text";
+     case META_CURSOR_BLANK:
+     case META_CURSOR_NONE:
+     case META_CURSOR_LAST:
+@@ -122,6 +122,57 @@
+   return cursor;
+ }
+ 
++const char *
++meta_cursor_get_legacy_name (MetaCursor cursor)
++{
++  switch (cursor)
++    {
++    case META_CURSOR_DEFAULT:
++      return "left_ptr";
++    case META_CURSOR_NORTH_RESIZE:
++      return "top_side";
++    case META_CURSOR_SOUTH_RESIZE:
++      return "bottom_side";
++    case META_CURSOR_WEST_RESIZE:
++      return "left_side";
++    case META_CURSOR_EAST_RESIZE:
++      return "right_side";
++    case META_CURSOR_SE_RESIZE:
++      return "bottom_right_corner";
++    case META_CURSOR_SW_RESIZE:
++      return "bottom_left_corner";
++    case META_CURSOR_NE_RESIZE:
++      return "top_right_corner";
++    case META_CURSOR_NW_RESIZE:
++      return "top_left_corner";
++    case META_CURSOR_MOVE_OR_RESIZE_WINDOW:
++      return "fleur";
++    case META_CURSOR_BUSY:
++      return "watch";
++    case META_CURSOR_DND_IN_DRAG:
++      return "dnd-none";
++    case META_CURSOR_DND_MOVE:
++      return "dnd-move";
++    case META_CURSOR_DND_COPY:
++      return "dnd-copy";
++    case META_CURSOR_DND_UNSUPPORTED_TARGET:
++      return "dnd-none";
++    case META_CURSOR_POINTING_HAND:
++      return "hand2";
++    case META_CURSOR_CROSSHAIR:
++      return "crosshair";
++    case META_CURSOR_IBEAM:
++      return "xterm";
++    case META_CURSOR_BLANK:
++    case META_CURSOR_NONE:
++    case META_CURSOR_LAST:
++      break;
++    }
++
++  g_assert_not_reached ();
++  return NULL;
++}
++
+ static XcursorImages *
+ create_blank_cursor_images (void)
+ {
+@@ -147,27 +198,40 @@
+ meta_create_x_cursor (Display    *xdisplay,
+                       MetaCursor  cursor)
+ {
++  Cursor result;
++
+   if (cursor == META_CURSOR_BLANK)
+     return create_blank_cursor (xdisplay);
+ 
+-  return XcursorLibraryLoadCursor (xdisplay, translate_meta_cursor (cursor));
++  result = XcursorLibraryLoadCursor (xdisplay, translate_meta_cursor (cursor));
++  if (!result)
++    result = XcursorLibraryLoadCursor (xdisplay, meta_cursor_get_legacy_name (cursor));
++
++  return result;
+ }
+ 
+ static XcursorImages *
+ load_cursor_on_client (MetaCursor cursor, int scale)
+ {
+   XcursorImages *xcursor_images;
+-  int fallback_size;
++  int fallback_size, i;
++  const char *cursor_names[2];
+ 
+   if (cursor == META_CURSOR_BLANK)
+     return create_blank_cursor_images ();
+ 
+-  xcursor_images =
+-    XcursorLibraryLoadImages (translate_meta_cursor (cursor),
+-                              meta_prefs_get_cursor_theme (),
+-                              meta_prefs_get_cursor_size () * scale);
+-  if (xcursor_images)
+-    return xcursor_images;
++  cursor_names[0] = translate_meta_cursor (cursor);
++  cursor_names[1] = meta_cursor_get_legacy_name (cursor);
++
++  for (i = 0; i < G_N_ELEMENTS (cursor_names); i++)
++    {
++      xcursor_images =
++        XcursorLibraryLoadImages (cursor_names[i],
++                                  meta_prefs_get_cursor_theme (),
++                                  meta_prefs_get_cursor_size () * scale);
++      if (xcursor_images)
++        return xcursor_images;
++    }
+ 
+   g_warning_once ("No cursor theme available, please install a cursor theme");
+ 
+--- mutter-45.7/src/backends/meta-cursor-sprite-xcursor.h.orig
++++ mutter-45.7/src/backends/meta-cursor-sprite-xcursor.h
+@@ -40,3 +40,5 @@
+ 
+ Cursor meta_create_x_cursor (Display    *xdisplay,
+                              MetaCursor  cursor);
++
++const char * meta_cursor_get_legacy_name (MetaCursor cursor);
+--- mutter-45.7/src/backends/x11/meta-cursor-renderer-x11.c.orig
++++ mutter-45.7/src/backends/x11/meta-cursor-renderer-x11.c
+@@ -70,11 +70,14 @@
+           Cursor xcursor;
+ 
+           xcursor = meta_create_x_cursor (xdisplay, cursor);
+-          XDefineCursor (xdisplay, xwindow, xcursor);
+-          XFlush (xdisplay);
+-          XFreeCursor (xdisplay, xcursor);
++          if (xcursor)
++            {
++              XDefineCursor (xdisplay, xwindow, xcursor);
++              XFlush (xdisplay);
++              XFreeCursor (xdisplay, xcursor);
+ 
+-          has_server_cursor = TRUE;
++              has_server_cursor = TRUE;
++            }
+         }
+     }
+ 
