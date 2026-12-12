@@ -46,9 +46,9 @@ include ../../../../make-rules/shared-macros.mk
 # sometimes the Stack VM is generated from a different VMMaker as the Cog VM
 
 COMPONENT_NAME=		cog-spur
-COMPONENT_VERSION=	5.0.3866
-GIT_TAG=		sun-v5.0.91
-PLUGIN_REV=		7.0-202611071609-cog
+COMPONENT_VERSION=	5.0.3988
+GIT_TAG=		sun-v5.0.92
+PLUGIN_REV=		7.0-202612121021-cog
 COMPONENT_SUMMARY=	The OpenSmalltalk Cog Spur Virtual Machine
 COMPONENT_PROJECT_URL=	http://www.squeak.org
 COMPONENT_FMRI=		runtime/smalltalk/cog-spur
@@ -62,7 +62,7 @@ COMPONENT_LICENSE_FILE=	squeak5.license
 
 COMPONENT_SRC=		opensmalltalk-vm-$(GIT_TAG)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:4457622eff6c59aeddffe47c74a49ad5faed32a7ce9a5ac48090c97ce4090bb1
+COMPONENT_ARCHIVE_HASH=	sha256:6940bf6045a7fdedbc60382bef4ada000eb264236591485075955b701c808bc8
 COMPONENT_ARCHIVE_URL=	https://codeload.github.com/cstes/opensmalltalk-vm/tar.gz/$(GIT_TAG)
 
 # run SUnit tests in the build directories on 32bit and 64bit Squeak images
