@@ -14,14 +14,15 @@
 #
 
 BUILD_STYLE = meson
+
 USE_DEFAULT_TEST_TRANSFORMS = yes
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		libadwaita
-HUMAN_VERSION=		1.6.10
+HUMAN_VERSION=		1.7.9
 COMPONENT_SUMMARY=	Building blocks for modern GNOME applications.
-COMPONENT_ARCHIVE_HASH=	sha256:714a486e748e1b7de29101436fba3bbb61f74997f373c6af9651e23e859eb1f6
+COMPONENT_ARCHIVE_HASH=	sha256:e912c83a9504f4378d35d4f1edbb0b031a53945bef717b6b13478f23b9206d16
 COMPONENT_PROJECT_URL=	https://gnome.pages.gitlab.gnome.org/libadwaita/doc/
 COMPONENT_LICENSE=	LGPL-2.1-only
 COMPONENT_LICENSE_FILE=	COPYING
@@ -38,10 +39,12 @@ PATH=$(PATH.gnu)
 # see https://gitlab.gnome.org/GNOME/libadwaita/-/issues/985
 CFLAGS += -Wno-error=format-nonliteral
 
-# Testing needs an X server
+# Testing needs an X server.  Use display :99 rather than :0 because :0 might
+# already served by an ordinary X server.
+TEST_X_DISPLAY = :99
 TEST_REQUIRED_PACKAGES += x11/server/xvfb
-COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb :0 >/dev/null 2>&1 &
-COMPONENT_TEST_ENV += DISPLAY=:0
+COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb $(TEST_X_DISPLAY) >/dev/null 2>&1 &
+COMPONENT_TEST_ENV += DISPLAY=$(TEST_X_DISPLAY)
 COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
 
 # Build dependencies
