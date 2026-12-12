@@ -1,0 +1,20 @@
+Erase the black roots tracer that matches both the callback and its data.
+
+removeBlackRootsTracer() compared only the callback, so with several
+tracers using the same callback it removed the wrong one; embedders that
+register one tracer per object (0 A.D.'s GUI) crash in the next GC.
+Backport of Mozilla bug 1982134 (fixed in Firefox 143 and ESR 140, not
+in ESR 128):
+https://bugzilla.mozilla.org/show_bug.cgi?id=1982134
+
+--- firefox-128.14.0/js/src/gc/GC.cpp.orig
++++ firefox-128.14.0/js/src/gc/GC.cpp
+@@ -1564,7 +1564,7 @@
+ 
+ void GCRuntime::removeBlackRootsTracer(JSTraceDataOp traceOp, void* data) {
+   // Can be called from finalizers
+-  MOZ_ALWAYS_TRUE(EraseCallback(blackRootTracers.ref(), traceOp));
++  MOZ_ALWAYS_TRUE(EraseCallback(blackRootTracers.ref(), traceOp, data));
+ }
+ 
+ void GCRuntime::setGrayRootsTracer(JSGrayRootsTracer traceOp, void* data) {

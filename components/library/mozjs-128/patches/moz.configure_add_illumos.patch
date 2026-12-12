@@ -1,0 +1,48 @@
+--- firefox-128.14.0/build/autoconf/config.sub.orig
++++ firefox-128.14.0/build/autoconf/config.sub
+@@ -1781,6 +1781,8 @@
+ 	# (x86_64-w64-mingw32).
+ 	uefi)
+ 		;;
++        illumos)
++                ;;
+ 	none)
+ 		;;
+ 	kernel* | msvc* )
+--- firefox-128.14.0/build/moz.configure/init.configure.orig
++++ firefox-128.14.0/build/moz.configure/init.configure
+@@ -545,6 +545,8 @@
+         canonical_os = canonical_kernel = "OpenBSD"
+     elif os.startswith("solaris"):
+         canonical_os = canonical_kernel = "SunOS"
++    elif os.startswith("illumos"):
++        canonical_os = canonical_kernel = "SunOS"
+     elif os.startswith("wasi") and allow_wasi:
+         canonical_os = canonical_kernel = "WASI"
+     else:
+--- firefox-128.14.0/python/mozbuild/mozbuild/configure/constants.py.orig
++++ firefox-128.14.0/python/mozbuild/mozbuild/configure/constants.py
+@@ -41,6 +41,7 @@
+         "OpenBSD",
+         "OSX",
+         "SunOS",
++        "Illumos",
+         "WINNT",
+         "WASI",
+     )
+@@ -56,6 +57,7 @@
+         "NetBSD",
+         "OpenBSD",
+         "SunOS",
++        "Illumos",
+         "WINNT",
+         "WASI",
+     )
+@@ -147,6 +149,7 @@
+     "NetBSD": "__NetBSD__",
+     "OpenBSD": "__OpenBSD__",
+     "SunOS": "__sun__",
++    "Illumos": "__sun__",
+     "WINNT": "_WIN32 || __CYGWIN__",
+     "WASI": "__wasi__",
+ }

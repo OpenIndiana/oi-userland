@@ -1,0 +1,14 @@
+On illumos, gcc fails to link a program with -pie:
+"g++: error: -pie is not supported in this configuration".
+
+--- firefox-128.14.0/build/autoconf/compiler-opts.m4.orig
++++ firefox-128.14.0/build/autoconf/compiler-opts.m4
+@@ -109,7 +109,7 @@
+ 
+ if test "$CC_TYPE" != clang-cl ; then
+     case "${OS_TARGET}" in
+-    Darwin|WASI)
++    Darwin|WASI|SunOS)
+         # It's the default on those targets, and clang complains about -pie
+         # being unused if passed.
+         ;;
