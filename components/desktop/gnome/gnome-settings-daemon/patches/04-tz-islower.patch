@@ -1,0 +1,19 @@
+datetime: test the first character of the zone name with islower().
+
+In the __sun part of tz_load_db () the zone name (a gchar *) is passed to
+islower (); gcc 14 rejects that (int-conversion).  The check is meant for
+the first character of the name.
+
+https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/work_items/973
+
+--- gnome-settings-daemon-45.1/plugins/datetime/tz.c.orig
++++ gnome-settings-daemon-45.1/plugins/datetime/tz.c
+@@ -94,7 +94,7 @@
+ 		if (tmpstrarr[3] && *tmpstrarr[3] == '-' && tmpstrarr[4])
+ 			loc->comment = g_strdup (tmpstrarr[4]);
+ 
+-		if (tmpstrarr[3] && *tmpstrarr[3] != '-' && !islower(loc->zone)) {
++		if (tmpstrarr[3] && *tmpstrarr[3] != '-' && !islower((unsigned char) loc->zone[0])) {
+ 			TzLocation *locgrp;
+ 
+ 			/* duplicate entry */
