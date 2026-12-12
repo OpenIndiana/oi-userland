@@ -1,0 +1,18 @@
+Fix the build with gcc 14 (incompatible-pointer-types is an error now).
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0027-upstream-gcc14.patch
+Upstream in gdm 46.0:
+https://gitlab.gnome.org/GNOME/gdm/-/commit/08ef19e848176e58511f1a66992b5a26cb3c51a2
+
+--- gdm-45.0.1/daemon/gdm-session.c.orig
++++ gdm-45.0.1/daemon/gdm-session.c
+@@ -3044,7 +3044,7 @@
+         worker_manager_interface = g_object_get_data (G_OBJECT (connection),
+                                                       "gdm-dbus-worker-manager-interface");
+         if (worker_manager_interface != NULL) {
+-                g_dbus_interface_skeleton_unexport (worker_manager_interface);
++                g_dbus_interface_skeleton_unexport (G_DBUS_INTERFACE_SKELETON (worker_manager_interface));
+                 g_object_set_data (G_OBJECT (connection),
+                                    "gdm-dbus-worker-manager-interface",
+                                    NULL);

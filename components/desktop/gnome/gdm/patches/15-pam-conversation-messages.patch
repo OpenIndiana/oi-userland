@@ -1,0 +1,33 @@
+illumos PAM passes the messages of a conversation call as a pointer to an
+array of structures, Linux-PAM as an array of pointers.  Walk the array
+the illumos way, so that more than one message per call (e.g. an expired
+password notice and a prompt) works.
+
+From solaris-userland (const as in illumos' <security/pam_appl.h>):
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0022-solaris-pam_messages.patch
+illumos/Solaris PAM only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -1045,6 +1045,9 @@
+         struct pam_response *replies;
+         int                  return_value;
+         int                  i;
++#ifdef __sun
++        const struct pam_message *m = *messages;
++#endif
+ 
+         g_debug ("GdmSessionWorker: %d new messages received from PAM\n", number_of_messages);
+ 
+@@ -1072,7 +1075,11 @@
+ 
+                 response = NULL;
+                 got_response = gdm_session_worker_process_pam_message (worker,
++#ifdef __sun
++                                                                       m++,
++#else
+                                                                        messages[i],
++#endif
+                                                                        &response);
+                 if (!got_response) {
+                         goto out;

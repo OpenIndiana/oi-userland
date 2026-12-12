@@ -1,0 +1,24 @@
+The login screen runs as the gdm user under the PAM service
+"gdm-launch-environment", which needs a stack that lets this user in
+without a password.  Solaris sets one through pam_policy in user_attr;
+illumos has no pam_policy and reads only /etc/pam.conf, which packages
+cannot change.  OpenIndiana's pam.conf has the "gdm-autologin" stack
+(pam_unix_cred and pam_allow), so the greeter uses that.
+
+OpenIndiana only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -1414,7 +1414,11 @@
+         pam_conversation.appdata_ptr = worker;
+ 
+         gdm_session_worker_start_auditor (worker);
+-        error_code = pam_start (service,
++        /* illumos: no pam_policy in user_attr, and pam.conf cannot be
++         * amended by packages; the greeter uses OpenIndiana's existing
++         * gdm-autologin stack (pam_allow), as Solaris' greeter policy does. */
++        error_code = pam_start (strcmp (service, "gdm-launch-environment") == 0 ?
++                                    "gdm-autologin" : service,
+                                 username,
+                                 &pam_conversation,
+                                 &worker->pam_handle);

@@ -1,0 +1,142 @@
+Give the console devices listed in /etc/logindevperm (audio, DRM, mouse,
+...) to the user at login and back to root at logout, as login(1) does on
+the console.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0010-logindevperm.patch
+illumos/Solaris only (libdevinfo); not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -39,6 +39,10 @@
+ 
+ #include <security/pam_appl.h>
+ 
++#ifdef HAVE_LOGINDEVPERM
++#include <libdevinfo.h>
++#endif  
++
+ #ifdef HAVE_LOGINCAP
+ #include <login_cap.h>
+ #endif
+@@ -2051,10 +2055,6 @@
+ 
+         gdm_session_worker_uninitialize_pam (worker, PAM_SUCCESS);
+ 
+-        worker->child_pid = -1;
+-        worker->child_watch_id = 0;
+-        run_script (worker, GDMCONFDIR "/PostSession");
+-
+         gdm_dbus_worker_emit_session_exited (GDM_DBUS_WORKER (worker),
+                                              worker->service,
+                                              status);
+@@ -2062,6 +2062,10 @@
+         killpg (pid, SIGHUP);
+ #endif
+ 
++        worker->child_pid = -1;
++        worker->child_watch_id = 0;
++        run_script (worker, GDMCONFDIR "/PostSession");
++
+         /* FIXME: It's important to give the manager an opportunity to process the
+          * session-exited emission above before switching VTs.
+          *
+@@ -2233,6 +2237,66 @@
+         return fd;
+ }
+ 
++#ifdef HAVE_LOGINDEVPERM
++static void                     
++gdm_session_worker_grant_console_permissions (
++        GdmSessionWorker  *worker,
++        struct passwd *passwd_entry)
++{
++        const char *username =  worker->username;
++        const char *display_device = worker->display_device;
++
++        /* 
++         * Only do logindevperm processing if /dev/console or
++         * a device associated with a VT
++         */
++        if (display_device != NULL &&
++            (strncmp (display_device, "/dev/vt/", strlen ("/dev/vt/")) == 0 ||
++             strcmp  (display_device, "/dev/console") == 0)) {
++                g_debug ("Logindevperm login for user %s, device %s",
++                         username, display_device);
++                if (di_devperm_login (display_device,
++                                      passwd_entry->pw_uid,
++                                      passwd_entry->pw_gid,
++                                      NULL) == -1) {
++                        g_debug("error processing /etc/logindevperm,"
++                                " see syslog for more details\n");
++                }
++        } else {
++                g_debug ("Not calling di_devperm_login login for user %s, device %s",            
++                         username, display_device);
++        }        
++}               
++
++static void
++gdm_session_worker_revoke_console_permissions (
++        GdmSessionWorker  *worker)
++{
++        const char *username =  worker->username;
++        const char *display_device = worker->display_device;
++
++        /*
++         * Only do logindevperm processing if /dev/console or a device
++         * associated with a VT.  Do this after processing the PostSession
++         * script so that permissions for devices are not returned to root
++         * before running the script.
++         */
++        if (display_device != NULL &&
++            (strncmp (display_device, "/dev/vt/", strlen ("/dev/vt/")) == 0 ||
++             strcmp  (display_device, "/dev/console") == 0)) {
++                g_debug ("di_devperm_logout for user %s, device %s",
++                         username, display_device);
++                if (di_devperm_logout (display_device) == -1) {
++                        g_debug("error processing /etc/logindevperm,"
++                                " see syslog for more details\n");
++                }
++        } else {
++                g_debug ("Not calling di_devperm_logout logout for user %s, device %s",
++                         username, display_device);
++        }
++}
++#endif  /* HAVE_LOGINDEVPERM */
++
+ static gboolean
+ gdm_session_worker_start_session (GdmSessionWorker  *worker,
+                                   GError           **error)
+@@ -2250,6 +2314,10 @@
+                          worker->arguments[0]);
+         }
+ 
++#ifdef HAVE_LOGINDEVPERM
++        gdm_session_worker_grant_console_permissions (worker, passwd_entry);
++#endif
++
+         error_code = PAM_SUCCESS;
+ 
+ #ifdef WITH_SYSTEMD
+--- gdm-45.0.1/daemon/meson.build.orig
++++ gdm-45.0.1/daemon/meson.build
+@@ -130,7 +130,7 @@
+   gdm_session_worker_src,
+   dependencies: gdm_session_worker_deps,
+   include_directories: gdm_session_worker_includes,
+-  link_args: ['-lcontract'],
++  link_args: ['-lcontract', '-ldevinfo'],
+   install: true,
+   install_dir: get_option('libexecdir'),
+ )
+--- gdm-45.0.1/meson.build.orig
++++ gdm-45.0.1/meson.build
+@@ -233,6 +233,7 @@
+ conf.set('HAVE_UT_UT_SYSLEN', utmp_has_syslen_field)
+ conf.set('ENABLE_IPV6', get_option('ipv6'))
+ conf.set('HAVE_SYS_SOCKIO_H', cc.has_header('sys/sockio.h'))
++conf.set('HAVE_LOGINDEVPERM', '1')
+ conf.set('HAVE_SMF_CONTRACTS', '1')
+ conf.set('WITH_CONSOLE_KIT', '1')
+ configure_file(output: 'config.h', configuration: conf)

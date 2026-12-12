@@ -1,0 +1,20 @@
+An X server that does not set the XFree86_VT property returns a reply of
+type None, not NULL; treat that as "no VT" as well.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0016-set_windowpath.patch
+https://gitlab.gnome.org/GNOME/gdm/-/issues/1038
+https://gitlab.gnome.org/GNOME/gdm/-/merge_requests/340
+
+--- gdm-45.0.1/daemon/gdm-display.c.orig
++++ gdm-45.0.1/daemon/gdm-display.c
+@@ -1840,7 +1840,8 @@
+ 
+         get_property_reply = xcb_get_property_reply (priv->xcb_connection, get_property_cookie, NULL);
+ 
+-        if (get_property_reply == NULL) {
++        if ((get_property_reply == NULL) ||
++            (get_property_reply->type == XCB_NONE)) {
+                 g_debug ("no XFree86_VT property\n");
+                 goto out;
+         }

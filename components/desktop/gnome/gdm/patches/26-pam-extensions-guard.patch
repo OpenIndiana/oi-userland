@@ -1,0 +1,26 @@
+Fix the build without Linux-PAM extensions (PAM_BINARY_PROMPT):
+filter_extensions() uses gdm_supported_pam_extensions, which is only
+defined when SUPPORTS_PAM_EXTENSIONS is set.  Without them, accept no
+extension.  solaris-userland carries the same fix in
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0003-solaris-pam.patch
+
+https://gitlab.gnome.org/GNOME/gdm/-/work_items/1117
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -3402,6 +3402,7 @@
+ 
+         array = g_ptr_array_new_with_free_func (g_free);
+ 
++#ifdef SUPPORTS_PAM_EXTENSIONS
+         for (i = 0; extensions[i] != NULL; i++) {
+                 for (j = 0; gdm_supported_pam_extensions[j] != NULL; j++) {
+                         if (g_strcmp0 (extensions[i], gdm_supported_pam_extensions[j]) == 0) {
+@@ -3410,6 +3411,7 @@
+                         }
+                 }
+         }
++#endif
+         g_ptr_array_add (array, NULL);
+ 
+         filtered_extensions = g_strdupv ((char **) array->pdata);

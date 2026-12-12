@@ -1,0 +1,80 @@
+illumos PAM and auditing expect a device for every session.  Remote
+(XDMCP) displays have none, so give them the /dev/dtremote pseudo-device
+(a link to /dev/null).
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0007-solaris-notty.patch
+illumos/Solaris only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-manager.c.orig
++++ gdm-45.0.1/daemon/gdm-manager.c
+@@ -29,6 +29,11 @@
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ 
++#ifdef __sun
++#include <utime.h>
++#include <sys/param.h>
++#endif
++
+ #include <glib.h>
+ #include <glib/gi18n.h>
+ #include <glib/gstdio.h>
+@@ -1155,6 +1160,47 @@
+         return recorded;
+ }
+ 
++static void                                  
++create_device (const char *dev)              
++{                                            
++#ifdef __sun                                 
++        gchar buf[MAXPATHLEN + 1];
++        struct stat st;
++        
++        if (dev == NULL || dev[0] == '\0')
++                return;
++        
++        if (strcmp (dev, "/dev/dtlocal")  != 0 &&
++            strcmp (dev, "/dev/dtremote") != 0 )
++                return;
++
++        memset (buf, 0, sizeof (gchar) * (MAXPATHLEN + 1));
++
++        if (stat (dev, &st) != 0) {
++                g_debug ("Creating pseudo-device %s", dev);
++                symlink ("/dev/null", dev);
++        } else if (readlink (dev, buf, MAXPATHLEN) > 0) {
++                if (strcmp (buf, "/dev/null") == 0) {
++                        /* Touch symlink */
++                        struct utimbuf  timebuf;
++        
++                        timebuf.modtime = time ((time_t *) 0);
++                        timebuf.actime  = timebuf.modtime;
++
++                        if ((utime (dev, &timebuf)) != 0)
++                                g_debug ("Problem updating access time of pseudo-device %s", dev);
++                        else
++                                g_debug ("Touching pseudo-device %s", dev);
++                } else {
++                        g_debug ("Device %s points to %s", dev, buf);
++                }
++        } else {
++                g_debug ("Device %s is not a symlink", dev);
++        }
++#endif
++}
++
++
+ static GdmSession *
+ find_user_session_for_display (GdmManager *self,
+                                GdmDisplay *display)
+@@ -2811,6 +2857,9 @@
+                       "supported-session-types", &supported_session_types,
+                       NULL);
+         display_device = get_display_device (manager, display);
++        if (!display_device && !display_is_local)
++                display_device = g_strdup ("/dev/dtremote");
++        create_device (display_device);
+ 
+         session = gdm_session_new (GDM_SESSION_VERIFICATION_MODE_LOGIN,
+                                    allowed_user,

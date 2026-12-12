@@ -1,0 +1,67 @@
+Mark a display as failed after five restarts within a minute each, so
+that gdm stops restarting an X server (or greeter) that keeps dying on the
+console.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0012-restart-limit.patch
+Not for upstream: gdm 50 and newer no longer start X servers.
+
+--- gdm-45.0.1/daemon/gdm-display.c.orig
++++ gdm-45.0.1/daemon/gdm-display.c
+@@ -66,6 +66,8 @@
+         char                 *x11_display_name;
+         int                   status;
+         time_t                creation_time;
++        int                   num_failures;
++        gint64                time_last_start;
+ 
+         char                 *x11_cookie;
+         gsize                 x11_cookie_size;
+@@ -588,6 +590,10 @@
+ 
+         g_debug ("GdmDisplay: Managing display: %s", priv->id);
+ 
++        if (priv->time_last_start == 0) {
++                priv->time_last_start = g_get_monotonic_time();
++        }
++
+         /* If not explicitly prepared, do it now */
+         if (priv->status == GDM_DISPLAY_UNMANAGED) {
+                 res = gdm_display_prepare (self);
+@@ -664,6 +670,8 @@
+ gboolean
+ gdm_display_unmanage (GdmDisplay *self)
+ {
++	 gdouble elapsed;
++
+         GdmDisplayPrivate *priv;
+ 
+         g_return_val_if_fail (GDM_IS_DISPLAY (self), FALSE);
+@@ -684,7 +692,17 @@
+                 priv->access_file = NULL;
+         }
+ 
+-        if (!priv->session_registered) {
++	 elapsed = (g_get_monotonic_time() - priv->time_last_start) / 1000000;
++	 g_debug ("GdmDisplay: Elapsed time since last start: %lf", elapsed);
++        if (elapsed > 60) {
++                priv->num_failures = 0;
++                priv->time_last_start = g_get_monotonic_time();
++        } else {
++                priv->num_failures++;
++                g_debug ("GdmDisplay: Number of failures=%d", priv->num_failures);
++        }
++
++        if (!priv->session_registered || priv->num_failures >= 5) {
+                 g_warning ("GdmDisplay: Session never registered, failing");
+                 _gdm_display_set_status (self, GDM_DISPLAY_FAILED);
+         } else {
+@@ -1416,6 +1434,8 @@
+         priv = gdm_display_get_instance_private (self);
+ 
+         priv->creation_time = time (NULL);
++	 priv->time_last_start = 0;
++	 priv->num_failures = 0;
+ }
+ 
+ static void

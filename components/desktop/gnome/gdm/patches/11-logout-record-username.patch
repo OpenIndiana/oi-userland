@@ -1,0 +1,18 @@
+Put the user name into the wtmpx logout record too.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0014-logout-wtmpx.patch
+Fixed upstream in gdm 50:
+https://gitlab.gnome.org/GNOME/gdm/-/commit/297640ed791d142b87ae451101c2de9ee00f1d89
+
+--- gdm-45.0.1/daemon/gdm-session-record.c.orig
++++ gdm-45.0.1/daemon/gdm-session-record.c
+@@ -327,6 +327,8 @@
+         if (x11_display_name == NULL)
+                 x11_display_name = display_device;
+ 
++        record_set_username (&session_record, user_name);
++
+         g_debug ("Writing logout record");
+ 
+ #if defined(HAVE_UT_UT_TYPE)

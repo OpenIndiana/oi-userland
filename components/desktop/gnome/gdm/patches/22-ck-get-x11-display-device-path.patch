@@ -1,0 +1,28 @@
+OpenIndiana's ConsoleKit installs ck-get-x11-display-device in
+/usr/libexec, Solaris' in /usr/lib.  gdm runs it (patches/02) to find the
+device of a local display.
+
+OpenIndiana only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-server.c.orig
++++ gdm-45.0.1/daemon/gdm-server.c
+@@ -130,7 +130,7 @@
+ 
+ 
+         error = NULL;
+-        command = g_strdup_printf ("/usr/lib/ck-get-x11-display-device --display %s",
++        command = g_strdup_printf ("/usr/libexec/ck-get-x11-display-device --display %s",
+                                    server->display_name);
+         g_debug ("GdmServer: Running helper %s", command);
+         out = NULL;
+--- gdm-45.0.1/daemon/gdm-manager.c.orig
++++ gdm-45.0.1/daemon/gdm-manager.c
+@@ -2517,7 +2517,7 @@
+                       NULL);                                  
+         
+         error = NULL;
+-        command = g_strdup_printf ("/usr/lib/ck-get-x11-display-device --display %s",   
++        command = g_strdup_printf ("/usr/libexec/ck-get-x11-display-device --display %s",   
+                                    display_name);
+         g_free (display_name);
+                  
