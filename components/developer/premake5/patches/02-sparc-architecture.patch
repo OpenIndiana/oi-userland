@@ -1,0 +1,22 @@
+Detect SPARC as a host architecture.
+
+premake.h maps the compiler's CPU macros to PLATFORM_ARCHITECTURE (the
+value of os.hostarch()) and stops with "#error Unknown architecture
+detected" for every CPU it does not list, so premake did not build on
+SPARC at all.  Report "sparc64" for 64-bit and "sparc" for 32-bit SPARC.
+
+Not submitted upstream yet.
+
+--- premake-core-5.0.0/src/host/premake.h.orig
++++ premake-core-5.0.0/src/host/premake.h
+@@ -83,6 +83,10 @@
+        defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && \
+        (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__))
+ #define PLATFORM_ARCHITECTURE "mips64el"
++#elif (defined(__sparc__) || defined(__sparc)) && (defined(__arch64__) || defined(__sparcv9))
++#define PLATFORM_ARCHITECTURE "sparc64"
++#elif defined(__sparc__) || defined(__sparc)
++#define PLATFORM_ARCHITECTURE "sparc"
+ #elif !defined(RC_INVOKED)
+ #error Unknown architecture detected
+ #endif

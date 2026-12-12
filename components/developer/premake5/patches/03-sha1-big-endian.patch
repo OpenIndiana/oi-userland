@@ -1,0 +1,54 @@
+Compute string.sha1() correctly on big-endian hosts.
+
+The SHA-1 code keeps the message words in host byte order but always
+stores each byte at the little-endian position (bufferOffset ^ 3) and
+swaps the final state, so on a big-endian CPU such as SPARC every hash is
+wrong.  Xcode object IDs are made from it, which made 224 of the xcode
+tests fail on SPARC.  Do the byte mirroring and the final swap only on
+little-endian hosts.
+
+Not submitted upstream yet.
+
+--- premake-core-5.0.0/src/host/string_sha1.c.orig
++++ premake-core-5.0.0/src/host/string_sha1.c
+@@ -26,6 +26,15 @@
+ #define SHA1_K40 0x8f1bbcdc
+ #define SHA1_K60 0xca62c1d6
+ 
++/* The message words are kept in host byte order: on a little-endian host
++ * each byte goes to the mirrored position in its word, and the final state
++ * is swapped back to big-endian byte order. */
++#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
++#define SHA1_BYTE_INDEX(i)	(i)
++#else
++#define SHA1_BYTE_INDEX(i)	((i) ^ 3)
++#endif
++
+ void sha1_init(sha1nfo *s)
+ {
+ 	s->state[0] = 0x67452301;
+@@ -92,7 +101,7 @@
+ void sha1_addUncounted(sha1nfo *s, uint8_t data)
+ {
+ 	uint8_t * const b = (uint8_t*)s->buffer;
+-	b[s->bufferOffset ^ 3] = data;
++	b[SHA1_BYTE_INDEX(s->bufferOffset)] = data;
+ 	s->bufferOffset++;
+ 	if (s->bufferOffset == BLOCK_LENGTH)
+ 	{
+@@ -138,6 +147,7 @@
+ 	// Pad to complete the last block
+ 	sha1_pad(s);
+ 
++#if !(defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__))
+ 	// Swap byte order back
+ 	for (i = 0; i < 5; i++)
+ 	{
+@@ -147,6 +157,7 @@
+ 			| (((s->state[i]) >> 8) & 0x0000ff00)
+ 			| (((s->state[i]) >> 24) & 0x000000ff);
+ 	}
++#endif
+ 
+ 	// Return pointer to hash (20 characters)
+ 	return (uint8_t*)s->state;
