@@ -20,6 +20,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		utf8proc
 COMPONENT_VERSION=	2.12.0
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	Utility for Unicode processings, mainly UTF-8
 COMPONENT_PROJECT_URL=	https://github.com/JuliaStrings/utf8proc
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -31,33 +32,14 @@ COMPONENT_CLASSIFICATION= System/Libraries
 COMPONENT_LICENSE=	MIT
 COMPONENT_LICENSE_FILE=	LICENSE.md
 
-# The test suite needs two Unicode data files.
-UNICODE_VERSION=	18.0.0
-COMPONENT_ARCHIVE_1=	NormalizationTest-$(UNICODE_VERSION).txt
-COMPONENT_ARCHIVE_URL_1= \
-	https://www.unicode.org/Public/$(UNICODE_VERSION)/ucd/NormalizationTest.txt
-COMPONENT_ARCHIVE_HASH_1= \
-	sha256:25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3
-COMPONENT_ARCHIVE_2=	GraphemeBreakTest-$(UNICODE_VERSION).txt
-COMPONENT_ARCHIVE_URL_2= \
-	https://www.unicode.org/Public/$(UNICODE_VERSION)/ucd/auxiliary/GraphemeBreakTest.txt
-COMPONENT_ARCHIVE_HASH_2= \
-	sha256:b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31
-
 include $(WS_MAKE_RULES)/common.mk
 
 CMAKE_OPTIONS += -DCMAKE_BUILD_TYPE=Release
 CMAKE_OPTIONS += -DUTF8PROC_ENABLE_TESTING=ON
 CMAKE_OPTIONS += -DBUILD_SHARED_LIBS=ON
-DROP_STATIC_LIBRARIES= yes
 
-# cmake expects the data in the build directory, tests reference it as
-# data/<file> relative to that directory
-COMPONENT_PRE_CONFIGURE_ACTION += ( \
-	$(MKDIR) -p $(@D)/data ; \
-	$(CP) $(USERLAND_ARCHIVES)$(COMPONENT_ARCHIVE_1) $(@D)/data/NormalizationTest.txt ; \
-	$(CP) $(USERLAND_ARCHIVES)$(COMPONENT_ARCHIVE_2) $(@D)/data/GraphemeBreakTest.txt ; \
-	)
+# Manually added test dependencies
+TEST_REQUIRED_PACKAGES += data/unicode-ucd
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += system/library
