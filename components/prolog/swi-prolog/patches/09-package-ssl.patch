@@ -1,31 +1,31 @@
 OpenIndiana has a different default location for certificates.
 
---- swipl-9.2.9/packages/ssl/ssl4pl.c.orig
-+++ swipl-9.2.9/packages/ssl/ssl4pl.c
-@@ -68,7 +68,7 @@
+--- swipl-11.0.2/packages/ssl/ssl4pl.c.orig
++++ swipl-11.0.2/packages/ssl/ssl4pl.c
+@@ -73,7 +73,7 @@
  
  #define SSL_CONFIG_MAGIC 0x539dbe3a
  #ifndef SYSTEM_CACERT_FILENAME
 -#define SYSTEM_CACERT_FILENAME "/etc/ssl/certs/ca-certificates.crt"
 +#define SYSTEM_CACERT_FILENAME "/etc/certs/ca-certificates.crt"
  #endif
+ 			/* Value of system_cacert_filename that asks for */
+ 			/* the macOS keychain rather than a PEM file */
+--- swipl-11.0.2/packages/ssl/CMakeLists.txt.orig
++++ swipl-11.0.2/packages/ssl/CMakeLists.txt
+@@ -74,13 +74,14 @@
+     set(SYSTEM_CACERT_FILENAME /etc/ssl/cert.pem)
+   else()
+     set(CERT_CANDIDATES
++	/etc/certs/ca-certificates.crt
+ 	/data/data/com.termux/files/usr/etc/tls/cert.pem
+ 	/etc/ssl/certs/ca-certificates.crt
+ 	/etc/pki/tls/certs/ca-bundle.crt
+ 	/etc/ssl/ca-bundle.pem
+ 	/etc/ssl/cert.pem)
  
- #define SSL_MAX_CERT_KEY_PAIRS 12
---- swipl-9.2.9/packages/ssl/CMakeLists.txt.orig
-+++ swipl-9.2.9/packages/ssl/CMakeLists.txt
-@@ -112,13 +112,14 @@
- 
- if(NOT DEFINED SYSTEM_CACERT_FILENAME)
-   set(CERT_CANDIDATES
-+      /etc/certs/ca-certificates.crt
-       /data/data/com.termux/files/usr/etc/tls/cert.pem
-       /etc/ssl/certs/ca-certificates.crt
-       /etc/pki/tls/certs/ca-bundle.crt
-       /etc/ssl/ca-bundle.pem
-       /etc/ssl/cert.pem)
- 
--  set(SYSTEM_CACERT_FILENAME /etc/ssl/certs/ca-certificates.crt)
-+  set(SYSTEM_CACERT_FILENAME /etc/certs/ca-certificates.crt)
-   foreach(f ${CERT_CANDIDATES})
-     if(EXISTS ${f})
-       set(SYSTEM_CACERT_FILENAME ${f})
+-    set(SYSTEM_CACERT_FILENAME /etc/ssl/certs/ca-certificates.crt)
++    set(SYSTEM_CACERT_FILENAME /etc/certs/ca-certificates.crt)
+     foreach(f ${CERT_CANDIDATES})
+       if(EXISTS ${f})
+ 	set(SYSTEM_CACERT_FILENAME ${f})
