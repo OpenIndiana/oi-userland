@@ -13,7 +13,7 @@
 # Copyright 2026 Till Wegmüller
 #
 
-# Rebuild: linked-image RPC fix (OpenIndiana/pkg5#135)
+# Rebuild: linked-image RPC pipe timeouts with jsonrpclib-pelix 1.2.1 (OpenIndiana/pkg5#138)
 
 include ../../../make-rules/shared-macros.mk
 
