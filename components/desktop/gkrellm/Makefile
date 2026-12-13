@@ -12,25 +12,23 @@
 # Copyright (c) 2015 Alexander Pyhalov
 #
 
-BUILD_BITS=			64
-BUILD_STYLE=		justmake
+BUILD_STYLE= justmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		gkrellm
-COMPONENT_VERSION=	2.3.11
-COMPONENT_PROJECT_URL=	http://gkrellm.srcbox.net/
+COMPONENT_VERSION=	2.5.1
+COMPONENT_PROJECT_URL=	https://gkrellm.srcbox.net/
 COMPONENT_SUMMARY=	Popular (ubiquitous) Gtk-based system monitor
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.bz2
-COMPONENT_ARCHIVE_HASH=	\
-	sha256:1ee0643ed9ed99f88c1504c89d9ccb20780cf29319c904b68e80a8e7c8678c06
-COMPONENT_ARCHIVE_URL=	http://gkrellm.srcbox.net/releases/$(COMPONENT_ARCHIVE)
+COMPONENT_ARCHIVE_HASH=	sha256:089e3c1ed398482e682c9900b504ea166a6144a6c9fa041e70c5bbca6b177e63
+COMPONENT_ARCHIVE_URL=	https://gkrellm.srcbox.net/releases/$(COMPONENT_ARCHIVE)
 COMPONENT_CLASSIFICATION=	Applications/System Utilities
 COMPONENT_LICENSE= GPLv3
 COMPONENT_LICENSE_FILE= COPYING
 COMPONENT_FMRI= desktop/system-monitor/gkrellm
 
-TEST_TARGET:		$(NO_TESTS)
+TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
 
 PATH=/usr/bin/$(MACH64):$(PATH.gnu)
@@ -50,9 +48,8 @@ REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
 REQUIRED_PACKAGES += library/desktop/gtk2
 REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/glib2
-REQUIRED_PACKAGES += service/hal
+REQUIRED_PACKAGES += library/gnutls-3
 REQUIRED_PACKAGES += system/library
-REQUIRED_PACKAGES += system/library/libdbus
 REQUIRED_PACKAGES += system/library/math
 REQUIRED_PACKAGES += x11/library/libice
 REQUIRED_PACKAGES += x11/library/libsm
