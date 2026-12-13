@@ -1,0 +1,1414 @@
+--- swipl-11.1.1/packages/xpce/src/evt/modifier.c.orig
++++ swipl-11.1.1/packages/xpce/src/evt/modifier.c
+@@ -66,7 +66,7 @@
+     Name gui     = NAME_up;
+ 
+     for(i=0; i<size; i++)
+-    { uchar_t c = str_fetch(s, i);
++    { xpce_uchar_t c = str_fetch(s, i);
+ 
+       switch(towlower(c))
+       { case 's':
+--- swipl-11.1.1/packages/xpce/src/gra/listbrowser.c.orig
++++ swipl-11.1.1/packages/xpce/src/gra/listbrowser.c
+@@ -1054,7 +1054,7 @@
+ 
+ static status
+ insertSelfListBrowser(ListBrowser lb, Int times, Int chr)
+-{ uchar_t c;
++{ xpce_uchar_t c;
+ 
+   if ( isDefault(times) )
+     times = ONE;
+--- swipl-11.1.1/packages/xpce/src/gra/text.c.orig
++++ swipl-11.1.1/packages/xpce/src/gra/text.c
+@@ -1571,7 +1571,7 @@
+ 
+ static status
+ insertSelfText(TextObj t, Int times, Int chr)
+-{ uchar_t c;
++{ xpce_uchar_t c;
+   int tms;
+ 
+   if ( isDefault(times) )
+--- swipl-11.1.1/packages/xpce/src/h/charwidth.h.orig
++++ swipl-11.1.1/packages/xpce/src/h/charwidth.h
+@@ -37,11 +37,11 @@
+ 
+ #include <stdint.h>
+ 
+-/* uchar_t is also defined in terminal.h; use the same guard to avoid
++/* xpce_uchar_t is also defined in terminal.h; use the same guard to avoid
+  * duplicate typedef errors when both headers are included. */
+ #ifndef UCHAR_T_DEFINED
+ #define UCHAR_T_DEFINED
+-typedef uint32_t uchar_t;
++typedef uint32_t xpce_uchar_t;
+ #endif
+ 
+ /* Forward declaration of the host's wcwidth wrapper (defined in
+@@ -69,7 +69,7 @@
+  */
+ 
+ static inline int
+-uchar_display_width(uchar_t c)
++uchar_display_width(xpce_uchar_t c)
+ { if ( c == 0 )
+     return 0;
+   /* Non-spacing / combining characters.  Checked before wcwidth so the
+--- swipl-11.1.1/packages/xpce/src/h/str.h.orig
++++ swipl-11.1.1/packages/xpce/src/h/str.h
+@@ -42,12 +42,12 @@
+ 
+ #undef charA				/* from pce-include.h */
+ 
+-/* uchar_t is the Unicode code-point type used by xpce APIs that expect
++/* xpce_uchar_t is the Unicode code-point type used by xpce APIs that expect
+  * a code-point value (not "char or EOF").  Also defined in charwidth.h,
+  * sdldraw.h, terminal.h with the same guard. */
+ #ifndef UCHAR_T_DEFINED
+ #define UCHAR_T_DEFINED
+-typedef uint32_t uchar_t;
++typedef uint32_t xpce_uchar_t;
+ #endif
+ 
+ typedef unsigned char charA;		/* 8-bit character */
+--- swipl-11.1.1/packages/xpce/src/ker/goodies.c.orig
++++ swipl-11.1.1/packages/xpce/src/ker/goodies.c
+@@ -532,7 +532,7 @@
+ 			} while(0)
+ 
+ static int
+-put_string(int (*out)(void*, uchar_t), void *closure, PceString s)
++put_string(int (*out)(void*, xpce_uchar_t), void *closure, PceString s)
+ { int i;
+ 
+   if ( isstrA(s) )
+@@ -555,7 +555,7 @@
+  */
+ 
+ static bool
+-put_markup_char(int (*out)(void*, uchar_t), void *closure, uchar_t c)
++put_markup_char(int (*out)(void*, xpce_uchar_t), void *closure, xpce_uchar_t c)
+ { switch(c)
+   { case '&':  PutString("&amp;");  break;
+     case '<':  PutString("&lt;");   break;
+@@ -570,7 +570,7 @@
+ 
+ 
+ static int
+-put_markup_string(int (*out)(void*, uchar_t), void *closure, PceString s)
++put_markup_string(int (*out)(void*, xpce_uchar_t), void *closure, PceString s)
+ { for(int i=0; i<s->s_size; i++)
+   { if ( !put_markup_char(out, closure, str_fetch(s, i)) )
+       return false;
+@@ -623,12 +623,12 @@
+ 					   : false)
+ 
+ static bool
+-swritefv(int (*out)(void*, uchar_t), void *closure,
++swritefv(int (*out)(void*, xpce_uchar_t), void *closure,
+ 	 const PceString fmt, int argc, const Any argv[], bool markup)
+ { int i;
+ 
+   for( i=0; i<fmt->s_size; i++ )
+-  { uchar_t c;
++  { xpce_uchar_t c;
+ 
+     switch((c=str_fetch(fmt, i)))
+     { case '\\':
+@@ -884,7 +884,7 @@
+ 	      else if ( fmtbuf[1] == '-' )
+ 		arg = -abs(arg);
+ 
+-	      int (*put)(int (*)(void*, uchar_t), void *, PceString) =
++	      int (*put)(int (*)(void*, xpce_uchar_t), void *, PceString) =
+ 		( markup && !(c != 'O' && argc > 0 &&
+ 			      instanceOfObject(argv[0], ClassMarkup))
+ 		  ? put_markup_string : put_string );
+@@ -946,7 +946,7 @@
+ 
+ 
+ static int
+-put_void_str(void *ctx, uchar_t c)
++put_void_str(void *ctx, xpce_uchar_t c)
+ { PceString s = ctx;
+ 
+   s->s_size++;
+@@ -958,7 +958,7 @@
+ 
+ 
+ static int
+-put_str(void *ctx, uchar_t c)
++put_str(void *ctx, xpce_uchar_t c)
+ { PceString s = ctx;
+ 
+   str_store(s, s->s_size, c);
+--- swipl-11.1.1/packages/xpce/src/ker/name.c.orig
++++ swipl-11.1.1/packages/xpce/src/ker/name.c
+@@ -432,7 +432,7 @@
+   StringObj str;
+ 
+   for(i=0; i<size; i++)
+-  { uchar_t c = str_fetch(s, i);
++  { xpce_uchar_t c = str_fetch(s, i);
+ 
+     if ( iswupper(c) || c == '%' || c == '.' )
+       succeed;
+@@ -445,7 +445,7 @@
+     size = s->s_size;
+ 
+     for(i=0; i<size; i++)
+-      if ( str_fetch(s, i) == (uchar_t)syntax.word_separator )
++      if ( str_fetch(s, i) == (xpce_uchar_t)syntax.word_separator )
+ 	str_store(s, i, valInt(ws));
+   }
+ 
+--- swipl-11.1.1/packages/xpce/src/sdl/sdldraw.c.orig
++++ swipl-11.1.1/packages/xpce/src/sdl/sdldraw.c
+@@ -3269,7 +3269,7 @@
+  * @todo: cache for fixed-width fonts
+  */
+ double
+-c_width(uchar_t c, FontObj font)
++c_width(xpce_uchar_t c, FontObj font)
+ { float cw;
+ 
+   if ( s_cwidth(c, font, &cw) )
+--- swipl-11.1.1/packages/xpce/src/sdl/sdldraw.h.orig
++++ swipl-11.1.1/packages/xpce/src/sdl/sdldraw.h
+@@ -37,11 +37,11 @@
+ 
+ #include <stdint.h>
+ 
+-/* uchar_t is also defined in charwidth.h and terminal.h; use the same
++/* xpce_uchar_t is also defined in charwidth.h and terminal.h; use the same
+  * guard to avoid duplicate typedef errors when both are included. */
+ #ifndef UCHAR_T_DEFINED
+ #define UCHAR_T_DEFINED
+-typedef uint32_t uchar_t;
++typedef uint32_t xpce_uchar_t;
+ #endif
+ 
+ /* private SDL interface */
+@@ -192,7 +192,7 @@
+ int s_default_char(FontObj font);
+ double s_ascent(FontObj f);
+ double s_height(FontObj f);
+-double c_width(uchar_t c, FontObj font);
++double c_width(xpce_uchar_t c, FontObj font);
+ double str_width(PceString s, int from, int to, FontObj f);
+ bool   str_ellipsize(PceString s, FontObj f, double width, Name where,
+ 		     PceString buf);
+--- swipl-11.1.1/packages/xpce/src/txt/chararray.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/chararray.c
+@@ -234,7 +234,7 @@
+     str_store(buf, 0, towupper(str_fetch(d, 0)));
+ 
+     for(; i < size; i++, o++)
+-    { uchar_t c = str_fetch(d, i);
++    { xpce_uchar_t c = str_fetch(d, i);
+ 
+       if ( iswordsep(c) )
+       { if ( ++i < size )
+@@ -312,7 +312,7 @@
+ 
+   { LocalString(buf, s->s_iswide, size);
+     int o = 0;
+-    uchar_t c = str_fetch(s, 0);
++    xpce_uchar_t c = str_fetch(s, 0);
+ 
+     i = 0;
+     str_store(buf, o, towupper(c));
+@@ -396,7 +396,7 @@
+       ;
+   }
+   for( ; i<size; i++)
+-  { uchar_t c = str_fetch(s, i);
++  { xpce_uchar_t c = str_fetch(s, i);
+ 
+     str_store(buf, o++, c);
+     if ( !iswspace(c) )
+@@ -755,7 +755,7 @@
+ 
+ static Int
+ getIndexCharArray(CharArray n, Int chr, Int here)
+-{ uchar_t c = valInt(chr);
++{ xpce_uchar_t c = valInt(chr);
+   int h;
+ 
+   h = (isDefault(here) ? 0 : valInt(here));
+@@ -768,7 +768,7 @@
+ 
+ static Int
+ getRindexCharArray(CharArray n, Int chr, Int here)
+-{ uchar_t c = valInt(chr);
++{ xpce_uchar_t c = valInt(chr);
+   int h, len = n->data.s_size;
+ 
+   h = (isDefault(here) ? (len - 1) : valInt(here));
+--- swipl-11.1.1/packages/xpce/src/txt/editor.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/editor.c
+@@ -1228,13 +1228,13 @@
+ 
+   if ( notNil(e->nfd_style) && !isDefault(e->nfd_style) )
+   { Style s = e->nfd_style;
+-    uchar_t c = (uchar_t)tc->value.c;
++    xpce_uchar_t c = (xpce_uchar_t)tc->value.c;
+     bool nfd = false;
+ 
+     if ( uchar_display_width(c) == 0 )           /* this char is a combining mark */
+       nfd = true;
+     else if ( index+1 < e->text_buffer->size &&  /* next char is a combining mark */
+-	      uchar_display_width((uchar_t)Fetch(e, index+1)) == 0 )
++	      uchar_display_width((xpce_uchar_t)Fetch(e, index+1)) == 0 )
+       nfd = true;
+ 
+     if ( nfd )
+@@ -1750,7 +1750,7 @@
+  */
+ 
+ static status
+-insert_character(Editor e, Int chr, uchar_t *c)
++insert_character(Editor e, Int chr, xpce_uchar_t *c)
+ { if ( isDefault(chr) )
+   { EventObj ev = getValueVar(EVENT);
+ 
+@@ -1769,7 +1769,7 @@
+ 
+ static status
+ insert_editor(Editor e, Int times, Int chr, int fill)
+-{ uchar_t c = 0;
++{ xpce_uchar_t c = 0;
+   LocalString(s, true, 1);		/* wide-character string! */
+ 
+   MustBeEditable(e);
+@@ -1925,7 +1925,7 @@
+     return pos;
+   pos++;					/* skip base code point */
+   while ( pos < size &&
+-	  uchar_display_width((uchar_t)fetch_textbuffer(tb, pos)) == 0 )
++	  uchar_display_width((xpce_uchar_t)fetch_textbuffer(tb, pos)) == 0 )
+     pos++;
+   return pos;
+ }
+@@ -1938,7 +1938,7 @@
+     return 0;
+   pos--;					/* step onto last code point */
+   while ( pos > 0 &&
+-	  uchar_display_width((uchar_t)fetch_textbuffer(tb, pos)) == 0 )
++	  uchar_display_width((xpce_uchar_t)fetch_textbuffer(tb, pos)) == 0 )
+     pos--;					/* skip back over combining marks */
+   return pos;
+ }
+@@ -3526,7 +3526,7 @@
+ insertSelfFillEditor(Editor e, Int times, Int chr)
+ { TextBuffer tb = e->text_buffer;
+   LocalString(s, true, 1);
+-  uchar_t c = 0;
++  xpce_uchar_t c = 0;
+   Int le;
+ 
+   MustBeEditable(e);
+--- swipl-11.1.1/packages/xpce/src/txt/regex.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/regex.c
+@@ -656,8 +656,8 @@
+   status rval;
+ 
+   for(i=o=0; i<size; i++)
+-  { uchar_t c = str_fetch(s, i);
+-    uchar_t c2;
++  { xpce_uchar_t c = str_fetch(s, i);
++    xpce_uchar_t c2;
+ 
+ 					/* only POSIX '0'..'9' */
+     if ( c == '\\' && (c2=str_fetch(s, i+1)) >= '0' && c2 <= '9' )
+@@ -750,7 +750,7 @@
+     str_store(buf, o++, '\\');
+ 
+   for( i=0; i < size; i++)
+-  { uchar_t c = str_fetch(s, i);
++  { xpce_uchar_t c = str_fetch(s, i);
+ 
+     switch(c)
+     { case '?':
+--- swipl-11.1.1/packages/xpce/src/txt/rlcdata.h.orig
++++ swipl-11.1.1/packages/xpce/src/txt/rlcdata.h
+@@ -39,7 +39,7 @@
+ 
+ #ifndef UCHAR_T_DEFINED
+ #define UCHAR_T_DEFINED
+-typedef uint32_t uchar_t;
++typedef uint32_t xpce_uchar_t;
+ #endif
+ 
+ typedef struct rlc_data * rlc_console; /* they are the same; rename! */
+@@ -88,12 +88,12 @@
+ #define TF_DEFAULT ((text_flags){ .fg = PAL_DEFAULT, .bg = PAL_DEFAULT })
+ 
+ typedef struct
+-{ uchar_t	 code;			/* character code */
++{ xpce_uchar_t	 code;			/* character code */
+   text_flags	 flags;			/* width + style + palette indices */
+ } text_char;
+ 
+ typedef struct href
+-{ uchar_t	*link;			/* Hyperlink target */
++{ xpce_uchar_t	*link;			/* Hyperlink target */
+   int		 start;			/* start of label */
+   int		 length;		/* #chars of label */
+   bool		 autolink;		/* Found by <-auto_links, not OSC 8 */
+@@ -221,8 +221,8 @@
+   int		csi_private;		/* CSI private marker ? or >, 0 if none */
+   int		argc;			/* argument count for ANSI */
+   int		argv[ANSI_MAX_ARGC];	/* argument vector for ANSI */
+-  uchar_t		link[ANSI_MAX_LINK];	/* Max URL length */
+-  uchar_t      *link_url;		/* Open OSC 8 hyperlink or NULL */
++  xpce_uchar_t		link[ANSI_MAX_LINK];	/* Max URL length */
++  xpce_uchar_t      *link_url;		/* Open OSC 8 hyperlink or NULL */
+   struct				/* OSC 52 being received */
+   { char       *data;			/* <targets>;<base64>, so far */
+     size_t	len;			/* bytes in `data` */
+--- swipl-11.1.1/packages/xpce/src/txt/str.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/str.c
+@@ -368,8 +368,8 @@
+   { int i;
+ 
+     for(i=0; i<n; i++)
+-    { uchar_t c1 = str_fetch(s1, i);
+-      uchar_t c2 = str_fetch(s2, i);
++    { xpce_uchar_t c1 = str_fetch(s1, i);
++      xpce_uchar_t c2 = str_fetch(s2, i);
+ 
+       if ( c1 != c2 )
+ 	return c1 -c2;
+@@ -410,8 +410,8 @@
+   { int i;
+ 
+     for(i=0; i<n; i++)
+-    { uchar_t c1 = towlower(str_fetch(s1, i));
+-      uchar_t c2 = towlower(str_fetch(s2, i));
++    { xpce_uchar_t c1 = towlower(str_fetch(s1, i));
++      xpce_uchar_t c2 = towlower(str_fetch(s2, i));
+ 
+       if ( c1 != c2 )
+ 	return c1 -c2;
+@@ -673,7 +673,7 @@
+ 
+ 
+ int
+-str_next_index(PceString s, int from, uchar_t chr)
++str_next_index(PceString s, int from, xpce_uchar_t chr)
+ { int i, n = s->s_size;
+ 
+   if ( isstrA(s) )
+@@ -686,7 +686,7 @@
+   { charW *d = &s->s_textW[from];
+ 
+     for(i=from; i<n; i++, d++)
+-      if ( (uchar_t)*d == chr )
++      if ( (xpce_uchar_t)*d == chr )
+ 	return i;
+   }
+ 
+@@ -695,7 +695,7 @@
+ 
+ 
+ int
+-str_next_rindex(PceString s, int from, uchar_t chr)
++str_next_rindex(PceString s, int from, xpce_uchar_t chr)
+ { int i;
+ 
+   if ( isstrA(s) )
+@@ -708,7 +708,7 @@
+   { charW *d = &s->s_textW[from];
+ 
+     for(i=from; i >= 0; i--, d--)
+-      if ( (uchar_t)*d == chr )
++      if ( (xpce_uchar_t)*d == chr )
+ 	return i;
+   }
+ 
+@@ -717,20 +717,20 @@
+ 
+ 
+ int
+-str_index(PceString s, uchar_t chr)
++str_index(PceString s, xpce_uchar_t chr)
+ { return str_next_index(s, 0, chr);
+ }
+ 
+ 
+ int
+-str_rindex(PceString s, uchar_t chr)
++str_rindex(PceString s, xpce_uchar_t chr)
+ { return str_next_rindex(s, s->s_size, chr);
+ }
+ 
+ /* count chr in [from,to) */
+ 
+ int
+-str_count_chr(PceString s, int from, int to, uchar_t chr)
++str_count_chr(PceString s, int from, int to, xpce_uchar_t chr)
+ { int i, count = 0;
+ 
+   if ( isstrA(s) )
+@@ -743,7 +743,7 @@
+   { charW *d = &s->s_textW[from];
+ 
+     for(i=from; i<to; i++, d++)
+-      if ( (uchar_t)*d == chr )
++      if ( (xpce_uchar_t)*d == chr )
+ 	count++;
+   }
+ 
+@@ -757,9 +757,9 @@
+ }
+ 
+ 
+-uchar_t
++xpce_uchar_t
+ str_fetch(PceString s, int idx)
+-{ return s->s_iswide ? (uchar_t)str_fetchW(s, idx)
++{ return s->s_iswide ? (xpce_uchar_t)str_fetchW(s, idx)
+ 		     : str_fetchA(s, idx) & 0xff;
+ }
+ 
+@@ -967,8 +967,8 @@
+ }
+ 
+ 
+-uchar_t
+-str_tmp_put(tmp_string *tmp, uchar_t c)
++xpce_uchar_t
++str_tmp_put(tmp_string *tmp, xpce_uchar_t c)
+ { PceString s = &tmp->s;
+ 
+   if ( c > 0xff && !s->s_iswide )
+--- swipl-11.1.1/packages/xpce/src/txt/str.h.orig
++++ swipl-11.1.1/packages/xpce/src/txt/str.h
+@@ -65,13 +65,13 @@
+ COMMON(int)	str_icase_suffix(PceString s1, PceString s2);
+ COMMON(int)	str_sub(PceString s1, PceString s2);
+ COMMON(int)	str_icasesub(PceString s1, PceString s2);
+-COMMON(int)	str_next_index(PceString s, int from, uchar_t chr);
+-COMMON(int)	str_next_rindex(PceString s, int from, uchar_t chr);
+-COMMON(int)	str_index(PceString s, uchar_t chr);
+-COMMON(int)	str_rindex(PceString s, uchar_t chr);
+-COMMON(int)	str_count_chr(PceString s, int from, int to, uchar_t chr);
++COMMON(int)	str_next_index(PceString s, int from, xpce_uchar_t chr);
++COMMON(int)	str_next_rindex(PceString s, int from, xpce_uchar_t chr);
++COMMON(int)	str_index(PceString s, xpce_uchar_t chr);
++COMMON(int)	str_rindex(PceString s, xpce_uchar_t chr);
++COMMON(int)	str_count_chr(PceString s, int from, int to, xpce_uchar_t chr);
+ COMMON(int)	str_lineno(PceString s, int at);
+-COMMON(uchar_t)	str_fetch(PceString s, int idx);
++COMMON(xpce_uchar_t)	str_fetch(PceString s, int idx);
+ COMMON(int)	str_store(PceString s, int idx, unsigned int chr);
+ COMMON(PceString)	str_nl(PceString proto);
+ COMMON(PceString)	str_spc(PceString proto);
+@@ -80,7 +80,7 @@
+ COMMON(int)	str_common_length(PceString s1, PceString s2);
+ COMMON(int)	str_icase_common_length(PceString s1, PceString s2);
+ COMMON(tmp_string *) str_tmp_init(tmp_string *tmp);
+-COMMON(uchar_t)	str_tmp_put(tmp_string *tmp, uchar_t c);
++COMMON(xpce_uchar_t)	str_tmp_put(tmp_string *tmp, xpce_uchar_t c);
+ COMMON(void)	str_tmp_done(tmp_string *tmp);
+ 
+ #endif /*XPCE_TXT_STR_H_INCLUDED*/
+--- swipl-11.1.1/packages/xpce/src/txt/string.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/string.c
+@@ -328,7 +328,7 @@
+ status
+ insertCharacterString(StringObj str, Int chr, Int where, Int times)
+ { int tms = isDefault(times) ? 1 : valInt(times);
+-  uchar_t c = valInt(chr);
++  xpce_uchar_t c = valInt(chr);
+   int iswide = (c <= 0xff);
+   LocalString(buf, iswide, tms);
+   int i;
+@@ -401,7 +401,7 @@
+       int i=0, o=0, col=0;
+ 
+       for( ; i < size; i++ )
+-      { uchar_t c = str_fetch(s, i);
++      { xpce_uchar_t c = str_fetch(s, i);
+ 
+ 	if ( c == '\t' )
+ 	{ int destcol = col+1;
+@@ -438,7 +438,7 @@
+     int i=0, o=0, col=0;
+ 
+     for( ; i < size; i++ )
+-    { uchar_t c = str_fetch(s, i);
++    { xpce_uchar_t c = str_fetch(s, i);
+ 
+       if ( c == '\t' )
+       { do
+@@ -488,14 +488,14 @@
+ 
+ static status
+ translateString(StringObj str, Int c1, Int c2)
+-{ uchar_t f = valInt(c1);
++{ xpce_uchar_t f = valInt(c1);
+   int changed = 0;
+   PceString s = &str->data;
+   int size = s->s_size;
+   int i = 0;
+ 
+   if ( notNil(c2) )
+-  { uchar_t t = valInt(c2);
++  { xpce_uchar_t t = valInt(c2);
+ 
+     if ( t > 0xff )
+       promoteString(str);
+@@ -543,7 +543,7 @@
+ static status
+ characterString(StringObj str, Int index, Int chr)
+ { int i = valInt(index);
+-  uchar_t c = valInt(chr);
++  xpce_uchar_t c = valInt(chr);
+ 
+   if ( i <  0 || i >= str->data.s_size )
+     fail;
+--- swipl-11.1.1/packages/xpce/src/txt/terminal.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/terminal.c
+@@ -214,7 +214,7 @@
+  * of the line.  paint_chunks() condenses such a glyph into its cells.
+  */
+ static inline int
+-terminal_char_cells(uchar_t c)
++terminal_char_cells(xpce_uchar_t c)
+ { return uchar_display_width(c);
+ }
+ 
+@@ -373,8 +373,8 @@
+ static void	rlc_line_selection(RlcData b, int x, int y);
+ static bool	rlc_has_selection(RlcData b);
+ static void	rlc_select_all(RlcData b);
+-static uchar_t   *rlc_selection(RlcData b);
+-static uchar_t   *rlc_read_from_window(RlcData b, int sl, int sc,
++static xpce_uchar_t   *rlc_selection(RlcData b);
++static xpce_uchar_t   *rlc_read_from_window(RlcData b, int sl, int sc,
+ 				       int el, int ec, const char *sep,
+ 				       int skip);
+ static void	rlc_free(void *ptr);
+@@ -384,8 +384,8 @@
+ static bool	rlc_match_word(RlcData b);
+ static void	reportSelectionTerminalImage(TerminalImage ti);
+ static bool	rlc_alt_screen(RlcData b);
+-static const uchar_t *rlc_clicked_link(RlcData b, int x, int y);
+-static const uchar_t *rlc_over_link(RlcData b, int x, int y);
++static const xpce_uchar_t *rlc_clicked_link(RlcData b, int x, int y);
++static const xpce_uchar_t *rlc_over_link(RlcData b, int x, int y);
+ static href    *rlc_href_at(RlcData b, int x, int y, int *l, int *c);
+ static status	refreshTerminalImage(TerminalImage ti);
+ static status	promptMarkTerminalImage(TerminalImage ti, Name kind,
+@@ -395,7 +395,7 @@
+ 					    bool repeat);
+ static bool	rlc_isearching(RlcData b);
+ static bool	rlc_is_word_char(RlcData b, int chr);
+-static href    *rlc_add_link(RlcTextLine tl, const uchar_t *link,
++static href    *rlc_add_link(RlcTextLine tl, const xpce_uchar_t *link,
+ 			     int start, int len, bool autolink);
+ static void	rlc_free_link(RlcData b, href *hr);
+ static void	rlc_free_links(RlcData b, href *links);
+@@ -446,8 +446,8 @@
+ static int	rlc_caret_below_cell(RlcData b);
+ static void	rlc_translate_mouse(RlcData b, int x, int y,
+ 				   int *line, int *chr);
+-static Name	TCHAR2Name(const uchar_t *str);
+-static StringObj TCHAR2String(const uchar_t *str);
++static Name	TCHAR2Name(const xpce_uchar_t *str);
++static StringObj TCHAR2String(const xpce_uchar_t *str);
+ static void	rlc_scroll_bubble(RlcData b,
+ 				  int *length, int *start, int *view);
+ static void	rlc_scroll_lines(RlcData b, int lines);
+@@ -485,14 +485,14 @@
+   int cell;
+ } rlc_pos;
+ 
+-static rlc_pos	rlc_pos_start(RlcData b, const uchar_t *text,
++static rlc_pos	rlc_pos_start(RlcData b, const xpce_uchar_t *text,
+ 			      const rlc_pos *pos, size_t len, size_t index);
+ 
+-static uchar_t *rlc_buffer_text(RlcData b, size_t *lenp, rlc_pos **posp);
+-static rlc_pos	rlc_pos_start(RlcData b, const uchar_t *text,
++static xpce_uchar_t *rlc_buffer_text(RlcData b, size_t *lenp, rlc_pos **posp);
++static rlc_pos	rlc_pos_start(RlcData b, const xpce_uchar_t *text,
+ 			      const rlc_pos *pos, size_t len, size_t index);
+ static rlc_pos	rlc_pos_end(const rlc_pos *pos, size_t index);
+-static ssize_t	ucs_find(RlcData b, const uchar_t *text, size_t len,
++static ssize_t	ucs_find(RlcData b, const xpce_uchar_t *text, size_t len,
+ 			 ssize_t here, PceString s, ssize_t times, char az,
+ 			 bool exact_case, bool word);
+ 
+@@ -1364,7 +1364,7 @@
+     get_xy_event(ev, ti, ON, &x, &y);
+     if ( (fold=rlc_fold_at_gutter(ti, valInt(x), valInt(y))) )
+       return send(fold, NAME_toggleFold, EAV);
+-    static const uchar_t *lnk;
++    static const xpce_uchar_t *lnk;
+     if ( (valInt(ev->buttons) & BUTTON_follow_link) &&
+ 	 (lnk=rlc_clicked_link(b, valInt(x), valInt(y))) &&
+ 	 notNil(ti->link_message) )
+@@ -1721,7 +1721,7 @@
+     y = pt->y;
+   }
+ 
+-  const uchar_t *link = rlc_over_link(ti->data, valInt(x), valInt(y));
++  const xpce_uchar_t *link = rlc_over_link(ti->data, valInt(x), valInt(y));
+   if ( link )
+     answer(TCHAR2Name(link));
+ 
+@@ -1754,7 +1754,7 @@
+ static StringObj
+ getSelectedTerminalImage(TerminalImage ti)
+ { RlcData b = ti->data;
+-  uchar_t *sel = rlc_selection(b);
++  xpce_uchar_t *sel = rlc_selection(b);
+ 
+   if ( sel )
+   { StringObj str = TCHAR2String(sel);
+@@ -1781,7 +1781,7 @@
+ { RlcData b = ti->data;
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+ 
+   if ( !text )
+     fail;
+@@ -1796,7 +1796,7 @@
+ { RlcData b = ti->data;
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+ 
+   if ( !text )
+     fail;
+@@ -1833,7 +1833,7 @@
+ { RlcData b = ti->data;
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+ 
+   if ( !text )
+     fail;
+@@ -1880,7 +1880,7 @@
+ 
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+   if ( !text )
+     fail;
+ 
+@@ -1923,7 +1923,7 @@
+ 
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+   if ( !text )
+     fail;
+ 
+@@ -2067,7 +2067,7 @@
+  */
+ 
+ static int
+-rlc_match_count(RlcData b, const uchar_t *text, size_t len, PceString str,
++rlc_match_count(RlcData b, const xpce_uchar_t *text, size_t len, PceString str,
+ 		bool exact_case, bool word, ssize_t hit, int *index)
+ { int total = 0;
+   ssize_t at = 0;
+@@ -2111,7 +2111,7 @@
+   if ( notNil(s) )
+   { size_t len;
+     rlc_pos *pos;
+-    uchar_t *text = rlc_buffer_text(b, &len, &pos);
++    xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+ 
+     if ( text )
+     { ssize_t hit = rlc_index_at(pos, len,
+@@ -2311,7 +2311,7 @@
+ 
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_buffer_text(b, &len, &pos);
++  xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+   if ( !text )
+     fail;
+ 
+@@ -2448,7 +2448,7 @@
+ { RlcData b = ti->data;
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text;
++  xpce_uchar_t *text;
+ 
+   if ( !rlc_has_selection(b) || isNil(ti->search_string) )
+     succeed;				/* nothing found to extend */
+@@ -2751,7 +2751,7 @@
+   int line = rlc_view_line_at_row(b, row);
+   RlcTextLine tl = &b->lines[line];
+ 
+-  uchar_t *buf = rlc_read_from_window(b, line, 0, line, tl->size, "\n", 0);
++  xpce_uchar_t *buf = rlc_read_from_window(b, line, 0, line, tl->size, "\n", 0);
+   if ( buf )
+   { StringObj str = TCHAR2String(buf);
+     rlc_free(buf);
+@@ -2773,7 +2773,7 @@
+  */
+ 
+ static bool
+-not_a_character(uchar_t c)
++not_a_character(xpce_uchar_t c)
+ { return ( c > 0x10FFFF ||
+ 	   (c >= 0xD800  && c <= 0xDFFF) ||	/* surrogates */
+ 	   (c >= 0xFDD0  && c <= 0xFDEF) ||	/* non-characters */
+@@ -2798,7 +2798,7 @@
+ static Int
+ getCwidthTerminalImage(TerminalImage ti, Int chr)
+ { RlcData b = ti->data;
+-  uchar_t c = (uchar_t)valInt(chr);
++  xpce_uchar_t c = (xpce_uchar_t)valInt(chr);
+ 
+   if ( !b || b->cw <= 0.0 || not_a_character(c) )
+     fail;
+@@ -3115,7 +3115,7 @@
+ getInputTerminalImage(TerminalImage ti)
+ { RlcData b = ti->data;
+   int sl, sc, el, ec, tail;
+-  uchar_t *text;
++  xpce_uchar_t *text;
+   StringObj str;
+ 
+   if ( !b || !rlc_first_input(b, &sl, &sc, &el, &ec) )
+@@ -3748,7 +3748,7 @@
+ { RlcData b = block_data(tb);
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text;
++  xpce_uchar_t *text;
+   ssize_t i;
+ 
+   if ( !b || !block_anchor(b, line) )
+@@ -3804,7 +3804,7 @@
+  * uses (see CLIPBOARD_NEWLINE), by going through the selection.
+  */
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ block_text(TerminalBlock tb, Name what, const char *sep)
+ { RlcData b = block_data(tb);
+   int sl, sc, el, ec, skip = 0;
+@@ -3828,7 +3828,7 @@
+ 
+ static StringObj
+ getContentTerminalBlock(TerminalBlock tb, Name what)
+-{ uchar_t *text;
++{ xpce_uchar_t *text;
+ 
+   if ( isDefault(what) )
+     what = NAME_output;
+@@ -3874,7 +3874,7 @@
+ 
+ static status
+ copyTerminalBlock(TerminalBlock tb, Name what, Name which)
+-{ uchar_t *text;
++{ xpce_uchar_t *text;
+ 
+   if ( isDefault(what) )
+     what = NAME_output;
+@@ -4265,7 +4265,7 @@
+   if ( isInteger(where) )
+   { size_t len;
+     rlc_pos *pos;
+-    uchar_t *text = rlc_buffer_text(b, &len, &pos);
++    xpce_uchar_t *text = rlc_buffer_text(b, &len, &pos);
+     ssize_t i = valInt(where);
+ 
+     if ( !text )
+@@ -4774,7 +4774,7 @@
+ 		 *******************************/
+ 
+ static size_t
+-ucslen(const uchar_t *s)
++ucslen(const xpce_uchar_t *s)
+ { size_t len = 0;
+   for( ; *s; s++ )
+     len++;
+@@ -4782,14 +4782,14 @@
+ }
+ 
+ static void
+-ucscpy(uchar_t *dst, const uchar_t *src)
++ucscpy(xpce_uchar_t *dst, const xpce_uchar_t *src)
+ { while(*src)
+     *dst++ = *src++;
+   *dst = 0;
+ }
+ 
+ static int
+-ucscmp(const uchar_t *s1, const uchar_t *s2)
++ucscmp(const xpce_uchar_t *s1, const xpce_uchar_t *s2)
+ { while(*s1 == *s2 && *s1)
+   { s1++;
+     s2++;
+@@ -4801,12 +4801,12 @@
+ 
+ 
+ static Name
+-TCHAR2Name(const uchar_t *str)
++TCHAR2Name(const xpce_uchar_t *str)
+ { char tmp[MAXLINE*4];
+   char *u8 = tmp;
+ 
+   char *o = u8;
+-  for(const uchar_t *s = str; *s; s++)
++  for(const xpce_uchar_t *s = str; *s; s++)
+   { if ( o < tmp+sizeof(tmp)-8 )
+       o = utf8_put_char(o, *s);
+     else
+@@ -4819,7 +4819,7 @@
+ }
+ 
+ static StringObj
+-TCHAR2String(const uchar_t *str)
++TCHAR2String(const xpce_uchar_t *str)
+ { char tmp[MAXLINE*4];
+   char *u8 = tmp;
+   char *end = tmp+sizeof(tmp)-8;
+@@ -4827,7 +4827,7 @@
+ 
+ again:
+   o = u8;
+-  for(const uchar_t *s = str; *s; s++)
++  for(const xpce_uchar_t *s = str; *s; s++)
+   { if ( o < end )
+     { o = utf8_put_char(o, *s);
+     } else
+@@ -5450,7 +5450,7 @@
+   rlc_set_selection(b, l, c, l, c);
+ }
+ 
+-static const uchar_t *
++static const xpce_uchar_t *
+ rlc_clicked_link(RlcData b, int x, int y)
+ { int l, c;
+ 
+@@ -5490,7 +5490,7 @@
+   return NULL;
+ }
+ 
+-static const uchar_t *
++static const xpce_uchar_t *
+ rlc_over_link(RlcData b, int x, int y)
+ { href *hr = rlc_href_at(b, x, y, NULL, NULL);
+   return hr ? hr->link : NULL;
+@@ -5665,12 +5665,12 @@
+ #define CLIPBOARD_NEWLINE "\n"
+ #endif
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ rlc_read_from_window(RlcData b, int sl, int sc, int el, int ec,
+ 		     const char *sep, int skip)
+ { int bufsize = 256;
+   size_t seplen = strlen(sep);
+-  uchar_t *buf;
++  xpce_uchar_t *buf;
+   int i = 0;
+ 
+   /* Order the endpoints in the ring, not by their bare indices: once
+@@ -5681,7 +5681,7 @@
+   if ( rlc_count_lines(b, b->first, el) < rlc_count_lines(b, b->first, sl) ||
+        (el == sl && ec < sc) )
+     return NULL;			/* invalid region */
+-  if ( !(buf = rlc_malloc(bufsize * sizeof(uchar_t))) )
++  if ( !(buf = rlc_malloc(bufsize * sizeof(xpce_uchar_t))) )
+     return NULL;			/* not enough memory */
+ 
+   for( ; ; )
+@@ -5695,10 +5695,10 @@
+       while(sc < e)
+       { if ( i+1 >= bufsize )
+ 	{ bufsize *= 2;
+-	  if ( !(buf = rlc_realloc(buf, bufsize * sizeof(uchar_t))) )
++	  if ( !(buf = rlc_realloc(buf, bufsize * sizeof(xpce_uchar_t))) )
+ 	    return NULL;		/* not enough memory */
+ 	}
+-	uchar_t code = tl->text[sc++].code;
++	xpce_uchar_t code = tl->text[sc++].code;
+ 	if ( code != 0 )		/* skip wide-char right-half placeholders */
+ 	  buf[i++] = code;
+       }
+@@ -5714,7 +5714,7 @@
+     if ( hard )
+     { if ( i+(int)seplen >= bufsize )
+       { bufsize *= 2;
+-	if ( !(buf = rlc_realloc(buf, bufsize * sizeof(uchar_t))) )
++	if ( !(buf = rlc_realloc(buf, bufsize * sizeof(xpce_uchar_t))) )
+ 	  return NULL;			/* not enough memory */
+       }
+       for(const char *s = sep; *s; s++)
+@@ -5742,7 +5742,7 @@
+ }
+ 
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ rlc_selection(RlcData b)
+ { if ( rlc_has_selection(b) )
+     return rlc_read_from_window(b,
+@@ -5755,7 +5755,7 @@
+ 
+ static bool
+ rlc_copy(RlcData b, Name to)	/* NAME_clipboard or NAME_primary */
+-{ uchar_t *sel = rlc_selection(b);
++{ xpce_uchar_t *sel = rlc_selection(b);
+ 
+   if ( sel )
+   { StringObj str = TCHAR2String(sel);
+@@ -5807,7 +5807,7 @@
+ 
+ #define SEL_MATCH_MAX 100		/* longest selection we look for */
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ rlc_selection_needle(RlcData b)
+ { TerminalImage ti = b->object;
+ 
+@@ -5817,7 +5817,7 @@
+        !rlc_has_selection(b) )
+     return NULL;
+ 
+-  uchar_t *sel = rlc_read_from_window(b,
++  xpce_uchar_t *sel = rlc_read_from_window(b,
+ 				      b->sel_start_line, b->sel_start_char,
+ 				      b->sel_end_line,   b->sel_end_char,
+ 				      "\n", 0);
+@@ -5826,7 +5826,7 @@
+ 
+   size_t len = 0;
+   bool blank = true;
+-  for(uchar_t *q = sel; *q; q++)
++  for(xpce_uchar_t *q = sel; *q; q++)
+   { if ( *q == '\n' )			/* more than a line: too much */
+     { len = SEL_MATCH_MAX+1;
+       break;
+@@ -5852,7 +5852,7 @@
+  */
+ 
+ static bool
+-rlc_str_eq_tchar(PceString s, const uchar_t *text)
++rlc_str_eq_tchar(PceString s, const xpce_uchar_t *text)
+ { size_t i;
+ 
+   for(i=0; i<(size_t)s->s_size; i++)
+@@ -5882,7 +5882,7 @@
+   if ( !ti )
+     return;
+ 
+-  uchar_t *sel = rlc_selection_needle(b);
++  xpce_uchar_t *sel = rlc_selection_needle(b);
+   StringObj old = ti->selection_string;
+ 
+   if ( !sel )
+@@ -5937,7 +5937,7 @@
+  * is about to draw.
+  */
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ rlc_text_between(RlcData b, int from, int to, size_t *lenp, rlc_pos **posp)
+ { size_t len = 0;
+   int line = from;
+@@ -5956,7 +5956,7 @@
+     line = NextLine(b, line);
+   }
+ 
+-  uchar_t *text = rlc_malloc((len+1)*sizeof(*text));
++  xpce_uchar_t *text = rlc_malloc((len+1)*sizeof(*text));
+   rlc_pos *pos  = rlc_malloc((len+1)*sizeof(*pos));
+   if ( !text || !pos )
+   { if ( text ) rlc_free(text);
+@@ -5998,7 +5998,7 @@
+   return text;
+ }
+ 
+-static uchar_t *
++static xpce_uchar_t *
+ rlc_buffer_text(RlcData b, size_t *lenp, rlc_pos **posp)
+ { return rlc_text_between(b, b->first, b->last, lenp, posp);
+ }
+@@ -6011,7 +6011,7 @@
+  */
+ 
+ static rlc_pos
+-rlc_pos_start(RlcData b, const uchar_t *text, const rlc_pos *pos,
++rlc_pos_start(RlcData b, const xpce_uchar_t *text, const rlc_pos *pos,
+ 	      size_t len, size_t index)
+ { rlc_pos p = pos[index];
+ 
+@@ -6037,7 +6037,7 @@
+ 	((index) < 0 || (size_t)(index) >= (len) ? 0 : (text)[index])
+ 
+ static bool
+-ucs_match(RlcData b, const uchar_t *text, size_t len, ssize_t here,
++ucs_match(RlcData b, const xpce_uchar_t *text, size_t len, ssize_t here,
+ 	  PceString s, bool exact_case, bool word)
+ { ssize_t l = s->s_size;
+ 
+@@ -6047,8 +6047,8 @@
+     return false;
+ 
+   for(ssize_t i=0; i<l; i++)
+-  { uchar_t c1 = BFETCH(text, len, here+i);
+-    uchar_t c2 = str_fetch(s, i);
++  { xpce_uchar_t c1 = BFETCH(text, len, here+i);
++    xpce_uchar_t c2 = str_fetch(s, i);
+ 
+     if ( exact_case ? c1 != c2 : towlower(c1) != towlower(c2) )
+       return false;
+@@ -6129,7 +6129,7 @@
+ 
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_text_between(b, from, to, &len, &pos);
++  xpce_uchar_t *text = rlc_text_between(b, from, to, &len, &pos);
+   if ( !text )
+     return 0;
+ 
+@@ -6303,9 +6303,9 @@
+  * is no template.  NULL if it is too long to be a link.
+  */
+ 
+-static uchar_t *
+-rlc_autolink_target(Regex re, const uchar_t *text, Any template)
+-{ uchar_t buf[ANSI_MAX_LINK];
++static xpce_uchar_t *
++rlc_autolink_target(Regex re, const xpce_uchar_t *text, Any template)
++{ xpce_uchar_t buf[ANSI_MAX_LINK];
+   size_t o = 0;
+   size_t so, eo;
+ 
+@@ -6342,7 +6342,7 @@
+ #undef ADD
+ 
+   buf[o] = 0;
+-  uchar_t *url = rlc_malloc((o+1)*sizeof(*url));
++  xpce_uchar_t *url = rlc_malloc((o+1)*sizeof(*url));
+   memcpy(url, buf, (o+1)*sizeof(*url));
+   return url;
+ }
+@@ -6353,7 +6353,7 @@
+ 
+ static void
+ rlc_autolink_add(RlcData b, const rlc_pos *pos, size_t from, size_t to,
+-		 const uchar_t *url)
++		 const xpce_uchar_t *url)
+ { for(size_t i=from; i<to; )
+   { int line  = pos[i].line;
+     int first = pos[i].cell;
+@@ -6378,7 +6378,7 @@
+ { TerminalImage ti = b->object;
+   size_t len;
+   rlc_pos *pos;
+-  uchar_t *text = rlc_text_between(b, head, tail, &len, &pos);
++  xpce_uchar_t *text = rlc_text_between(b, head, tail, &len, &pos);
+   Cell cell;
+ 
+   if ( !text )
+@@ -6405,7 +6405,7 @@
+       here = eo;
+ 
+       if ( !rlc_autolink_taken(b, pos, len, so, eo) )
+-      { uchar_t *url = rlc_autolink_target(re, text, template);
++      { xpce_uchar_t *url = rlc_autolink_target(re, text, template);
+ 
+ 	if ( url )
+ 	{ rlc_autolink_add(b, pos, so, eo, url);
+@@ -6503,7 +6503,7 @@
+ }
+ 
+ static ssize_t
+-ucs_find(RlcData b, const uchar_t *text, size_t len, ssize_t here,
++ucs_find(RlcData b, const xpce_uchar_t *text, size_t len, ssize_t here,
+ 	 PceString s, ssize_t times, char az, bool exact_case, bool word)
+ { ssize_t where = -1;
+   int step = times < 0 ? -1 : 1;
+@@ -10379,7 +10379,7 @@
+ static void
+ rlc_put(RlcData b, int chr)
+ { RlcTextLine tl = rlc_prepare_line(b, b->caret_y);
+-  int dw = terminal_char_cells((uchar_t)chr);
++  int dw = terminal_char_cells((xpce_uchar_t)chr);
+   tlog("rlc_put(0x%X) entry caret_x=%d width=%d\n",
+        chr, b->caret_x, dw);
+   if ( dw == 0 )
+@@ -10524,7 +10524,7 @@
+ static void
+ rlc_insert(RlcData b, int chr)
+ { RlcTextLine tl = rlc_prepare_line(b, b->caret_y);
+-  int dw = uchar_display_width((uchar_t)chr);
++  int dw = uchar_display_width((xpce_uchar_t)chr);
+   tlog("rlc_insert(0x%X) entry caret_x=%d width=%d size=%d\n",
+        chr, b->caret_x, dw, tl->size);
+   int cap = LINE_CELL_CAPACITY(b);
+@@ -10635,7 +10635,7 @@
+ }
+ 
+ static href *
+-rlc_add_link(RlcTextLine tl, const uchar_t *link, int start, int len,
++rlc_add_link(RlcTextLine tl, const xpce_uchar_t *link, int start, int len,
+ 	     bool autolink)
+ { href *hr = rlc_malloc(sizeof(*hr));
+ 
+@@ -10658,7 +10658,7 @@
+  */
+ 
+ static void
+-rlc_link_start(RlcData b, const uchar_t *url)
++rlc_link_start(RlcData b, const xpce_uchar_t *url)
+ { if ( b->link_url )
+     rlc_free(b->link_url);
+   b->link_url = rlc_malloc((ucslen(url)+1)*sizeof(*url));
+@@ -11075,7 +11075,7 @@
+    the xterm convention (replicate or truncate as needed).
+  */
+ static bool
+-parse_rgb_spec(const uchar_t *s, COLORRGBA *out)
++parse_rgb_spec(const xpce_uchar_t *s, COLORRGBA *out)
+ { if ( s[0] != 'r' || s[1] != 'g' || s[2] != 'b' || s[3] != ':' )
+     return false;
+   s += 4;
+@@ -11115,9 +11115,9 @@
+ }
+ 
+ static bool
+-uc_prefix(const uchar_t *s, const char *prefix)
++uc_prefix(const xpce_uchar_t *s, const char *prefix)
+ { for( ; *prefix; prefix++, s++)
+-  { if ( *s != (uchar_t)*prefix )
++  { if ( *s != (xpce_uchar_t)*prefix )
+       return false;
+   }
+ 
+@@ -11125,7 +11125,7 @@
+ }
+ 
+ static int
+-hexdigit(uchar_t c)
++hexdigit(xpce_uchar_t c)
+ { if ( c >= '0' && c <= '9' ) return c-'0';
+   if ( c >= 'a' && c <= 'f' ) return c-'a'+10;
+   if ( c >= 'A' && c <= 'F' ) return c-'A'+10;
+@@ -11165,7 +11165,7 @@
+  */
+ 
+ static Name
+-osc7_directory(const uchar_t *url, Name *host)
++osc7_directory(const xpce_uchar_t *url, Name *host)
+ { char hostname[256];
+   char path[ANSI_MAX_LINK];
+   size_t hlen = 0;
+@@ -11186,7 +11186,7 @@
+   char *o = path;
+   char *e = path+sizeof(path)-8;	/* room for a char and the 0 */
+   for( ; *url; url++)
+-  { uchar_t c = *url;
++  { xpce_uchar_t c = *url;
+ 
+     if ( c == '%' )			/* a percent-encoded UTF-8 byte */
+     { int d1 = hexdigit(url[1]);
+@@ -11232,7 +11232,7 @@
+  */
+ 
+ static Name
+-osc9_directory(const uchar_t *link)
++osc9_directory(const xpce_uchar_t *link)
+ { char path[ANSI_MAX_LINK];
+ 
+   if ( !uc_prefix(link, "9;") )
+@@ -11240,7 +11240,7 @@
+ 
+   char *o = path;
+   char *e = path+sizeof(path)-8;
+-  for(const uchar_t *s = link+2; *s; s++)
++  for(const xpce_uchar_t *s = link+2; *s; s++)
+   { if ( o >= e )
+       return NIL;
+     o = utf8_put_char(o, *s);
+@@ -11462,8 +11462,8 @@
+  */
+ 
+ static int
+-osc133_kind(const uchar_t *param)
+-{ for(const uchar_t *s = param; *s; s++)
++osc133_kind(const xpce_uchar_t *param)
++{ for(const xpce_uchar_t *s = param; *s; s++)
+   { if ( s[0] == ';' && s[1] == 'k' && s[2] == '=' )
+       return (int)s[3];
+   }
+@@ -11750,7 +11750,7 @@
+ 
+ 
+ static void
+-osc_command(RlcData b, int param, const uchar_t *link)
++osc_command(RlcData b, int param, const xpce_uchar_t *link)
+ { switch(param)
+   { case 0:			/* should set title and icon name */
+     case 2:			/* only sets title */
+@@ -11771,7 +11771,7 @@
+       break;
+     }
+     case 8:			/* 8;<params>;<URL>: hyperlink */
+-    { const uchar_t *url = link;
++    { const xpce_uchar_t *url = link;
+ 
+       while(*url && *url != ';')	/* we have no use for the params */
+ 	url++;
+@@ -12049,7 +12049,7 @@
+       } else			/* too long, emit as text */
+       { b->cmdstat = CMD_INITIAL;
+ 	b->link[b->link_len] = 0;
+-	for(uchar_t *split=b->link; *split; split++)
++	for(xpce_uchar_t *split=b->link; *split; split++)
+ 	  rlc_put(b, *split);
+       }
+       break;
+--- swipl-11.1.1/packages/xpce/src/txt/textbuffer.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/textbuffer.c
+@@ -51,7 +51,7 @@
+ static status downcase_textbuffer(TextBuffer, intptr_t, intptr_t);
+ static void   end_change(TextBuffer, intptr_t);
+ static Int    getSizeTextBuffer(TextBuffer);
+-static status store_textbuffer(TextBuffer, intptr_t, uchar_t);
++static status store_textbuffer(TextBuffer, intptr_t, xpce_uchar_t);
+ static status transpose_textbuffer(TextBuffer, intptr_t, intptr_t, intptr_t, intptr_t);
+ static status upcase_textbuffer(TextBuffer, intptr_t, intptr_t);
+ static status save_textbuffer(TextBuffer, intptr_t, intptr_t, SourceSink);
+@@ -513,7 +513,7 @@
+ 
+ status
+ characterTextBuffer(TextBuffer tb, Int where, Int c)
+-{ TRY(store_textbuffer(tb, valInt(where), (uchar_t)valInt(c)));
++{ TRY(store_textbuffer(tb, valInt(where), (xpce_uchar_t)valInt(c)));
+ 
+   return changedTextBuffer(tb);
+ }
+@@ -1687,7 +1687,7 @@
+   } else
+   { for( i=0; i < l; i++ )
+     { int c1 = fetch(here++);
+-      uchar_t c2 = str_fetch(s, i);
++      xpce_uchar_t c2 = str_fetch(s, i);
+ 
+       if ( tolower(c1) != tolower(c2) )
+ 	return false;
+@@ -2127,14 +2127,14 @@
+     return EOB;
+   idx = Index(tb, where);
+ 
+-  return istbA(tb) ? (uchar_t)tb->tb_bufferA[idx] : (uchar_t)tb->tb_bufferW[idx];
++  return istbA(tb) ? (xpce_uchar_t)tb->tb_bufferA[idx] : (xpce_uchar_t)tb->tb_bufferW[idx];
+ }
+ 
+ 
+ static status
+-store_textbuffer(TextBuffer tb, intptr_t where, uchar_t c)
++store_textbuffer(TextBuffer tb, intptr_t where, xpce_uchar_t c)
+ { intptr_t idx;
+-  uchar_t old;
++  xpce_uchar_t old;
+ 
+   if ( where < 0 || where >= tb->size )
+     fail;
+@@ -2185,7 +2185,7 @@
+   if ( istbA(tb) )
+   { for( w=where, n=0; n < s->s_size; n++, w++ )
+     { intptr_t i = Index(tb, w);
+-      uchar_t new = str_fetch(s, n);
++      xpce_uchar_t new = str_fetch(s, n);
+ 
+       if ( tb->tb_bufferA[i] != new )
+       { if ( tisendsline(tb->syntax, tb->tb_bufferA[i]) )
+@@ -2292,11 +2292,11 @@
+ 
+ static status
+ capitalise_textbuffer(TextBuffer tb, intptr_t from, intptr_t len)
+-{ uchar_t b = ' ';
++{ xpce_uchar_t b = ' ';
+ 
+   for( ; from < tb->size && len > 0; len--, from++ )
+   { int c = fetch(from);
+-    uchar_t c2;
++    xpce_uchar_t c2;
+ 
+     if ( !iswalnum(b) )
+       c2 = towupper(c);
+--- swipl-11.1.1/packages/xpce/src/txt/textimage.c.orig
++++ swipl-11.1.1/packages/xpce/src/txt/textimage.c
+@@ -501,14 +501,14 @@
+ 	    last_is_space = true;
+ 	    break;
+ 	  case ' ':
+-	    x += c_width((uchar_t)tc->value.c, tc->font);
++	    x += c_width((xpce_uchar_t)tc->value.c, tc->font);
+ 	    current_vcol++;
+ 	    last_is_space = true;
+ 	    break;
+ 	  default:
+-	  { int dw = uchar_display_width((uchar_t)tc->value.c);
++	  { int dw = uchar_display_width((xpce_uchar_t)tc->value.c);
+ 	    if ( dw != 0 )	/* combining/zero-width: don't advance x */
+-	    { x += c_width((uchar_t)tc->value.c, tc->font);
++	    { x += c_width((xpce_uchar_t)tc->value.c, tc->font);
+ 	      if ( last_is_space )
+ 		last_break = i;
+ 	      last_is_space = false;
+@@ -1117,17 +1117,17 @@
+ 	while ( ci < e )
+ 	{ charW *sub = bp;
+ 	  int    sub_x = (int)l->chars[ci].x;
+-	  int    dw = uchar_display_width((uchar_t)*bp);
++	  int    dw = uchar_display_width((xpce_uchar_t)*bp);
+ 
+ 	  if ( dw == 2 )
+ 	  { /* Wide cluster: base glyph + any following combiners. */
+ 	    bp++; ci++;
+-	    while ( ci < e && uchar_display_width((uchar_t)*bp) == 0 )
++	    while ( ci < e && uchar_display_width((xpce_uchar_t)*bp) == 0 )
+ 	    { bp++; ci++; }
+ 	  } else
+ 	  { /* Non-wide batch: consume until a wide char or end of run. */
+ 	    do { bp++; ci++; }
+-	    while ( ci < e && uchar_display_width((uchar_t)*bp) != 2 );
++	    while ( ci < e && uchar_display_width((xpce_uchar_t)*bp) != 2 );
+ 	  }
+ 	  s_printW(sub, (int)(bp-sub), sub_x, ty, f);
+ 	}
+--- swipl-11.1.1/packages/xpce/src/unx/file.c.orig
++++ swipl-11.1.1/packages/xpce/src/unx/file.c
+@@ -995,7 +995,7 @@
+       break;
+     }
+ 
+-    str_tmp_put(&tmp, (uchar_t)c);
++    str_tmp_put(&tmp, (xpce_uchar_t)c);
+     if ( c == '\n' )
+       break;
+   }
+@@ -1046,7 +1046,7 @@
+ 
+     str_tmp_init(&tmp);
+     while(tmp.s.s_size < size && (c = Sgetcode(f->fd)) != EOF )
+-    { str_tmp_put(&tmp, (uchar_t)c);
++    { str_tmp_put(&tmp, (xpce_uchar_t)c);
+     }
+     if ( !checkErrorFile(f) )
+     { str_tmp_done(&tmp);

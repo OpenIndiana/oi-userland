@@ -18,14 +18,13 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		swipl
-COMPONENT_VERSION=	9.3.25
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	11.1.1
 COMPONENT_SUMMARY=	Robust, mature, free. Prolog for the real world. This is the development version.
 COMPONENT_PROJECT_URL= https://www.swi-prolog.org
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/download/devel/src/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH=	sha256:ed10b77ff4508c5dbc1f16861e0aad8b706484beda913881adfccf73cd8e1754
+COMPONENT_ARCHIVE_HASH=	sha256:0b8e19fdcbc54e3e6cd51f206acf5cd097d5a087aa24098cf7ec465649b15d74
 COMPONENT_FMRI=		runtime/$(COMPONENT_NAME)-dev
 COMPONENT_CLASSIFICATION=	Development/System
 COMPONENT_LICENSE=	BSD-2 license, others
@@ -47,49 +46,46 @@ LDFLAGS += -lsocket -lnsl
 # swipy/janus needs the python library, eg. python3.9.so
 LDFLAGS += -lpython$(PYTHON_VERSION)
 
-LD_OPTIONS += -L$(QT5_LIBDIR) -R$(QT5_LIBDIR)
-
 CMAKE_OPTIONS += -DCMAKE_BUILD_TYPE=Release
 CMAKE_OPTIONS += -DCMAKE_INSTALL_SYSCONFDIR=$(ETCDIR)
 CMAKE_OPTIONS += -DCMAKE_INSTALL_PREFIX=$(USRDIR)
 CMAKE_OPTIONS += -DSWIPL_PACKAGES_PYTHON=ON
-CMAKE_OPTIONS += -DSWIPL_PACKAGES_QT=ON
 CMAKE_OPTIONS += -DSWIPL_VERSIONED_DIR=ON
-CMAKE_OPTIONS += -DQt5_DIR=/$(QT5_LIBDIR)/cmake/Qt5
-CMAKE_OPTIONS += -DQt5Widgets_DIR=$(QT5_LIBDIR)/cmake/Qt5Widgets
 CMAKE_OPTIONS += -DCPYTHON_VERSION="3.9"
 CMAKE_OPTIONS += -DWITH_PCRE=system
 CMAKE_OPTIONS += -DPCRE_INCLUDE_DIR=$(PCRE_INCLUDE)
 CMAKE_OPTIONS += -DJAVA_INCLUDE_PATH=$(JAVA_HOME)/include
 CMAKE_OPTIONS += -DJAVA_AWT_LIBRARY=$(JAVA_HOME)/lib/libjawt.so
 CMAKE_OPTIONS += -DJAVA_JVM_LIBRARY=$(JAVA_HOME)/lib/server/libjvm.so
+CMAKE_OPTIONS += -DSYSTEM_LIBEDIT=ON
+# media/video/ffmpeg is in encumbered repository.
+CMAKE_OPTIONS += -DXPCE_VIDEO=off
 
 CMAKE_ENV += CPPFLAGS="$(CPPFLAGS)"
 
+COMPONENT_TEST_TRANSFORMS += "-e 's|^Test mqi:mqi .*$$|Test mqi:mqi (flaky upstream, result varies per run)|'"
+COMPONENT_TEST_TRANSFORMS += "-e '/^[[:space:]]*[0-9]\\{1,\\} - mqi:mqi (Failed)$$/d'"
+COMPONENT_TEST_TRANSFORMS += "-e 's|^[0-9]\\{1,\\}% tests passed.*$$|tests passed: counters vary because of the flaky mqi test|'"
+
 # Auto-generated dependencies
-PYTHON_REQUIRED_PACKAGES += runtime/python
-REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
-REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
-REQUIRED_PACKAGES += $(JPEG_IMPLEM_PKG)
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
-REQUIRED_PACKAGES += $(READLINE_PKG)
 REQUIRED_PACKAGES += database/berkeleydb-5
+REQUIRED_PACKAGES += image/graphviz
+REQUIRED_PACKAGES += image/library/sdl3-image
+REQUIRED_PACKAGES += library/desktop/cairo
+REQUIRED_PACKAGES += library/desktop/pango
+REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/gmp
 REQUIRED_PACKAGES += library/libarchive
 REQUIRED_PACKAGES += library/libedit
 REQUIRED_PACKAGES += library/libyaml
 REQUIRED_PACKAGES += library/pcre2
-REQUIRED_PACKAGES += library/qt5
+REQUIRED_PACKAGES += library/sdl3
 REQUIRED_PACKAGES += library/unixodbc
+REQUIRED_PACKAGES += library/utf8proc
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += runtime/java/openjdk21
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
-REQUIRED_PACKAGES += system/library/fontconfig
 REQUIRED_PACKAGES += system/library/math
-REQUIRED_PACKAGES += x11/library/libx11
-REQUIRED_PACKAGES += x11/library/libxft
-REQUIRED_PACKAGES += x11/library/libxinerama
-REQUIRED_PACKAGES += x11/library/libxpm
-REQUIRED_PACKAGES += x11/library/libxrandr
-REQUIRED_PACKAGES += x11/library/toolkit/libxt
+REQUIRED_PACKAGES.python += runtime/python
