@@ -1,0 +1,39 @@
+illumos: push ptem/ldterm/ttcompat on the xpce terminal's pty slave
+
+--- swipl-11.0.2/packages/xpce/src/txt/terminal.c.orig
++++ swipl-11.0.2/packages/xpce/src/txt/terminal.c
+@@ -12596,6 +12596,9 @@
+ 
+ #include <fcntl.h>
+ #include <termios.h>
++#ifdef __sun
++#include <stropts.h>				/* I_PUSH */
++#endif
+ #include <sys/ioctl.h>
+ #include <signal.h>
+ 
+@@ -12640,7 +12643,23 @@
+ 
+ static int
+ open_pty_slave(RlcData b)
+-{ return open(b->pty.slave_name, O_RDWR|O_NOCTTY|O_CLOEXEC);
++{ int fd = open(b->pty.slave_name, O_RDWR|O_NOCTTY|O_CLOEXEC);
++
++#ifdef I_PUSH
++  /* illumos (and Solaris) deliver the slave side of a pty as a bare STREAMS
++     pipe: unless the line-discipline modules are pushed it is not a terminal,
++     so tcgetattr()/tcsetattr() fail with EINVAL and no output post-processing
++     (OPOST/ONLCR) happens -- CR is written literally.  Same as process.c does
++     when it establishes a pty for process_create/3.
++  */
++  if ( fd >= 0 )
++  { ioctl(fd, I_PUSH, "ptem");	/* don't worry if these fail */
++    ioctl(fd, I_PUSH, "ldterm");
++    ioctl(fd, I_PUSH, "ttcompat");
++  }
++#endif
++
++  return fd;
+ }
+ 
+ /**
