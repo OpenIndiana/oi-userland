@@ -1,0 +1,48 @@
+Use the package name gnome-settings-daemon-2: the data files go to
+/usr/share/gnome-settings-daemon-2, the gettext domain is
+gnome-settings-daemon-2 and the pkg-config file is gnome-settings-daemon-2.pc.
+
+gnome/gnome-settings-daemon delivers /usr/share/gnome-settings-daemon,
+gnome-settings-daemon.pc and the gnome-settings-daemon.mo catalogs.
+OpenIndiana only; GNOME 2 is no longer maintained upstream.
+
+--- gnome-settings-daemon-2.32.1/configure.ac.orig
++++ gnome-settings-daemon-2.32.1/configure.ac
+@@ -4,7 +4,7 @@
+ m4_define([gsd_api_version_minor],[0])
+ m4_define([gsd_api_version],[gsd_api_version_major.gsd_api_version_minor])
+ 
+-AC_INIT([gnome-settings-daemon],
++AC_INIT([gnome-settings-daemon-2],
+         [2.32.1],
+         [http://bugzilla.gnome.org/enter_bug.cgi?product=gnome-settings-daemon])
+ 
+@@ -25,7 +25,7 @@
+ 
+ IT_PROG_INTLTOOL([0.37.1])
+ 
+-GETTEXT_PACKAGE=gnome-settings-daemon
++GETTEXT_PACKAGE=gnome-settings-daemon-2
+ AC_SUBST(GETTEXT_PACKAGE)
+ AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE, "$GETTEXT_PACKAGE", [Name of default gettext domain])
+ 
+@@ -492,7 +492,7 @@
+ plugins/xsettings/Makefile
+ data/Makefile
+ data/gnome-settings-daemon.desktop.in
+-data/gnome-settings-daemon.pc
++data/gnome-settings-daemon-2.pc:data/gnome-settings-daemon.pc.in
+ data/gnome-settings-daemon-uninstalled.pc
+ po/Makefile.in
+ ])
+--- gnome-settings-daemon-2.32.1/data/Makefile.am.orig
++++ gnome-settings-daemon-2.32.1/data/Makefile.am
+@@ -29,7 +29,7 @@
+ 	@sed -e "s|\@libexecdir\@|$(libexecdir)|" $< > $@
+ 
+ pkgconfigdir = $(libdir)/pkgconfig
+-pkgconfig_DATA = gnome-settings-daemon.pc
++pkgconfig_DATA = gnome-settings-daemon-2.pc
+ 
+ @INTLTOOL_XML_NOMERGE_RULE@
+ 

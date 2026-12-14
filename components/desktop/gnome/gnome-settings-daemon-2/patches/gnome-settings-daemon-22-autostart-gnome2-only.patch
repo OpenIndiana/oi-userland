@@ -1,0 +1,43 @@
+Start the daemon only in GNOME 2 sessions.
+
+gnome-session 2.32 and the newer gnome-session both run with the desktop
+name GNOME, so OnlyShowIn=GNOME alone lets a newer GNOME session start this
+daemon too, next to its own settings daemons.  gnome-session 2.32 checks an
+AutostartCondition of the form "GNOME <GConf key>"; the newer gnome-session
+no longer knows that form and skips the file.  The key is a new one,
+installed with the daemon's other schemas, so it is set wherever the daemon
+is installed.
+
+Not for upstream: GNOME 2 is no longer maintained.
+
+--- gnome-settings-daemon-2.32.1/data/gnome-settings-daemon.desktop.in.in.orig
++++ gnome-settings-daemon-2.32.1/data/gnome-settings-daemon.desktop.in.in
+@@ -3,6 +3,7 @@
+ _Name=GNOME Settings Daemon
+ Exec=@LIBEXECDIR@/gnome-settings-daemon
+ OnlyShowIn=GNOME;
++AutostartCondition=GNOME /apps/gnome_settings_daemon/autostart
+ X-GNOME-Autostart-Phase=Initialization
+ X-GNOME-Autostart-Notify=true
+ X-GNOME-AutoRestart=true
+--- gnome-settings-daemon-2.32.1/data/gnome-settings-daemon.schemas.in.orig
++++ gnome-settings-daemon-2.32.1/data/gnome-settings-daemon.schemas.in
+@@ -3,6 +3,18 @@
+   <schemalist>
+ 
+     <schema>
++      <key>/schemas/apps/gnome_settings_daemon/autostart</key>
++      <applyto>/apps/gnome_settings_daemon/autostart</applyto>
++      <owner>gnome-settings-daemon</owner>
++      <type>bool</type>
++      <default>TRUE</default>
++      <locale name="C">
++        <short>Start the settings daemon in GNOME sessions</short>
++        <long>Set to False to keep gnome-session from starting the settings daemon at login.</long>
++      </locale>
++    </schema>
++
++    <schema>
+       <key>/schemas/apps/gnome_settings_daemon/plugins/a11y-keyboard/active</key>
+       <applyto>/apps/gnome_settings_daemon/plugins/a11y-keyboard/active</applyto>
+       <owner>gnome-settings-daemon</owner>
