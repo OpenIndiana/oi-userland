@@ -1,7 +1,7 @@
 We do not have devpi_process available (yet)
 
---- tox-4.68.3/pyproject.toml.orig
-+++ tox-4.68.3/pyproject.toml
+--- tox-4.68.4/pyproject.toml.orig
++++ tox-4.68.4/pyproject.toml
 @@ -89,7 +89,6 @@
    "covdefaults>=2.3",
    "coverage>=7.13.4",
@@ -10,8 +10,8 @@ We do not have devpi_process available (yet)
    "diff-cover>=10.2",
    "distlib>=0.4",
    "docutils>=0.21",
---- tox-4.68.3/src/tox/pytest.py.orig
-+++ tox-4.68.3/src/tox/pytest.py
+--- tox-4.68.4/src/tox/pytest.py.orig
++++ tox-4.68.4/src/tox/pytest.py
 @@ -38,7 +38,6 @@
  
  import pytest
@@ -35,8 +35,8 @@ We do not have devpi_process available (yet)
  def _invalid_index_fake_port() -> int:
      with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as socket_handler:
          socket_handler.bind(("", 0))
---- tox-4.68.3/tests/test_provision.py.orig
-+++ tox-4.68.3/tests/test_provision.py
+--- tox-4.68.4/tests/test_provision.py.orig
++++ tox-4.68.4/tests/test_provision.py
 @@ -22,7 +22,6 @@
      from collections.abc import Callable, Generator, Sequence
  
@@ -85,14 +85,17 @@ We do not have devpi_process available (yet)
  def test_provision_requires_nok(tox_project: ToxProjectCreator) -> None:
      ini = "[tox]\nrequires = pkg-does-not-exist\n setuptools==1\nskipsdist=true\n"
      outcome = tox_project({"tox.ini": ini}).run("c", "-e", "py")
-@@ -520,51 +486,6 @@
+@@ -520,55 +486,6 @@
      assert f"future tox ran {subcommand}" in outcome.out
  
  
 -@pytest.mark.integration
 -@pytest.mark.usefixtures("_pypi_index_self")
 -@pytest.mark.timeout(120)
--def test_provision_requires_ok(tox_project: ToxProjectCreator, tmp_path: Path) -> None:
+-def test_provision_requires_ok(tox_project: ToxProjectCreator, tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+-    monkeypatch.delenv("TOX_ENV_NAME", raising=False)
+-    work_dir = tmp_path / "custom"
+-    monkeypatch.setenv("TOX_WORK_DIR", str(work_dir))
 -    proj = tox_project({"tox.ini": "[tox]\nrequires=demo-pkg-inline\n[testenv]\npackage=skip"})
 -    log = tmp_path / "out.log"
 -
@@ -108,6 +111,7 @@ We do not have devpi_process available (yet)
 -    with log.open("rt") as file_handler:
 -        log_report = json.load(file_handler)
 -    assert "py" in log_report["testenvs"]
+-    assert (work_dir / "py" / "pyvenv.cfg").is_file()
 -
 -    # recreate without recreating the provisioned env
 -    provision_env = result_first.env_conf(".tox")["env_dir"]
@@ -137,7 +141,7 @@ We do not have devpi_process available (yet)
  def test_provision_invalid_platform_regex(tox_project: ToxProjectCreator) -> None:
      toml = """
      requires = ["p"]
-@@ -656,29 +577,6 @@
+@@ -700,29 +617,6 @@
  
  
  @pytest.mark.integration
@@ -167,7 +171,7 @@ We do not have devpi_process available (yet)
  def test_provision_plugin_runner_in_provision(tox_project: ToxProjectCreator, tmp_path: Path) -> None:
      # Ensure that provision environment can be explicitly configured.
      log = tmp_path / "out.log"
-@@ -687,20 +585,6 @@
+@@ -731,20 +625,6 @@
          proj.run("r", "-e", "py", "--result-json", str(log))
  
  
@@ -188,7 +192,7 @@ We do not have devpi_process available (yet)
  def test_provision_acquires_file_lock(tox_project: ToxProjectCreator) -> None:
      lock_held_during_provision: dict[str, bool] = {}
  
-@@ -908,28 +792,6 @@
+@@ -1011,28 +891,6 @@
      run_provision.assert_called_once()
  
  
@@ -217,7 +221,7 @@ We do not have devpi_process available (yet)
  @pytest.mark.parametrize("subcommand", ["r", "p", "de", "l", "d", "c", "q", "e", "le"])
  def test_provision_default_arguments_exists(tox_project: ToxProjectCreator, subcommand: str) -> None:
      ini = r"""
-@@ -951,35 +813,6 @@
+@@ -1054,35 +912,6 @@
  
  
  @pytest.mark.integration
