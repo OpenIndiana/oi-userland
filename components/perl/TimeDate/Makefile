@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		TimeDate
-HUMAN_VERSION =			2.35
+HUMAN_VERSION =			2.38
 COMPONENT_SUMMARY =		Date and time formatting subroutines
 COMPONENT_CPAN_AUTHOR =		ATOOMIC
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:baddd0306ae2e86e9ec28d3de5439e514643e80b3735e43bd0fbb426d73304de
+	sha256:390d13af631d51043492057841d021e4ccc0af96ff806af7472eeabebf68ad4d
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
