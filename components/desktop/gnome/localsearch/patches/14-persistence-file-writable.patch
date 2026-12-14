@@ -1,0 +1,29 @@
+Without memfd_create() the extractor persistence file comes from
+g_mkstemp_full() with flags 0, which is O_RDONLY.  The extractor's write()
+of the file being processed then fails, so after an extractor crash or
+stall the indexer does not know which file to skip and retries it
+forever (the misbehavior/exit and misbehavior/stall tests time out).
+Open the file read-write.
+
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/issues/484
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/725
+
+--- localsearch-3.12.0/src/indexer/tracker-files-interface.c.orig
++++ localsearch-3.12.0/src/indexer/tracker-files-interface.c
+@@ -26,6 +26,7 @@
+ #include <tracker-common.h>
+ 
+ #include <gio/gunixfdlist.h>
++#include <fcntl.h>
+ #include <sys/mman.h>
+ 
+ struct _TrackerFilesInterface
+@@ -228,7 +229,7 @@
+ 
+ 		path = g_strdup_printf ("%s/tracker-persistence.XXXXXX",
+ 		                        g_get_tmp_dir ());
+-		files_interface->fd = g_mkstemp_full (path, 0, 0600);
++		files_interface->fd = g_mkstemp_full (path, O_RDWR, 0600);
+ 		unlink (path);
+ #endif
+ 	}

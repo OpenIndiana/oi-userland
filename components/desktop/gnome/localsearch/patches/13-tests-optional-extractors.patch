@@ -1,0 +1,67 @@
+Some tests need extractors that are optional in meson.build:
+png-photo-1, webp-basic-1, tiff-photo-1 and tiff-xmp-sidecar-1 expect XMP
+metadata, which only the exempi based XMP support extracts, and
+test_writeback_audio reads the written tags back with the A/V extractor
+(libmediainfo or libav).  Add them only if those are found; OpenIndiana
+has neither exempi nor libmediainfo packaged yet, and FFmpeg is only in
+hipster-encumbered.
+
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/issues/482
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/726
+
+--- localsearch-3.12.0/tests/functional-tests/meson.build.orig
++++ localsearch-3.12.0/tests/functional-tests/meson.build
+@@ -104,7 +104,6 @@
+ 
+ if libpng.found()
+   extractor_tests += 'images/png-basic'
+-  extractor_tests += 'images/png-photo-1'
+   extractor_tests += 'images/png-screenshot-1'
+ 
+   if have_gexiv2
+@@ -112,6 +111,7 @@
+   endif
+ 
+   if exempi.found()
++    extractor_tests += 'images/png-photo-1'
+     extractor_tests += 'images/png-photo-with-sidecar-1'
+     extractor_tests += 'images/png-region-of-interest'
+   endif
+@@ -121,14 +121,17 @@
+   extractor_tests += 'images/raw-cr2'
+ endif
+ 
+-if webp.found()
++if webp.found() and exempi.found()
+   extractor_tests += 'images/webp-basic-1'
+ endif
+ 
+ if libtiff.found()
+   extractor_tests += 'images/tiff-basic'
+-  extractor_tests += 'images/tiff-photo-1'
+-  extractor_tests += 'images/tiff-xmp-sidecar-1'
++
++  if exempi.found()
++    extractor_tests += 'images/tiff-photo-1'
++    extractor_tests += 'images/tiff-xmp-sidecar-1'
++  endif
+ endif
+ 
+ if totem_plparser.found()
+@@ -248,10 +251,12 @@
+ endif
+ 
+ if have_tracker_writeback and gstreamer.found()
+-  functional_tests += [
+-    'test_writeback_audio',
+-    'test_writeback_artwork',
+-  ]
++  functional_tests += 'test_writeback_artwork'
++
++  # the written tags are read back with the A/V extractor
++  if libmediainfo.found() or avformat.found()
++    functional_tests += 'test_writeback_audio'
++  endif
+ endif
+ 
+ if have_tracker_writeback and totem_plparser.found()

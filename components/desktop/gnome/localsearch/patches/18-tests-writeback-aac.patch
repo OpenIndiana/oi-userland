@@ -1,0 +1,23 @@
+OpenIndiana only: the AAC album art writeback test needs a GStreamer AAC
+decoder, which OpenIndiana has only in gst-plugins-bad from
+hipster-encumbered; skip it.
+
+--- localsearch-3.12.0/tests/functional-tests/test_writeback_artwork.py.orig
++++ localsearch-3.12.0/tests/functional-tests/test_writeback_artwork.py
+@@ -22,6 +22,7 @@
+ import os
+ import pathlib
+ import shutil
++import sys
+ 
+ gi.require_version('Gst', '1.0')
+ from gi.repository import Gst
+@@ -85,6 +86,8 @@
+ 
+         self._albumart_test("writeback-test-7.flac", albumart_path)
+ 
++    @unittest.skipIf(sys.platform.startswith("sunos"),
++                     "OpenIndiana has no AAC decoder outside hipster-encumbered")
+     def test_aac_artwork(self):
+         albumart_path = os.path.join(
+             os.path.dirname(__file__),

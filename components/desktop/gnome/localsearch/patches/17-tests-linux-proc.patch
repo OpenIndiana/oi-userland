@@ -1,0 +1,30 @@
+Two tests use Linux procfs: test_non_writable takes /proc/stat as a file
+that cannot be written, and test_20_recover_corruption waits for the
+indexer to exit by reading /proc/<pid>/exe.  Skip them where those files
+do not exist.
+
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/issues/483 (test_non_writable;
+the /proc/<pid>/exe use in test_20 is to be added there)
+
+--- localsearch-3.12.0/tests/functional-tests/test_writeback.py.orig
++++ localsearch-3.12.0/tests/functional-tests/test_writeback.py
+@@ -36,6 +36,8 @@
+         finally:
+             self.assertIn("doesn't exist", err)
+ 
++    @unittest.skipUnless(os.path.exists("/proc/stat"),
++                         "uses the Linux /proc/stat as a non-writable file")
+     def test_non_writable(self):
+         err = ''
+         try:
+--- localsearch-3.12.0/tests/functional-tests/test_miner_basic.py.orig
++++ localsearch-3.12.0/tests/functional-tests/test_miner_basic.py
+@@ -698,6 +698,8 @@
+         new_urn = self.__get_file_urn(dest)
+         self.assertNotEqual(urn, new_urn)
+ 
++    @ut.skipUnless(os.path.exists("/proc/self/exe"),
++                   "waits for the indexer to exit through Linux /proc/<pid>/exe")
+     def test_20_recover_corruption(self):
+         """
+         Trick a constraint corruption. See how it fares

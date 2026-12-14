@@ -1,0 +1,33 @@
+Fix the build on systems other than Linux and the BSDs.
+
+The file monitor backend checks are an if/else chain split by #ifdef
+__linux__ and #ifdef TRACKER_MONITOR_KQUEUE.  With neither defined
+(illumos) the final "else" has no "if" and the file does not compile.
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/commit/08a075004bf54605ad26c431ef5354d04489fa98
+
+--- localsearch-3.12.0/src/indexer/tracker-monitor-glib.c.orig
++++ localsearch-3.12.0/src/indexer/tracker-monitor-glib.c
+@@ -269,18 +269,18 @@
+ 		 * negative maximum.
+ 		 */
+ 		priv->monitor_limit = MAX (priv->monitor_limit, 0);
+-	}
++	} else
+ #endif /* __linux__ */
+ #ifdef TRACKER_MONITOR_KQUEUE
+-	else if (strcmp (name, "GKqueueDirectoryMonitor") == 0 ||
+-	           strcmp (name, "GKqueueFileMonitor") == 0) {
++	if (strcmp (name, "GKqueueDirectoryMonitor") == 0 ||
++	    strcmp (name, "GKqueueFileMonitor") == 0) {
+ 		/* Using kqueue(2) */
+ 		TRACKER_NOTE (MONITORS, g_message ("Monitor backend is kqueue"));
+ 
+ 		priv->monitor_limit = get_kqueue_limit ();
+-	}
++	} else
+ #endif /* TRACKER_MONITOR_KQUEUE */
+-	else {
++	{
+ 		/* Unknown */
+ 		g_warning ("Monitor backend:'%s' is unhandled. Monitoring will be disabled",
+ 		           name);
