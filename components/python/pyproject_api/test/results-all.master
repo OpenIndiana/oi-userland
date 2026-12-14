@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 156 items
+collecting ... collected 171 items
 
 tests/pyproject_api/test_backend.py::test_invalid_module PASSED
 tests/pyproject_api/test_backend.py::test_invalid_request PASSED
@@ -32,6 +32,9 @@ tests/pyproject_api/test_util.py::test_nested_cleanup_error_propagates PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_interrupted_frontend_cleans_up_backend[keyboard-interrupt] PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_interrupted_frontend_cleans_up_backend[system-exit] PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_interrupted_frontend_cleans_up_backend[runtime-error] PASSED
+tests/pyproject_api/test_via_fresh_subprocess.py::test_failed_communication_finishes_command PASSED
+tests/pyproject_api/test_via_fresh_subprocess.py::test_locked_response_preserves_pipe_failure PASSED
+tests/pyproject_api/test_via_fresh_subprocess.py::test_locked_response_preserves_backend_failure PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_backend_path_keeps_existing_pythonpath PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_backend_path_module_not_shadowed_by_frontend_files[_backend] PASSED
 tests/pyproject_api/test_via_fresh_subprocess.py::test_backend_path_module_not_shadowed_by_frontend_files[_util] PASSED
@@ -75,6 +78,13 @@ tests/test_frontend.py::test_create_args_from_folder_rejects_bad_build_system_ty
 tests/test_frontend.py::test_create_args_from_folder_rejects_bad_build_system_type[backend-path-string] PASSED
 tests/test_frontend.py::test_create_args_from_folder_rejects_bad_build_system_type[build-backend-int] PASSED
 tests/test_frontend.py::test_create_args_from_folder_rejects_bad_build_system_type[not-a-table] PASSED
+tests/test_frontend.py::test_create_args_from_folder_rejects_invalid_backend_reference[empty] PASSED
+tests/test_frontend.py::test_create_args_from_folder_rejects_invalid_backend_reference[missing-module] PASSED
+tests/test_frontend.py::test_create_args_from_folder_rejects_invalid_backend_reference[empty-object] PASSED
+tests/test_frontend.py::test_create_args_from_folder_rejects_invalid_backend_reference[second-object] PASSED
+tests/test_frontend.py::test_create_args_from_folder_backend_object[module] PASSED
+tests/test_frontend.py::test_create_args_from_folder_backend_object[empty-object] PASSED
+tests/test_frontend.py::test_create_args_from_folder_backend_object[trailing-colons] PASSED
 tests/test_frontend.py::test_backend_obj[attribute] PASSED
 tests/test_frontend.py::test_backend_obj[trailing-colon] PASSED
 tests/test_frontend.py::test_backend_obj[nested] PASSED
@@ -148,6 +158,11 @@ tests/test_frontend_setuptools.py::test_setuptools_missing_command PASSED
 tests/test_frontend_setuptools.py::test_setuptools_exception PASSED
 tests/test_frontend_setuptools.py::test_bad_message PASSED
 tests/test_frontend_setuptools.py::test_result_missing PASSED
+tests/test_main.py::test_cli_forwards_config_settings[sdist] PASSED
+tests/test_main.py::test_cli_forwards_config_settings[wheel] PASSED
+tests/test_main.py::test_cli_forwards_config_settings[editable] PASSED
+tests/test_main.py::test_cli_rejects_invalid_config_settings[missing-value] PASSED
+tests/test_main.py::test_cli_rejects_invalid_config_settings[=missing-key] PASSED
 tests/test_main.py::test_cli_build_relative_to_caller[default-outdir-sdist] PASSED
 tests/test_main.py::test_cli_build_relative_to_caller[default-outdir-wheel] PASSED
 tests/test_main.py::test_cli_build_relative_to_caller[default-outdir-editable] PASSED
@@ -164,6 +179,6 @@ tests/test_main.py::test_parse_args[sdist-wheel] PASSED
 tests/test_version.py::test_version PASSED
 
 - generated xml file: $(@D)/.tox/junit.py$(PYV).xml -
-======== 156 passed ========
+======== 171 passed ========
   py$(PYV): OK
   congratulations :)
