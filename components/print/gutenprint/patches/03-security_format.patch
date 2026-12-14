@@ -1,9 +1,9 @@
 Fix printf and stp_eprintf, to avoid format string vulnerability. 
 Upstream candidate.
 
---- gutenprint-5.3.4/src/main/print-raw.c	2021-04-26 14:22:53.949074993 +0000
-+++ gutenprint-5.3.4/src/main/print-raw.c	2021-04-26 14:22:27.644115343 +0000
-@@ -240,14 +240,14 @@ raw_print(const stp_vars_t *v, stp_image
+--- gutenprint-5.3.5/src/main/print-raw.c.orig
++++ gutenprint-5.3.5/src/main/print-raw.c
+@@ -244,14 +244,14 @@
  
    if (!stp_verify(nv))
      {
@@ -20,9 +20,9 @@ Upstream candidate.
        stp_vars_destroy(nv);
        stp_image_conclude(image);
        return 0;
---- gutenprint-5.3.4/src/main/printers.c	2021-04-26 14:24:19.082410879 +0000
-+++ gutenprint-5.3.4/src/main/printers.c	2021-04-26 14:23:47.430596650 +0000
-@@ -845,7 +845,7 @@ stp_verify_printer_params(stp_vars_t *v)
+--- gutenprint-5.3.5/src/main/printers.c.orig
++++ gutenprint-5.3.5/src/main/printers.c
+@@ -846,7 +846,7 @@
  	  stp_get_page_width(v) <= min_width || stp_get_page_width(v) > width)
  	{
  	  answer = 0;
@@ -31,25 +31,25 @@ Upstream candidate.
  	}
        stp_dprintf(STP_DBG_PAPER, v,
  		  "page size max %f %f min %f %f actual %f %f\n",
-@@ -878,13 +878,13 @@ stp_verify_printer_params(stp_vars_t *v)
-   if (stp_get_height(v) <= 0)
+@@ -881,13 +881,13 @@
+   if (stp_get_height(v) <= -epsilon)
      {
        answer = 0;
 -      stp_eprintf(v, _("Height must be greater than zero\n"));
 +      stp_eprintf(v, "%s", _("Height must be greater than zero\n"));
      }
  
-   if (stp_get_width(v) <= 0)
+   if (stp_get_width(v) <= -epsilon)
      {
        answer = 0;
 -      stp_eprintf(v, _("Width must be greater than zero\n"));
 +      stp_eprintf(v, "%s", _("Width must be greater than zero\n"));
      }
  
-   if (stp_get_left(v) + stp_get_width(v) > right)
---- gutenprint-5.3.4/src/main/print-dyesub.c	2021-04-26 14:30:07.153421180 +0000
-+++ gutenprint-5.3.4/src/main/print-dyesub.c	2021-04-26 14:29:48.604151073 +0000
-@@ -3960,7 +3960,7 @@ static int mitsu_p95d_parse_parameters(s
+   if (stp_get_left(v) + stp_get_width(v) > right + epsilon)
+--- gutenprint-5.3.5/src/main/print-dyesub.c.orig
++++ gutenprint-5.3.5/src/main/print-dyesub.c
+@@ -4521,7 +4521,7 @@
    if (stp_check_raw_parameter(v, "UserComment", STP_PARAMETER_ACTIVE)) {
      usercomment = stp_get_raw_parameter(v, "UserComment");
      if (usercomment->bytes > 34) {
@@ -58,7 +58,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -3968,7 +3968,7 @@ static int mitsu_p95d_parse_parameters(s
+@@ -4529,7 +4529,7 @@
    if (stp_check_raw_parameter(v, "UserLUT", STP_PARAMETER_ACTIVE)) {
      userlut = stp_get_raw_parameter(v, "UserLUT");
      if (usercomment->bytes != 34) {
@@ -67,7 +67,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -4373,7 +4373,7 @@ static int mitsu_p93d_parse_parameters(s
+@@ -4934,7 +4934,7 @@
    if (stp_check_raw_parameter(v, "UserComment", STP_PARAMETER_ACTIVE)) {
      usercomment = stp_get_raw_parameter(v, "UserComment");
      if (usercomment->bytes > 40) {
@@ -76,16 +76,16 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -6638,7 +6638,7 @@ static int mitsu_cpm1_parse_parameters(s
-   const char *quality = stp_get_string_parameter(v, "PrintSpeed");
+@@ -7326,7 +7326,7 @@
+   int match;
  
-   if (use_lut && matching) {
+   if (use_lut && strcmp(matching, "Off")) {
 -	  stp_eprintf(v, _("Cannot use Internal Correction and Color Matching together!\n"));
 +	  stp_eprintf(v, "%s", _("Cannot use Internal Correction and Color Matching together!\n"));
  	  return 0;
-   } else if (use_lut && !matching) {
- 	  matching = 0;
-@@ -7882,7 +7882,7 @@ static int dnpds80_parse_parameters(stp_
+   } else if (use_lut && !strcmp(matching, "Off")) {
+ 	  match = 0;
+@@ -8854,7 +8854,7 @@
    } else if (!strcmp(pagesize, "w576h842")) {
      multicut = 21;
    } else {
@@ -94,7 +94,7 @@ Upstream candidate.
      return 0;
    }
  
-@@ -7936,7 +7936,7 @@ static int dnpds80dx_parse_parameters(st
+@@ -8908,7 +8908,7 @@
  
    if (!strcmp(media->name, "Roll")) {
      if (strcmp(duplex_mode, "None") && strcmp(duplex_mode, "Standard")) {
@@ -103,7 +103,7 @@ Upstream candidate.
        stp_set_string_parameter(v, "MediaType", "Sheet");
      } else {
        /* If we're not using duplex and roll media, this is
-@@ -7970,7 +7970,7 @@ static int dnpds80dx_parse_parameters(st
+@@ -8942,7 +8942,7 @@
    } else if (!strcmp(pagesize, "w576h864-div3sheet")) {
      multicut = 28;
    } else {
@@ -112,7 +112,7 @@ Upstream candidate.
      return 0;
    }
  
-@@ -9633,7 +9633,7 @@ static int magicard_parse_parameters(stp
+@@ -10944,7 +10944,7 @@
    /* If overcoat is off, we can't use holokote or holopatch */
    if (lpar && strcmp("On", lpar)) {
      if ((holokote && strcmp(holokote, "Off")) || holopatch || overcoat_hole || holokote_custom) {
@@ -121,7 +121,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -9642,21 +9642,21 @@ static int magicard_parse_parameters(stp
+@@ -10953,21 +10953,21 @@
    if (stp_check_raw_parameter(v, "MagStripe1", STP_PARAMETER_ACTIVE)) {
      magstripe1 = stp_get_raw_parameter(v, "MagStripe1");
      if (magstripe1->bytes >= 79) {
@@ -146,7 +146,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -9703,16 +9703,16 @@ static int magicard_parse_parameters(stp
+@@ -11014,16 +11014,16 @@
      for (i = 0 ; i < magstripe1->bytes ; i++) {
        if (pd->privdata.magicard.mag1[i] < 0x20 ||
  	  pd->privdata.magicard.mag1[i] > 0x5f) {
@@ -166,7 +166,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -9723,16 +9723,16 @@ static int magicard_parse_parameters(stp
+@@ -11034,16 +11034,16 @@
      for (i = 0 ; i < magstripe2->bytes ; i++) {
        if (pd->privdata.magicard.mag2[i] < 0x30 ||
  	  pd->privdata.magicard.mag2[i] > 0x3f) {
@@ -186,7 +186,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -9743,16 +9743,16 @@ static int magicard_parse_parameters(stp
+@@ -11054,16 +11054,16 @@
      for (i = 0 ; i < magstripe3->bytes ; i++) {
        if (pd->privdata.magicard.mag3[i] < 0x30 ||
  	  pd->privdata.magicard.mag3[i] > 0x3f) {
@@ -206,7 +206,7 @@ Upstream candidate.
        return 0;
      }
    }
-@@ -12163,7 +12163,7 @@ dyesub_do_print(stp_vars_t *v, stp_image
+@@ -13683,7 +13683,7 @@
  
    if (!stp_verify(v))
      {
@@ -215,9 +215,9 @@ Upstream candidate.
        return 0;
      }
  
---- gutenprint-5.3.4/src/main/print-escp2.c	2021-04-26 14:31:53.799910590 +0000
-+++ gutenprint-5.3.4/src/main/print-escp2.c	2021-04-26 14:30:58.675023282 +0000
-@@ -4493,7 +4493,7 @@ escp2_do_print(stp_vars_t *v, stp_image_
+--- gutenprint-5.3.5/src/main/print-escp2.c.orig
++++ gutenprint-5.3.5/src/main/print-escp2.c
+@@ -4540,7 +4540,7 @@
  
    if (!stp_verify(v))
      {
@@ -226,9 +226,9 @@ Upstream candidate.
        return 0;
      }
  
---- gutenprint-5.3.4/src/escputil/escputil.c	2021-04-26 14:45:19.173900244 +0000
-+++ gutenprint-5.3.4/src/escputil/escputil.c	2021-04-26 14:45:05.066975885 +0000
-@@ -347,7 +347,7 @@ main(int argc, char **argv)
+--- gutenprint-5.3.5/src/escputil/escputil.c.orig
++++ gutenprint-5.3.5/src/escputil/escputil.c
+@@ -347,7 +347,7 @@
  	case 'P':
  	  if (the_printer || raw_device)
  	    {
@@ -237,7 +237,7 @@ Upstream candidate.
  	      do_help(1);
  	    }
  	  the_printer = c_strdup(optarg);
-@@ -355,7 +355,7 @@ main(int argc, char **argv)
+@@ -355,7 +355,7 @@
  	case 'r':
  	  if (the_printer || raw_device)
  	    {
@@ -246,7 +246,7 @@ Upstream candidate.
  	      do_help(1);
  	    }
  	  raw_device = c_strdup(optarg);
-@@ -363,7 +363,7 @@ main(int argc, char **argv)
+@@ -363,7 +363,7 @@
  	case 'm':
  	  if (printer_model)
  	    {
@@ -255,7 +255,7 @@ Upstream candidate.
  	      do_help(1);
  	    }
  	  printer_model = c_strdup(optarg);
-@@ -387,7 +387,7 @@ main(int argc, char **argv)
+@@ -387,7 +387,7 @@
  	  alignment_choices = atoi(optarg);
  	  if (alignment_choices < 1)
  	    {
@@ -264,7 +264,7 @@ Upstream candidate.
  	      do_help(1);
  	    }
  	  break;
-@@ -395,7 +395,7 @@ main(int argc, char **argv)
+@@ -395,7 +395,7 @@
  	  alignment_passes = atoi(optarg);
  	  if (alignment_passes < 1)
  	    {
@@ -273,7 +273,7 @@ Upstream candidate.
  	      do_help(1);
  	    }
  	  break;
-@@ -521,7 +521,7 @@ do_print_cmd(void)
+@@ -521,7 +521,7 @@
  	  retries++;
  	  if (retries > 2)
  	    {
@@ -282,7 +282,7 @@ Upstream candidate.
  	      if (raw_device)
  		fclose(pfile);
  	      else
-@@ -531,7 +531,7 @@ do_print_cmd(void)
+@@ -531,7 +531,7 @@
  	}
        else if (status == -1)
  	{
@@ -291,7 +291,7 @@ Upstream candidate.
  	  if (raw_device)
  	    fclose(pfile);
  	  else
-@@ -592,7 +592,7 @@ read_from_printer(int fd, char *buf, int
+@@ -592,7 +592,7 @@
    else if (status == 0 && retry == 0)
      {
        if (!quiet)
@@ -300,7 +300,7 @@ Upstream candidate.
      }
    else if (status < 0)
      {
-@@ -777,7 +777,7 @@ open_raw_device(void)
+@@ -778,7 +778,7 @@
  
    if (!raw_device)
     {
@@ -309,7 +309,7 @@ Upstream candidate.
        exit(1);
      }
  
-@@ -986,7 +986,7 @@ initialize_printer(int quiet, int fail_i
+@@ -988,7 +988,7 @@
  	    {
  	      if (!quiet && fail_if_not_found)
  		{
@@ -318,7 +318,7 @@ Upstream candidate.
  				    "Please use -m to specify your printer model.\n"));
  		  do_help(1);
  		}
-@@ -1108,31 +1108,31 @@ print_status(int param)
+@@ -1110,43 +1110,43 @@
    switch (param)
      {
      case 0:
@@ -353,13 +353,29 @@ Upstream candidate.
 -      printf(_("Status: Factory shipment\n"));
 +      printf("%s", _("Status: Factory shipment\n"));
        break;
+     case 9:
+-      printf(_("Status: Sleeping\n")); /* Lower power mode */
++      printf("%s", _("Status: Sleeping\n")); /* Lower power mode */
+       break;
      case 0xa:
 -      printf(_("Status: Shutting down\n"));
 +      printf("%s", _("Status: Shutting down\n"));
        break;
+     case 0xc:
+-      printf(_("Status: Initializing paper\n"));
++      printf("%s", _("Status: Initializing paper\n"));
+       break;
+     case 0xd:
+-      printf(_("Status: Black ink switching\n"));
++      printf("%s", _("Status: Black ink switching\n"));
+       break;
+     case 0xf:
+-      printf(_("Status: Initializing ink\n"));
++      printf("%s", _("Status: Initializing ink\n"));
+       break;
      default:
        printf(_("Status: Unknown (%d)\n"), param);
-@@ -1146,67 +1146,67 @@ print_error(int param)
+@@ -1160,82 +1160,82 @@
    switch (param)
      {
      case 0:
@@ -386,6 +402,10 @@ Upstream candidate.
 -      printf(_("Error: Paper out\n"));
 +      printf("%s", _("Error: Paper out\n"));
        break;
+     case 0xb:
+-      printf(_("Error: Double feed\n"));
++      printf("%s", _("Error: Double feed\n"));
+       break;
      case 0xc:
 -      printf(_("Error: Miscellaneous paper error\n"));
 +      printf("%s", _("Error: Miscellaneous paper error\n"));
@@ -401,6 +421,10 @@ Upstream candidate.
      case 0x12:
 -      printf(_("Error: Double feed error\n"));
 +      printf("%s", _("Error: Double feed error\n"));
+       break;
+     case 0x16:
+-      printf(_("Error: Cleaning impossible\n"));
++      printf("%s", _("Error: Cleaning impossible\n"));
        break;
      case 0x1a:
 -      printf(_("Error: Ink cartridge lever released\n\n"));
@@ -434,6 +458,14 @@ Upstream candidate.
 -      printf(_("Error: Tray cover open\n"));
 +      printf("%s", _("Error: Tray cover open\n"));
        break;
+     case 0x2d:
+-      printf(_("Error: No maintenance box\n"));
++      printf("%s", _("Error: No maintenance box\n"));
+       break;
+     case 0x2e:
+-      printf(_("Error: Maintenance box overflow\n"));
++      printf("%s", _("Error: Maintenance box overflow\n"));
+       break;
      case 0x36:
 -      printf(_("Error: Maintenance cartridge cover open\n"));
 +      printf("%s", _("Error: Maintenance cartridge cover open\n"));
@@ -442,13 +474,17 @@ Upstream candidate.
 -      printf(_("Error: Front cover open\n"));
 +      printf("%s", _("Error: Front cover open\n"));
        break;
+     case 0x40:
+-      printf(_("Error: Strip bin missing\n"));
++      printf("%s", _("Error: Strip bin missing\n"));
+       break;
      case 0x41:
 -      printf(_("Error: Maintenance request\n"));
 +      printf("%s", _("Error: Maintenance request\n"));
        break;
      default:
        printf(_("Error: Unknown (%d)\n"), param);
-@@ -1240,10 +1240,10 @@ print_warning(int param, const stp_strin
+@@ -1269,10 +1269,10 @@
        switch (param)
  	{
  	case 0x20:
@@ -460,8 +496,8 @@ Upstream candidate.
 +	  printf("%s", _("Warning: Maintenance request pending\n"));
  	  break;
  	default:
- 	  printf(_("Warning: Unknown (%d)\n"), param);
-@@ -1258,7 +1258,7 @@ print_self_printing_state(int param)
+ 	  printf(_("Warning: Unknown (%lu)\n"), param);
+@@ -1287,7 +1287,7 @@
    switch (param)
      {
      case 0:
@@ -470,7 +506,7 @@ Upstream candidate.
        break;
      default:
        break;
-@@ -1360,7 +1360,7 @@ do_old_status(status_cmd_t cmd, const ch
+@@ -1389,7 +1389,7 @@
  	    }
  
  	  if (cmd == CMD_STATUS)
@@ -479,16 +515,16 @@ Upstream candidate.
  	  printf("%20s    %20s\n", _("Ink color"), _("Percent remaining"));
  	  print_old_ink_levels(ind, color_list);
  	  stp_string_list_destroy(color_list);
-@@ -1404,7 +1404,7 @@ do_new_status(status_cmd_t cmd, char *bu
+@@ -1434,7 +1434,7 @@
  	  size_t count = (total_param_count - 1) / param;
  	  ind = buf + i + 3;
  	  if (cmd == CMD_STATUS)
 -	    printf(_("Ink Levels:\n"));
 +	    printf("%s", _("Ink Levels:\n"));
- 	  printf("%20s    %20s\n", _("Ink color"), _("Percent remaining"));
+ 	  printf("%25s    %20s\n", _("Ink color"), _("Percent remaining"));
  	  for (j = 0; j < count; j++)
  	    {
-@@ -1460,7 +1460,7 @@ do_new_status(status_cmd_t cmd, char *bu
+@@ -1496,27 +1496,27 @@
  	    case 0x19:	/* Job name */
  	      if (total_param_count > 5)
  		{
@@ -497,7 +533,30 @@ Upstream candidate.
  		  for (j = 5; j < total_param_count; j++)
  		    putchar(buf[i + j + 2]);
  		  putchar('\n');
-@@ -1822,7 +1822,7 @@ do_extended_ink_info(void)
+ 		}
+ 	      break;
+ 	    case 0x1f:	/* Serial number */
+-	      printf(_("Serial Number: "));
++	      printf("%s", _("Serial Number: "));
+ 	      for (j = 0; j < total_param_count; j++)
+ 		 putchar(buf[i + j + 2]);
+ 	      putchar('\n');
+ 	      break;
+ 	    case 0x21: /* Paper remaining, in centimeters */
+               param = buf[i + 3] + (buf[i + 4] << 8);
+-	      printf(_("Paper Remaining:"));
++	      printf("%s", _("Paper Remaining:"));
+ 	      printf(" %d feet / %d cm", (int)(((double)param+15.24) / 30.48f), param);
+ 	      putchar('\n');
+ 	      break;
+ 	    case 0x2c: /* Paper width, in units of 360 dpi */
+ 	      param = buf[i + 2] + (buf[i + 3] << 8);
+-              printf(_("Paper Width: "));
++              printf("%s", _("Paper Width: "));
+               if (param > 2880)
+                 printf("A4 / 210mm");
+               else if (param > 2160)
+@@ -1892,7 +1892,7 @@
  
    if (!raw_device)
      {
@@ -506,7 +565,7 @@ Upstream candidate.
        exit(1);
      }
  
-@@ -1849,7 +1849,7 @@ do_reset_ink_levels(void)
+@@ -1919,7 +1919,7 @@
  
    if (!raw_device)
      {
@@ -515,7 +574,7 @@ Upstream candidate.
        exit(1);
      }
  
-@@ -1897,7 +1897,7 @@ do_identify(void)
+@@ -1967,7 +1967,7 @@
    if (!raw_device)
      {
        fprintf(stderr,
@@ -524,7 +583,7 @@ Upstream candidate.
        exit(1);
      }
    if (printer_model)
-@@ -1915,7 +1915,7 @@ do_identify(void)
+@@ -1985,7 +1985,7 @@
      printf("EPSON %s\n", printer_model);
    else
      {
@@ -533,7 +592,7 @@ Upstream candidate.
        exit(1);
      }
  }
-@@ -1937,7 +1937,7 @@ do_head_clean(void)
+@@ -2007,7 +2007,7 @@
      (void) get_printer(1, 0);
    initialize_print_cmd(1);
    do_remote_cmd("CH", 2, 0, 0);
@@ -542,7 +601,7 @@ Upstream candidate.
    exit(do_print_cmd());
  }
  
-@@ -1954,7 +1954,7 @@ do_nozzle_check(void)
+@@ -2024,7 +2024,7 @@
    do_remote_cmd_only("NC", 2, 0, 0x10);
    do_remote_cmd_only("NC", 2, 0, 0);
    end_remote_sequence();
@@ -551,7 +610,7 @@ Upstream candidate.
    exit(do_print_cmd());
  }
  
-@@ -2037,7 +2037,7 @@ do_align_help(int passes, int choices)
+@@ -2107,7 +2107,7 @@
  static void
  printer_error(void)
  {
@@ -560,7 +619,7 @@ Upstream candidate.
    exit(1);
  }
  
-@@ -2051,10 +2051,10 @@ do_final_alignment(void)
+@@ -2121,10 +2121,10 @@
        retry_count++;
        if (retry_count > 10)
  	{
@@ -573,7 +632,7 @@ Upstream candidate.
  	       "printer is in proper alignment. You may now:\n"
  	       "  (s)ave the results in the printer,\n"
  	       "  (q)uit without saving the results, or\n"
-@@ -2069,21 +2069,21 @@ do_final_alignment(void)
+@@ -2139,21 +2139,21 @@
  	{
  	case 'q':
  	case 'Q':
@@ -598,7 +657,7 @@ Upstream candidate.
  		   "alignment process:\n"));
  	  fflush(stdout);
  	  inbuf = do_get_input(_("> "));
-@@ -2091,13 +2091,13 @@ do_final_alignment(void)
+@@ -2161,13 +2161,13 @@
  	    continue;
  	  if (inbuf[0] == 'r' || inbuf[0] == 'R')
  	    {
@@ -614,7 +673,7 @@ Upstream candidate.
  		   "WARNING: this procedure has not been approved by Seiko Epson, and\n"
  		   "it may damage your printer. Proceed?\n"
  		   "Please confirm by typing 's' again that you wish to save the settings\n"
-@@ -2109,27 +2109,27 @@ do_final_alignment(void)
+@@ -2179,27 +2179,27 @@
  	    continue;
  	  if (inbuf[0] == 's' || inbuf[0] == 'S')
  	    {
@@ -649,7 +708,7 @@ Upstream candidate.
      }
  }
  
-@@ -2210,7 +2210,7 @@ do_align(void)
+@@ -2280,7 +2280,7 @@
  	do_remote_cmd("DT", 3, 0, curpass, 0);
        if (do_print_cmd())
  	printer_error();
@@ -658,7 +717,7 @@ Upstream candidate.
  	       "Type a pair number, '?' for help, or 'r' to repeat the procedure.\n"));
        initialize_print_cmd(1);
        for (curpass = 1; curpass <= alignment_passes; curpass ++)
-@@ -2220,7 +2220,7 @@ do_align(void)
+@@ -2290,7 +2290,7 @@
  	  retry_count++;
  	  if (retry_count > 10)
  	    {
@@ -667,7 +726,7 @@ Upstream candidate.
  	      return;
  	    }
  	  printf(_("Pass #%d"), curpass);
-@@ -2231,7 +2231,7 @@ do_align(void)
+@@ -2301,7 +2301,7 @@
  	    {
  	    case 'r':
  	    case 'R':
@@ -676,7 +735,7 @@ Upstream candidate.
  	      fflush(stdout);
  	      initialize_print_cmd(1);
  	      (void) do_get_input(_("Press enter to continue > "));
-@@ -2250,12 +2250,12 @@ do_align(void)
+@@ -2320,12 +2320,12 @@
  	  answer = strtol(inbuf, &endptr, 10);
  	  if (errno == ERANGE)
  	    {
@@ -691,7 +750,7 @@ Upstream candidate.
  	      fflush(stdout);
  	      goto reread;
  	    }
-@@ -2268,15 +2268,15 @@ do_align(void)
+@@ -2338,15 +2338,15 @@
  	    }
  	  do_remote_cmd("DA", 4, 0, curpass - 1, 0, answer);
  	}
@@ -710,7 +769,7 @@ Upstream candidate.
        (void) do_get_input(_("Press enter to continue > "));
        initialize_print_cmd(1);
        for (curpass = 0; curpass < alignment_passes; curpass++)
-@@ -2318,7 +2318,7 @@ do_get_input (const char *prompt)
+@@ -2388,7 +2388,7 @@
  	fgets_status = fgets (input, BUFSIZ, stdin);
  	if (fgets_status == NULL)
  	{
