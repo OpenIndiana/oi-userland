@@ -19,17 +19,16 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Module-Load
-HUMAN_VERSION =			0.36
-COMPONENT_REVISION =		2
+HUMAN_VERSION =			0.38
 COMPONENT_SUMMARY =		Load modules in a DWIM style
 COMPONENT_CPAN_AUTHOR =		BINGOS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:d825020ac00b220e89f9524e24d838f9438b072fcae8c91938e4026677bef6e0
+	sha256:2f71f1601267a2fb4f7543e7dda0a50575db31111ef4506d5f7440776df01d96
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
-PERL_REQUIRED_PACKAGES += library/perl-5/extutils-makemaker
-PERL_REQUIRED_PACKAGES += library/perl-5/test-simple
-PERL_REQUIRED_PACKAGES += runtime/perl
+REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
+REQUIRED_PACKAGES.perl += library/perl-5/test-simple
+REQUIRED_PACKAGES.perl += runtime/perl
