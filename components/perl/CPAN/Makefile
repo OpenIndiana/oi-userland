@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		CPAN
-HUMAN_VERSION =			2.41
+HUMAN_VERSION =			2.43
 COMPONENT_SUMMARY =		query, download and build perl modules from CPAN sites
 COMPONENT_CPAN_AUTHOR =		ANDK
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:ea6e8ce94ab51c1088071d7b0427c7f08eb1e2002ac9c69c6275aab958e7cf90
+	sha256:6132b81896c8d74774bdacb4edca6c1edefb1aa972956cf96e04ad426c77f20c
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
