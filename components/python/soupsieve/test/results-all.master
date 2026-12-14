@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 750 items
+collecting ... collected 767 items
 
 tests/test_api.py::TestSoupSieve::test_cache PASSED
 tests/test_api.py::TestSoupSieve::test_closest_match_complex_parent PASSED
@@ -91,6 +91,7 @@ tests/test_extra/test_attribute.py::TestAttributeEquivalence::test_attribute_not
 tests/test_extra/test_attribute.py::TestAttributeEquivalence::test_missing_attribute SKIPPED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom_syntax PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom_trailing_newline PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_collision PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_dependency PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_dependency_out_of_order PASSED
@@ -121,6 +122,7 @@ tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_cdata_xh
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_cdata_xml PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_deeply_nested PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_escapes PASSED
+tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_hex_escapes PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_iframe PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_iframe_xml PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_list PASSED
@@ -184,6 +186,7 @@ tests/test_level1/test_class.py::TestClass::test_malformed_class PASSED
 tests/test_level1/test_class.py::TestClass::test_malformed_pseudo_class PASSED
 tests/test_level1/test_class.py::TestClass::test_multiple_classes PASSED
 tests/test_level1/test_class.py::TestClass::test_type_and_class PASSED
+tests/test_level1/test_class.py::TestClass::test_type_and_class_backslash_before_trailing_newline PASSED
 tests/test_level1/test_class.py::TestClass::test_type_and_class_escaped_eof PASSED
 tests/test_level1/test_class.py::TestClass::test_type_and_class_escaped_null PASSED
 tests/test_level1/test_comments.py::TestComments::test_comments PASSED
@@ -209,6 +212,7 @@ tests/test_level1/test_descendant.py::TestDescendants::test_many_descendant_comb
 tests/test_level1/test_descendant.py::TestDescendants::test_shared_ancestors PASSED
 tests/test_level1/test_escapes.py::TestEscapes::test_escapes PASSED
 tests/test_level1/test_escapes.py::TestEscapes::test_surrogate_escape_is_replacement PASSED
+tests/test_level1/test_escapes.py::TestEscapes::test_unescape_backslash_before_trailing_newline PASSED
 tests/test_level1/test_id.py::TestId::test_id PASSED
 tests/test_level1/test_id.py::TestId::test_malformed_id PASSED
 tests/test_level1/test_id.py::TestId::test_tag_and_id PASSED
@@ -246,6 +250,8 @@ tests/test_level2/test_attribute.py::TestAttribute::test_attribute_equal_trailin
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_equal_with_double_quotes PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_equal_with_quotes PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_escaped_newline PASSED
+tests/test_level2/test_attribute.py::TestAttribute::test_attribute_escaped_newline_at_end PASSED
+tests/test_level2/test_attribute.py::TestAttribute::test_attribute_hex_escape_followed_by_newline PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values PASSED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values_are_ascii_only SKIPPED
 tests/test_level2/test_attribute.py::TestAttribute::test_attribute_html_case_insensitive_values_foreign SKIPPED
@@ -325,6 +331,7 @@ tests/test_level3/test_checked.py::TestChecked::test_radio_group_last_checked PA
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_names PASSED
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_nested_form SKIPPED
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_nested_form_xhtml PASSED
+tests/test_level3/test_checked.py::TestChecked::test_radio_group_only_inputs PASSED
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_only_radios PASSED
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_template PASSED
 tests/test_level3/test_checked.py::TestChecked::test_radio_group_xhtml PASSED
@@ -621,6 +628,7 @@ tests/test_level4/test_in_range.py::TestInRange::test_range_datetime_local_separ
 tests/test_level4/test_in_range.py::TestInRange::test_range_trailing_newline PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminateGroups::test_detached PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminateGroups::test_no_form PASSED
+tests/test_level4/test_indeterminate.py::TestIndeterminateGroups::test_only_inputs PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_form_attribute_joins_form PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_form_attribute_later_form PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_form_attribute_leaves_form PASSED
@@ -649,13 +657,19 @@ tests/test_level4/test_lang.py::TestLang::test_lang PASSED
 tests/test_level4/test_lang.py::TestLang::test_lang_missing_range PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_empty_string PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_empty_string_in_tagged_ancestor PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_hex_escapes PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_ill_formed_meta PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_ill_formed_range PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_ill_formed_subtag_length PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_ill_formed_tag PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_ill_formed_xml PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_in_header PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_in_header_last_wins PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_in_header_of_each_root PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_in_header_of_nested_html PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_in_header_only_html_meta PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_in_header_white_space PASSED
+tests/test_level4/test_lang.py::TestLang::test_language_in_header_with_comma PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_in_xhtml PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_in_xhtml_without_html_style_lang PASSED
 tests/test_level4/test_lang.py::TestLang::test_language_list PASSED
@@ -686,7 +700,10 @@ tests/test_level4/test_matches.py::TestMatches::test_nested_matches PASSED
 tests/test_level4/test_muted.py::TestPaused::test_muted PASSED
 tests/test_level4/test_muted.py::TestPaused::test_not_muted PASSED
 tests/test_level4/test_not.py::TestNot::test_multi_nested_not PASSED
+tests/test_level4/test_nth_child.py::TestNthChild::test_nth_child_of_s_bad_separator PASSED
+tests/test_level4/test_nth_child.py::TestNthChild::test_nth_child_of_s_comment_separator PASSED
 tests/test_level4/test_nth_child.py::TestNthChild::test_nth_child_of_s_complex PASSED
+tests/test_level4/test_nth_child.py::TestNthChild::test_nth_child_of_s_no_space_after_of PASSED
 tests/test_level4/test_nth_child.py::TestNthChild::test_nth_child_of_s_simple PASSED
 tests/test_level4/test_nth_last_child.py::TestNthLastChild::test_nested_nth_of_s PASSED
 tests/test_level4/test_nth_last_child.py::TestNthLastChild::test_nested_nth_of_s_evaluates_siblings_once PASSED
@@ -760,4 +777,4 @@ tests/test_versions.py::TestVersion::test_version_comparison PASSED
 tests/test_versions.py::TestVersion::test_version_output PASSED
 tests/test_versions.py::TestVersion::test_version_parsing PASSED
 
-======== 683 passed, 67 skipped, 12 subtests passed ========
+======== 700 passed, 67 skipped, 12 subtests passed ========
