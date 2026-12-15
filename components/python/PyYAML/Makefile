@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pyyaml
-HUMAN_VERSION =			6.0.4
+HUMAN_VERSION =			6.0.5
 COMPONENT_SUMMARY =		YAML parser and emitter for Python
 COMPONENT_PROJECT_URL =		https://pyyaml.org/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a
+	sha256:0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
