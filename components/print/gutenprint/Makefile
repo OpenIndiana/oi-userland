@@ -21,12 +21,12 @@
 # Copyright (c) 2011, 2018, Oracle and/or its affiliates. All rights reserved.
 #
 
+USE_DEFAULT_TEST_TRANSFORMS = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		gutenprint
 COMPONENT_MJR_VERSION=	5.3
-COMPONENT_MNR_VERSION=	4
-COMPONENT_REVISION =	1
+COMPONENT_MNR_VERSION=	5
 COMPONENT_VERSION=	$(COMPONENT_MJR_VERSION).$(COMPONENT_MNR_VERSION)
 COMPONENT_SUMMARY=  Gutenprint - Drivers for Canon, Epson, Lexmark & PCL printers
 COMPONENT_PROJECT_URL=	https://www.gutenprint.org/software/gutenprint/
@@ -34,11 +34,9 @@ COMPONENT_FMRI=     print/filter/gutenprint
 COMPONENT_CLASSIFICATION=System/Printing
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:db44a701d2b8e6a8931c83cec06c91226be266d23e5c189d20a39dd175f2023b
+COMPONENT_ARCHIVE_HASH=	sha256:f5a9f47de28530b1ae2069cfbc647a9a641baeeabe809bb0ef2b3ec5b9668d70
 COMPONENT_ARCHIVE_URL=	https://downloads.sourceforge.net/project/gimp-print/gutenprint-$(COMPONENT_MJR_VERSION)/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_LICENSE=  GPLv2, FDLv1.2
-
-USE_DEFAULT_TEST_TRANSFORMS = yes
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -53,13 +51,6 @@ CONFIGURE_OPTIONS += --without-readline
 CONFIGURE_OPTIONS += --disable-static
 
 COMPONENT_BUILD_TARGETS = all
-
-# Needed for "gmake test" to work successfully.  If SHELLOPTS is exported (as
-# it is by the Userland Makefiles), then all shell options get exported to
-# child invocations of bash, which results in test failures due to nounset and
-# xtrace being set unexpectedly, and errors such as "$1: unbound variable" and
-# diffs failing due to script tracing in output files.
-unexport SHELLOPTS
 
 COMPONENT_TEST_TRANSFORMS += '-e "/ XFAIL:/p"'
 
