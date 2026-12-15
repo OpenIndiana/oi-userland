@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Module-Load
-HUMAN_VERSION =			0.38
+HUMAN_VERSION =			0.40
 COMPONENT_SUMMARY =		Load modules in a DWIM style
 COMPONENT_CPAN_AUTHOR =		BINGOS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:2f71f1601267a2fb4f7543e7dda0a50575db31111ef4506d5f7440776df01d96
+	sha256:07aa8d6b8ceeac098e82f6537646e2a39c4cfce051ae43b4c0e9ca5d598a2d45
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
