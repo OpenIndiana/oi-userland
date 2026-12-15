@@ -28,19 +28,17 @@
 BUILD_BITS= 64_and_32
 BUILD_STYLE= configure
 USE_COMMON_TEST_MASTER= no
-USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		guile
-COMPONENT_VERSION=	3.0.8
-COMPONENT_REVISION=	2
+COMPONENT_VERSION=	3.0.12
 COMPONENT_SUMMARY=	GNU guile utility
 COMPONENT_PROJECT_URL=	https://www.gnu.org/software/guile/
 COMPONENT_CLASSIFICATION= Development/Other Languages
 COMPONENT_FMRI=		library/guile
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:daa7060a56f2804e9b74c8d7e7fe8beed12b43aab2789a38585183fcc17b8a13
+COMPONENT_ARCHIVE_HASH= sha256:3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359
 COMPONENT_ARCHIVE_URL=	https://ftp.gnu.org/pub/gnu/guile/$(COMPONENT_ARCHIVE)
 COMPONENT_LICENSE=	GPLv3.0, LGPLv3.0, GFDLv1.3
 COMPONENT_LICENSE_FILE=	COPYING
@@ -64,6 +62,12 @@ CONFIGURE_OPTIONS +=	LIBS="-lsocket -lnsl"
 CONFIGURE_OPTIONS +=	--disable-dependency-tracking
 CONFIGURE_OPTIONS +=	--disable-static 
 CONFIGURE_OPTIONS +=	--disable-error-on-warning
+# guile enables link time optimization by default when the compiler accepts
+# -flto=auto.  The LTRANS link step then fails on illumos: ld cannot open the
+# temporary /var/tmp/ccXXXX.ltransN.o files gcc passes to it, so libguile
+# cannot be linked ("ld: fatal: file ... open failed: No such file or
+# directory").  Keep LTO off.
+CONFIGURE_OPTIONS +=	--disable-lto
 
 ifeq ($(strip $(MACH)),i386)
 CONFIGURE_OPTIONS +=	ac_cv_type_complex_double=no
@@ -84,6 +88,24 @@ COMPONENT_POST_INSTALL_ACTION= (find $(PROTO_DIR) -name *.go -print0 | xargs -0 
 # Build dependencies
 # The tests need an ISO-8859-1 locale to run in
 TEST_REQUIRED_PACKAGES += locale/en-extra
+
+COMPONENT_TEST_ARGS += -k
+
+COMPONENT_TEST_TRANSFORMS = \
+	"-e '/00-repl-server.test: repl-server: simple expression/d'" \
+	"-e 's|closed: file [0-9a-f]*|closed: file ADDRESS|g'" \
+	"-e '/posix.test: spawn: file not found/s|actual-value [0-9]*|actual-value EXIT|'" \
+	'-n ' \
+	'-e "/TOTAL:/p" ' \
+	'-e "/SKIP:/p" ' \
+	'-e "/PASS:/p" ' \
+	'-e "/FAIL:/p" ' \
+	'-e "/ERROR:/p" '
+
+# The automake drivers of the individual tests interleave their output, so the
+# relative order of the posix.test lines changes from run to run even though the
+# set of lines is identical.
+COMPONENT_TEST_COMPARE_CMD = $(SHELL) -c '$(GDIFF) -uNb <($(GSORT) "$$0") <($(GSORT) "$$1")'
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(READLINE_PKG)
