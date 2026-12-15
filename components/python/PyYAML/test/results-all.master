@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 2627 items
+collecting ... collected 2647 items
 
 tests/legacy_tests/test_yaml.py::test_yaml.py PASSED
 tests/legacy_tests/test_yaml.py::test_yaml.py PASSED
@@ -2632,6 +2632,26 @@ tests/test_merge.py::test_flatten_mapping_skips_nested_duplicate_merge_nodes[Saf
 tests/test_merge.py::test_flatten_mapping_skips_nested_duplicate_merge_nodes[CSafeLoader] PASSED
 tests/test_merge.py::test_flatten_mapping_deduplicates_fanout_merge_keys[SafeLoader] PASSED
 tests/test_merge.py::test_flatten_mapping_deduplicates_fanout_merge_keys[CSafeLoader] PASSED
+tests/test_merge.py::test_merge_key_spec_order PASSED
+tests/test_merge.py::test_merge_key_passthru PASSED
+tests/test_merge.py::test_duplicate_merge_keys PASSED
+tests/test_merge.py::test_tagged_merge_keys PASSED
+tests/test_merge.py::test_flatten_subclass_override[t: {<<: [{a: 1}, 5]}-ConstructorError] PASSED
+tests/test_merge.py::test_flatten_subclass_override[t: {<<: [[1, 2]]}-ConstructorError] PASSED
+tests/test_merge.py::test_cyclic_merge[&a {x: 1, <<: *a}-expected0] PASSED
+tests/test_merge.py::test_cyclic_merge[&a {x: 1, <<: &b {y: 2, <<: *a}}-expected1] PASSED
+tests/test_merge.py::test_cyclic_merge[&a {<<: {y: 9, x: 9, <<: [*a]}, x: 1}-expected2] PASSED
+tests/test_merge.py::test_merged_insertion_order_preserved[{b: &b {x: 1, y: 2}, t: {<<: *b, z: 3} }-expected0] PASSED
+tests/test_merge.py::test_merged_insertion_order_preserved[t: {<<: {1: a}, true: b}-expected1] PASSED
+tests/test_merge.py::test_merged_insertion_order_preserved[{s: &s {1: a, true: b}, t: {<<: *s}}-expected2] PASSED
+tests/test_merge.py::test_merge_nonscalar_keys PASSED
+tests/test_merge.py::test_duplicate_keys_in_merge_nodes PASSED
+tests/test_merge.py::test_value_tag_conversion PASSED
+tests/test_merge.py::test_node_hash_eq[ScalarNode] PASSED
+tests/test_merge.py::test_node_hash_eq[SequenceNode] PASSED
+tests/test_merge.py::test_node_hash_eq[MappingNode] PASSED
+tests/test_merge.py::test_nonhashable_key_merge PASSED
+tests/test_type_quirks.py::test_sexagesimal_int_place_limit PASSED
 
 =============================== warnings summary ===============================
 tests/legacy_tests/test_dump_load.py:12
@@ -2639,4 +2659,4 @@ tests/legacy_tests/test_dump_load.py:12
     assert(False, "load() require Loader=...")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======== 2617 passed, 10 skipped, 1 warning ========
+======== 2637 passed, 10 skipped, 1 warning ========
