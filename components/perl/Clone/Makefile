@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Clone
-HUMAN_VERSION =			0.51
+HUMAN_VERSION =			0.52
 COMPONENT_SUMMARY =		recursively copy Perl datatypes
 COMPONENT_CPAN_AUTHOR =		ATOOMIC
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:f17f66fec97dacca67ac9585701d2d079cfc80539fe6e8160c201c4e55f67507
+	sha256:71d37b9fe9d2fa1f9867a4108116af1d237db75e9055176adeacee9cb07a627c
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
