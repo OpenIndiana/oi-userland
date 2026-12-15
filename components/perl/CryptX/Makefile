@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		CryptX
-HUMAN_VERSION =			0.091
+HUMAN_VERSION =			0.092
 COMPONENT_SUMMARY =		Cryptographic toolkit
 COMPONENT_CPAN_AUTHOR =		MIK
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:3a82d5cf786985e5de5339d1236ce4b27306db5e6b1ed5fa15038ded6d44859a
+	sha256:4c088d55c567dd68b490887201242f6ddff1057e729931dac87346c279e736f4
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
