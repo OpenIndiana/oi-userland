@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 562 items / 4 deselected / 558 selected
+collecting ... collected 571 items / 4 deselected / 567 selected
 
 tests/_cli/test_archive.py::test_archive_writes_sbom_next_to_archive PASSED
 tests/_cli/test_archive.py::test_archive_embeds_sbom PASSED
@@ -479,6 +479,7 @@ tests/hatch/test_hook.py::test_wheel_carries_valid_sbom PASSED
 tests/hatch/test_hook.py::test_sbom_lists_dependencies_a_later_hook_adds PASSED
 tests/hatch/test_hook.py::test_sbom_names_the_retagged_wheel PASSED
 tests/hatch/test_hook.py::test_later_hook_retags_the_wheel PASSED
+tests/hatch/test_hook.py::test_disabled_hook_keeps_other_hooks PASSED
 tests/hatch/test_hook.py::test_project_table_options PASSED
 tests/hatch/test_hook.py::test_hook_table_refuses_python_sbom_options PASSED
 tests/hatch/test_hook.py::test_reproducible_build_uses_hatchling_time PASSED
@@ -494,6 +495,7 @@ tests/hatch/test_hook.py::test_seeder_hook_script_is_a_tool PASSED
 tests/hatch/test_hook.py::test_seeder_supplier PASSED
 tests/hatch/test_hook.py::test_seeder_bundled_wheel_supplier PASSED
 tests/hatch/test_hook.py::test_sdist_records_clean_revision PASSED
+tests/hatch/test_hook.py::test_disabled_sdist_has_no_revision PASSED
 tests/hatch/test_hook.py::test_sdist_of_dirty_checkout_records_no_revision PASSED
 tests/hatch/test_hook.py::test_each_build_reads_the_revision PASSED
 tests/hatch/test_hook.py::test_build_leaves_no_temporary_files[sdist] PASSED
@@ -513,10 +515,14 @@ tests/test_backend.py::test_sdist_revision_keeps_the_backend_times PASSED
 tests/test_backend.py::test_sdist_of_dirty_checkout_records_no_revision PASSED
 tests/test_backend.py::test_sdist_without_top_directory PASSED
 tests/test_backend.py::test_wheel_from_sdist_names_its_commit PASSED
+tests/test_backend.py::test_disabled_backend_preserves_the_native_artifacts PASSED
 tests/test_backend_star.py::test_backend_wildcard_import PASSED
 tests/test_no_hatchling.py::test_core_imports_without_hatchling PASSED
 tests/test_pdm.py::test_wheel_carries_valid_sbom PASSED
 tests/test_pdm.py::test_reproducible_build_uses_pdm_backend_time PASSED
+tests/test_pdm.py::test_native_hook_skips_wheel[disabled] PASSED
+tests/test_pdm.py::test_native_hook_skips_wheel[legacy-wrapper] PASSED
+tests/test_pdm.py::test_native_hook_skips_wheel[wrapper] PASSED
 tests/test_pdm.py::test_project_without_table_has_no_sbom PASSED
 tests/test_pdm.py::test_editable_wheel_has_no_sbom PASSED
 tests/test_pdm.py::test_sdist_records_clean_revision PASSED
@@ -556,6 +562,9 @@ tests/test_setuptools.py::test_project_wheel_command_is_kept PASSED
 tests/test_setuptools.py::test_wheel_command_that_writes_no_wheel PASSED
 tests/test_setuptools.py::test_pyproject_replacing_commands[wheel] PASSED
 tests/test_setuptools.py::test_pyproject_replacing_commands[both] PASSED
+tests/test_setuptools.py::test_native_hook_skips_wheel[disabled] PASSED
+tests/test_setuptools.py::test_native_hook_skips_wheel[legacy-wrapper] PASSED
+tests/test_setuptools.py::test_native_hook_skips_wheel[wrapper] PASSED
 tests/test_setuptools.py::test_project_without_table_has_no_sbom PASSED
 tests/test_setuptools.py::test_editable_wheel_has_no_sbom PASSED
 tests/test_setuptools.py::test_project_without_pyproject_is_left_alone PASSED
@@ -565,6 +574,6 @@ tests/test_setuptools.py::test_sdist_of_dirty_checkout_records_no_revision PASSE
 tests/test_setuptools.py::test_wheel_from_sdist_names_its_commit PASSED
 tests/test_version.py::test_version PASSED
 
-======== 558 passed, 4 deselected ========
+======== 567 passed, 4 deselected ========
   py$(PYV): OK
   congratulations :)
