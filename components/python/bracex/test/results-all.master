@@ -3,8 +3,18 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 423 items
+collecting ... collected 436 items
 
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[False-{1..1}-1] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[False-{a}-{a}] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[False-{}-{}] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[True-{1..1}-1] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[True-{a}-{a}] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups[True-{}-{}] PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups_with_alternatives PASSED
+tests/test_brace.py::TestBraces::test_many_adjacent_groups_in_slot PASSED
+tests/test_brace.py::TestBraces::test_many_alternatives_in_list PASSED
+tests/test_brace.py::TestBraces::test_limit_stops_parsing_adjacent_groups PASSED
 tests/test_brace.py::TestBraces::test_trailing_backslash[case0] PASSED
 tests/test_brace.py::TestBraces::test_trailing_backslash[case1] PASSED
 tests/test_brace.py::TestBraces::test_trailing_backslash[case2] PASSED
@@ -377,6 +387,9 @@ tests/test_brace.py::TestBraces::test_bash_cases[case320] PASSED
 tests/test_brace.py::TestBraces::test_bash_cases[case321] PASSED
 tests/test_brace.py::TestMisc::test_brace_free_string_returns_itself PASSED
 tests/test_brace.py::TestMisc::test_empty_return PASSED
+tests/test_brace.py::TestMisc::test_isolated_groups_share_scan_tables 
+tests/test_brace.py::TestMisc::test_isolated_groups_share_scan_tables PASSED
+tests/test_brace.py::TestMisc::test_sequence_like_groups_scan_is_not_quadratic PASSED
 tests/test_brace.py::TestMisc::test_unbalanced_braces_parse_is_not_exponential PASSED
 tests/test_brace.py::TestExpansionLimit::test_bogus_group_does_not_bypass_limit PASSED
 tests/test_brace.py::TestExpansionLimit::test_empty_braces PASSED
@@ -416,6 +429,7 @@ tests/test_brace.py::TestExpansionLimit::test_large_integer_range_limit_boundari
 tests/test_brace.py::TestExpansionLimit::test_large_integer_range_limit_boundaries PASSED
 tests/test_brace.py::TestExpansionLimit::test_limit_is_enforced_for_empty_slots PASSED
 tests/test_brace.py::TestExpansionLimit::test_many_commas_do_not_crash_the_interpreter PASSED
+tests/test_brace.py::TestExpansionLimit::test_zero_padded_range_does_not_backtrack PASSED
 tests/test_main.py::test_expand_with_default_terminator PASSED
 tests/test_main.py::test_expand_with_spaces PASSED
 tests/test_main.py::test_expand_with_empty_terminators PASSED
@@ -430,4 +444,4 @@ tests/test_versions.py::TestVersion::test_version_comparison PASSED
 tests/test_versions.py::TestVersion::test_version_output PASSED
 tests/test_versions.py::TestVersion::test_version_parsing PASSED
 
-======== 423 passed, 2 subtests passed ========
+======== 436 passed, 4 subtests passed ========
