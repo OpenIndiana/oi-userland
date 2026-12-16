@@ -20,6 +20,8 @@
 
 USE_PARALLEL_BUILD = yes
 include ../../../make-rules/shared-macros.mk
+CLANG_VERSION = 21
+
 ENV = /usr/bin/env
 
 # ESR should be set to esr for esr build, or an empty string for other builds
