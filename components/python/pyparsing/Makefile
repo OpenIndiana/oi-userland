@@ -20,15 +20,18 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pyparsing
-HUMAN_VERSION =			3.3.3
+HUMAN_VERSION =			3.3.4
 COMPONENT_SUMMARY =		pyparsing - Classes and methods to define and execute parsing grammars
 COMPONENT_PROJECT_URL =		https://github.com/pyparsing/pyparsing/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:928ae7e20211f3b6f3915a72f06a0cfd29ab9d24279dd6346b6b1a7146397d36
+	sha256:dc235457bb2f8ec8dd7c902195634c4287a65c7a8cd616570a530538299fc260
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
 include $(WS_MAKE_RULES)/common.mk
+
+# https://github.com/pyparsing/pyparsing/issues/768
+PYTEST_ADDOPTS += --deselect tests/test_diagram.py::TestRailroadDiagrams::test_kwargs_pass_thru_create_diagram
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/flit-core
