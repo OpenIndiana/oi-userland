@@ -30,11 +30,11 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		valgrind
-COMPONENT_VERSION=	3.28.0
+COMPONENT_VERSION=	3.28.1
 COMPONENT_SUMMARY=	Valgrind: instrumentation framework and tools to detect memory and threading problems
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.bz2
-COMPONENT_ARCHIVE_HASH=	sha256:9f7a18d128f05d3a80fea53e6953f34aad7200a425ceaee46099a8a798a7dd9c
+COMPONENT_ARCHIVE_HASH=	sha256:7e3b7a78a2a98bb66152568307c6ada34fa792f5a284d4b684b8dabae508edcb
 COMPONENT_ARCHIVE_URL=	https://sourceware.org/pub/valgrind/$(COMPONENT_ARCHIVE)
 COMPONENT_PROJECT_URL =	https://valgrind.org
 COMPONENT_FMRI=		developer/debug/valgrind
@@ -47,7 +47,8 @@ include $(WS_MAKE_RULES)/common.mk
 # Use GNU utilities
 PATH= $(PATH.gnu)
 
-COMPONENT_PRE_CONFIGURE_ACTION= ( $(CLONEY) $(SOURCE_DIR) $(@D) )
+CLONEY_MODE= copy
+
 
 # Flags are inferred from CC and tests rely on sigaction
 CFLAGS= -D__EXTENSIONS__
