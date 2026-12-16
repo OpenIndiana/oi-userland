@@ -6,11 +6,36 @@ rootdir: $(@D)
 configfile: setup.cfg
 testpaths: tests
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
-collecting ... collected 123 items
+collecting ... collected 150 items / 1 deselected / 149 selected
 
+tests/test_benchmark_local.py::test_getattr_default SKIPPED (pytest-
+benchmark or pytest-codspeed plugin required)
+tests/test_benchmark_local.py::test_setattr_default SKIPPED (pytest-
+benchmark or pytest-codspeed plugin required)
+tests/test_benchmark_local.py::test_delattr_default SKIPPED (pytest-
+benchmark or pytest-codspeed plugin required)
+tests/test_benchmark_local.py::test_getattr_missing_default SKIPPED
+tests/test_benchmark_local.py::test_getattr_thread_critical SKIPPED
+tests/test_benchmark_local.py::test_setattr_thread_critical SKIPPED
+tests/test_benchmark_local.py::test_delattr_thread_critical SKIPPED
+tests/test_benchmark_local.py::test_getattr_thread_critical_async SKIPPED
+tests/test_benchmark_local.py::test_setattr_thread_critical_async SKIPPED
+tests/test_benchmark_local.py::test_delattr_thread_critical_async SKIPPED
+tests/test_benchmark_local.py::test_getattr_default_async SKIPPED
 tests/test_compatibility.py::test_is_double_callable PASSED
 tests/test_compatibility.py::test_double_to_single_signature PASSED
 tests/test_compatibility.py::test_double_to_single_communicator PASSED
+tests/test_current_task.py::test_no_task_in_synchronous_code PASSED
+tests/test_current_task.py::test_calling_task_identity[True-True] PASSED
+tests/test_current_task.py::test_calling_task_identity[True-False] PASSED
+tests/test_current_task.py::test_calling_task_identity[False-True] PASSED
+tests/test_current_task.py::test_calling_task_identity[False-False] PASSED
+tests/test_current_task.py::test_nested_bridges_restore_task[True] PASSED
+tests/test_current_task.py::test_nested_bridges_restore_task[False] PASSED
+tests/test_current_task.py::test_worker_does_not_retain_task[True] PASSED
+tests/test_current_task.py::test_worker_does_not_retain_task[False] PASSED
+tests/test_current_task.py::test_cancelled_call_retains_identity_until_worker_finishes PASSED
+tests/test_current_task.py::test_event_loop_callback_has_no_task PASSED
 tests/test_garbage_collection.py::test_thread_critical_Local_remove_all_reference_cycles PASSED
 tests/test_local.py::test_local_task PASSED
 tests/test_local.py::test_local_thread PASSED
@@ -22,6 +47,8 @@ tests/test_local.py::test_local_task_to_sync_to_task PASSED
 tests/test_local.py::test_local_many_layers PASSED
 tests/test_local.py::test_local_critical_no_task_to_thread PASSED
 tests/test_local.py::test_local_critical_no_thread_to_task PASSED
+tests/test_local.py::test_local_critical_async_to_sync_does_not_leak_into_caller PASSED
+tests/test_local.py::test_local_critical_shared_in_async_single_thread_context PASSED
 tests/test_local.py::test_local_threads_and_tasks PASSED
 tests/test_local.py::test_thread_critical_local_not_context_dependent_in_sync_thread PASSED
 tests/test_local.py::test_visibility_thread_asgiref PASSED
@@ -69,6 +96,7 @@ tests/test_sync.py::test_thread_sensitive_with_context_matches PASSED
 tests/test_sync.py::test_thread_sensitive_nested_context PASSED
 tests/test_sync.py::test_thread_sensitive_context_without_sync_work PASSED
 tests/test_sync.py::test_thread_sensitive_context_exit_does_not_block_event_loop PASSED
+tests/test_sync.py::test_cancelled_sync_to_async_does_not_restore_running_thread_context PASSED
 tests/test_sync.py::test_thread_sensitive_context_exit_does_not_starve_default_executor PASSED
 tests/test_sync.py::test_thread_sensitive_double_nested_sync PASSED
 tests/test_sync.py::test_thread_sensitive_double_nested_async PASSED
@@ -99,6 +127,8 @@ tests/test_sync_contextvars.py::test_sync_to_async_contextvars_with_custom_conte
 tests/test_sync_contextvars.py::test_async_to_sync_contextvars PASSED
 tests/test_sync_contextvars.py::test_sync_to_async_contextvars_with_callable_with_context_attribute PASSED
 tests/test_sync_contextvars.py::test_restore_context_does_not_compare_values_by_equality PASSED
+tests/test_sync_contextvars.py::test_async_to_sync_context_published_before_result[False] PASSED
+tests/test_sync_contextvars.py::test_async_to_sync_context_published_before_result[True] PASSED
 tests/test_sync_executor_context_scenario.py::test_force_new_context_keeps_executor_bindings_local_to_each_task PASSED
 tests/test_sync_thread_sensitive_context.py::test_executor_context_restores_parent PASSED
 tests/test_sync_thread_sensitive_context.py::test_executor_context_without_parent PASSED
@@ -118,7 +148,6 @@ tests/test_sync_thread_sensitive_context.py::test_executor_context_without_sync_
 tests/test_testing.py::test_receive_nothing PASSED
 tests/test_testing.py::test_receive_output_timeout_restores_cancellation_count PASSED
 tests/test_testing.py::test_receive_nothing_lazy_loop PASSED
-tests/test_timeout.py::test_timeout_is_deprecated PASSED
 tests/test_wsgi.py::test_basic_wsgi PASSED
 tests/test_wsgi.py::test_script_name PASSED
 tests/test_wsgi.py::test_wsgi_path_encoding PASSED
@@ -132,6 +161,6 @@ tests/test_wsgi.py::test_duplicate_header_limit_disabled PASSED
 tests/test_wsgi.py::test_build_environ_server_present_but_none PASSED
 tests/test_wsgi.py::test_build_environ_server_unix_socket PASSED
 
-======== 122 passed, 1 xfailed ========
+======== 137 passed, 11 skipped, 1 deselected, 1 xfailed ========
   py$(PYV): OK
   congratulations :)
