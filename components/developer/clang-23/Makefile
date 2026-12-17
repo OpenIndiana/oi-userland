@@ -24,6 +24,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		clang
 COMPONENT_VERSION=	23.1.5
+COMPONENT_REVISION=	1
 CLANG_VERSION=		$(firstword $(subst ., ,$(COMPONENT_VERSION)))
 COMPONENT_SUMMARY=	LLVM tools and Clang compiler
 COMPONENT_PROJECT_URL=	https://llvm.org/
@@ -45,7 +46,11 @@ include $(WS_MAKE_RULES)/common.mk
 
 LDFLAGS += -lsocket -lm -fPIC
 #  -M /usr/lib/ld/map.pagealign will cause linker errors 
+ifeq ($(MACH),sparc)
+LD_OPTIONS = -M /usr/lib/ld/map.noexstk -Bdirect -z ignore
+else
 LD_OPTIONS = -M /usr/lib/ld/map.noexstk -M /usr/lib/ld/map.noexdata -Bdirect -z ignore
+endif
 CXXFLAGS += -std=c++2b
 
 CMAKE_PREFIX = $(CLANG_PREFIX)
