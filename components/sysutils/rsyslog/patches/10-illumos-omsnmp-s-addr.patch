@@ -1,0 +1,25 @@
+illumos: do not name a local variable s_addr in omsnmp
+
+illumos <netinet/in.h> defines the macro s_addr (_S_un._S_addr), so the
+declaration "uint32_t s_addr" expands into an invalid expression. Rename
+the local variable.
+
+--- rsyslog-8.2612.1/plugins/omsnmp/omsnmp.c.orig
++++ rsyslog-8.2612.1/plugins/omsnmp/omsnmp.c
+@@ -316,11 +316,11 @@
+         /* Set PDU SOurce property if available */
+         if (pszSource != NULL) {
+             if (inet_pton(AF_INET, (const char *)pszSource, &srcAddr.sin_addr) == 1) {
+-                uint32_t s_addr = ntohl(srcAddr.sin_addr.s_addr);
+-                pdu->agent_addr[0] = (s_addr) & 0xFF;
+-                pdu->agent_addr[1] = (s_addr >> 8) & 0xFF;
+-                pdu->agent_addr[2] = (s_addr >> 16) & 0xFF;
+-                pdu->agent_addr[3] = (s_addr >> 24) & 0xFF;
++                uint32_t agentAddr = ntohl(srcAddr.sin_addr.s_addr);
++                pdu->agent_addr[0] = (agentAddr) & 0xFF;
++                pdu->agent_addr[1] = (agentAddr >> 8) & 0xFF;
++                pdu->agent_addr[2] = (agentAddr >> 16) & 0xFF;
++                pdu->agent_addr[3] = (agentAddr >> 24) & 0xFF;
+ 
+                 dbgprintf("omsnmp_sendsnmp: SNMPv1 Source Property set to %d.%d.%d.%d\n", pdu->agent_addr[0],
+                           pdu->agent_addr[1], pdu->agent_addr[2], pdu->agent_addr[3]);
