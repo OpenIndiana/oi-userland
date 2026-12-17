@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Crypt-OpenPGP
-HUMAN_VERSION =			1.23
+HUMAN_VERSION =			1.24
 COMPONENT_SUMMARY =		Pure-Perl OpenPGP implementation
 COMPONENT_CPAN_AUTHOR =		TIMLEGGE
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:f896f5ac64334aded891dcf7b4ef1c7cd26eb3a3280722c6f7b6d1f11ae1d25a
+	sha256:fc5fed3ba878a8b4088c4b174c5a56c1ace3fbec59bf6415f4b36f5a91b8114b
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
