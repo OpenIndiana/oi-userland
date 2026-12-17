@@ -52,11 +52,6 @@
 
 USE_COMMON_TEST_MASTER=no
 
-# there is support for OpenSSL 1.1 and 3.x in the squeak SSL module
-# but the SUnit squeak images tests seem to be written for old ssl versions
-# this can be set before including shared-macros.mk
-USE_OPENSSL10=yes
-
 # the goal is to use libjpeg8-turbo (or any other libjpeg implementation)
 # special care for included header files as the struct sizes vary
 # we 'fix' the Squeak source code that has an old libjpeg included in source
@@ -71,7 +66,7 @@ include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		squeak
 COMPONENT_VERSION=	4.21.3
-COMPONENT_REVISION=	4
+COMPONENT_REVISION=	5
 COMPONENT_SUMMARY=	The Squeak Virtual Machine
 COMPONENT_PROJECT_URL=	http://www.squeak.org
 COMPONENT_ARCHIVE_URL=  http://squeakvm.org
@@ -196,6 +191,7 @@ CONFIGURE_OPTIONS +=	--src=$(SOURCE_DIR_0)
 CONFIGURE_OPTIONS +=    --link-shared-lib
 CONFIGURE_OPTIONS +=    --without-vm-sound-Sun
 CONFIGURE_OPTIONS +=    --without-RePlugin
+CONFIGURE_OPTIONS +=    --without-SqueakSSL
 CONFIGURE_OPTIONS +=    --without-Mpeg3Plugin
 CONFIGURE_OPTIONS +=    --without-GStreamerPlugin
 CONFIGURE_OPTIONS +=    --without-ScratchPlugin
@@ -245,7 +241,6 @@ REQUIRED_PACKAGES += system/library/dbus
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(JPEG_IMPLEM_PKG)
-REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += library/audio/pulseaudio
 REQUIRED_PACKAGES += library/desktop/cairo
 REQUIRED_PACKAGES += library/desktop/pango
