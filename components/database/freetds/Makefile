@@ -18,12 +18,12 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		freetds
-COMPONENT_VERSION=	1.5.21
+COMPONENT_VERSION=	1.6.5
 COMPONENT_SUMMARY=	FreeTDS command-line utilities
 COMPONENT_PROJECT_URL=	https://www.freetds.org
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:343c69361801283818750d66f824a655f4c48344643eb253e2b12b2dcf50a0e7
+COMPONENT_ARCHIVE_HASH=	sha256:409ceb8c2c739397188a117ad9d6a8361ecf3e4ab6ecb8df0707543495599f48
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/files/stable/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		database/freetds
 COMPONENT_CLASSIFICATION=	System/Databases
@@ -41,6 +41,10 @@ CONFIGURE_OPTIONS += --enable-msdblib
 CONFIGURE_OPTIONS += --with-gnutls
 # See https://www.illumos.org/issues/18210
 CONFIGURE_OPTIONS += --disable-libiconv
+
+# The unittests of src/tds, src/dblib and src/client connect to a database
+# server.  Without such a server only the tests that never connect
+# succeed, the remaining ones are recorded in test/results-all.master.
 
 COMPONENT_TEST_ARGS += -k
 
