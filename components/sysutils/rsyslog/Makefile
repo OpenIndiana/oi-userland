@@ -26,12 +26,11 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		rsyslog
-COMPONENT_VERSION=	8.2406.0
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	8.2612.1
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=	https://www.rsyslog.com/
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:1343e0269dd32166ffde04d7ceebfa0e7146cf1dbc6962c56bf428c61f01a7df
+COMPONENT_ARCHIVE_HASH=	sha256:b9e5b35504236d9ae810727918f158018a11c305caa7b390b402fd7aff64a25e
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)files/download/$(COMPONENT_NAME)/$(COMPONENT_ARCHIVE)
 COMPONENT_SUMMARY=	reliable and extended syslogd
 COMPONENT_FMRI=		system/rsyslog
@@ -65,8 +64,9 @@ CONFIGURE_OPTIONS +=    --enable-libzstd
 CONFIGURE_OPTIONS +=    --enable-omhttp
 CONFIGURE_OPTIONS +=	--enable-omruleset
 CONFIGURE_OPTIONS +=	--enable-omuxsock
-CONFIGURE_OPTIONS +=	--enable-omfile-hardened
 CONFIGURE_OPTIONS +=	--enable-omprog
+# the impstats push mode (default since 8.2602.0) needs snappy
+CONFIGURE_OPTIONS +=	--disable-impstats-push
 #CONFIGURE_OPTIONS +=	--enable-ommongodb
 CONFIGURE_OPTIONS +=	--enable-omtcl
 CONFIGURE_OPTIONS +=	--enable-omhttpfs
@@ -83,6 +83,10 @@ CONFIGURE_OPTIONS +=    --sbindir=$(USRLIBDIR)/rsyslog
 CONFIGURE_ENV += LD_OPTIONS="$(LD_OPTIONS)"
 
 PKG_PROTO_DIRS +=	$(COMPONENT_DIR)/files
+
+COMPONENT_POST_INSTALL_ACTION += $(GSED) -i -e \
+	'1 s:\#!/usr/bin/env python[0-9.]*:\#!/usr/bin/python$(PYTHON_VERSION):' \
+	$(PROTO_DIR)/usr/bin/rsyslog-segqueue ;
 
 # manually added
 REQUIRED_PACKAGES += library/libevent2
@@ -101,11 +105,12 @@ REQUIRED_PACKAGES += file/gnu-coreutils
 REQUIRED_PACKAGES += library/gnutls-3
 REQUIRED_PACKAGES += library/libestr
 REQUIRED_PACKAGES += library/libfastjson
+REQUIRED_PACKAGES += library/libyaml
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
-REQUIRED_PACKAGES += system/library/math
 REQUIRED_PACKAGES += system/library/security/gss
 REQUIRED_PACKAGES += system/library/security/libgcrypt
 REQUIRED_PACKAGES += system/management/snmp/net-snmp
 REQUIRED_PACKAGES += web/curl
+REQUIRED_PACKAGES.python += runtime/python
