@@ -1,0 +1,14 @@
+--- swipl-11.0.2/src/pl-data.h.orig	2026-12-08 16:44:27.000000000 +0100
++++ swipl-11.0.2/src/pl-data.h	2026-12-14 20:05:38.620571700 +0100
+@@ -295,7 +295,11 @@
+    addrDelta(d) to a pointer cell moves its address by d bytes.
+ */
+ #define consAddr(a, tx)		(((word)(a)<<LMASK_BITS)|(tx))
++#if defined(__sparc) && defined(_LP64)
++#define valAddr(w)		((word)((sword)(w) >> LMASK_BITS))
++#else
+ #define valAddr(w)		((word)(w)>>LMASK_BITS)
++#endif
+ #define addrDelta(d)		((word)(d)<<LMASK_BITS)
+ 
+ /* Storage tests.  The current layout uses the same bits for different
