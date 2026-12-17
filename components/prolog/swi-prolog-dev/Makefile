@@ -19,6 +19,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		swipl
 COMPONENT_VERSION=	11.1.1
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	Robust, mature, free. Prolog for the real world. This is the development version.
 COMPONENT_PROJECT_URL= https://www.swi-prolog.org
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -84,7 +85,7 @@ REQUIRED_PACKAGES += library/sdl3
 REQUIRED_PACKAGES += library/unixodbc
 REQUIRED_PACKAGES += library/utf8proc
 REQUIRED_PACKAGES += library/zlib
-REQUIRED_PACKAGES += runtime/java/openjdk21
+REQUIRED_PACKAGES += runtime/java/openjdk$(JAVA_DEFAULT)
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/math
