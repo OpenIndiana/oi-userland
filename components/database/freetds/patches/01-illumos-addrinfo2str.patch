@@ -1,0 +1,14 @@
+--- freetds-1.6.5/src/tds/net.c.orig	2026-12-17 00:00:00.000000000 +0000
++++ freetds-1.6.5/src/tds/net.c	2026-12-17 00:00:00.000000000 +0000
+@@ -183,7 +183,10 @@
+ 
+ 	if (!name || namemax <= 0)
+ 		return "";
+-#ifdef __VMS			/* OpenVMS TCPIP v5.7 getnameinfo() is buggy */
++#if defined(__VMS) || defined(__sun)
++	/* OpenVMS TCPIP v5.7 getnameinfo() is buggy; illumos getnameinfo()
++	   fails with EAI_NONAME for an IPv6 socket address that carries a
++	   scope id, so format the numeric address ourselves. */
+ 	if (addr->ai_family == AF_INET && inet_ntop(AF_INET, &((struct sockaddr_in *) sa)->sin_addr, name, namemax))
+ 		return name;
+ #ifdef AF_INET6
