@@ -1,0 +1,20 @@
+The GNU ld default MOZ_FIX_LINK_PATHS (-Wl,-rpath-link,...) is replaced for
+*-solaris* targets only.  With the illumos target triple added by
+moz.configure_add_illumos.patch the default reaches the illumos link-editor,
+which reads -rpath-link as "-r -p ath-link" and fails ("-p option is
+incompatible with building a static object") for every cargo build script.
+Treat *-illumos* like *-solaris*.
+
+Not submitted upstream yet.
+
+--- firefox-128.14.0/js/src/old-configure.in.orig
++++ firefox-128.14.0/js/src/old-configure.in
+@@ -404,7 +404,7 @@
+     fi
+     ;;
+ 
+-*-solaris*)
++*-solaris*|*-illumos*)
+     MOZ_FIX_LINK_PATHS="-L${DIST}/bin"
+     ;;
+ 
