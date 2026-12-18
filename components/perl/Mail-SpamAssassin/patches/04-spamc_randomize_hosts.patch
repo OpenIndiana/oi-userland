@@ -1,0 +1,16 @@
+https://bz.apache.org/SpamAssassin/show_bug.cgi?id=8632
+
+--- Mail-SpamAssassin-4.0.3/t/spamc_randomize_hosts.t.orig
++++ Mail-SpamAssassin-4.0.3/t/spamc_randomize_hosts.t
+@@ -165,8 +165,9 @@
+ }
+ push @libs, '-lws2_32' if $^O eq 'MSWin32';
+ 
+-my $build_status = untaint_system($cc, '-I', '../spamc', '-DHAVE_CONFIG_H',
+-                                   '-o', $bin, $src, '../spamc/utils.c', @libs);
++# one string, so $cc is split into words as make splits $(CC)
++my $build_status = untaint_system(join(' ', $cc, '-I', '../spamc', '-DHAVE_CONFIG_H',
++                                   '-o', $bin, $src, '../spamc/utils.c', @libs));
+ 
+ ok(($build_status == 0), "compile randomize_hosts test harness")
+   or diag("build of $src failed (status=$build_status)");

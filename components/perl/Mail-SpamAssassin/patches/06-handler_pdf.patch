@@ -1,0 +1,52 @@
+We have neither Crypt::RC4 nor Convert::Ascii85 packaged.  These tests warns
+without Crypt::RC4 or Convert::Ascii85 installed.  The warning contains
+timestamp and so we do not want to see these warnings.
+
+See also https://bz.apache.org/SpamAssassin/show_bug.cgi?id=8635
+
+--- Mail-SpamAssassin-4.0.3/t/handler_pdf.t.orig
++++ Mail-SpamAssassin-4.0.3/t/handler_pdf.t
+@@ -120,7 +120,7 @@
+ %anti_patterns = (
+   ' PDF_ENCRYPTED ',     'plaintext_not_encrypted',
+ );
+-ok (sarun ("-L -t < data/nice/handler_pdf", \&patterns_run_cb));
++ok (sarun ("-L -t < data/nice/handler_pdf 2>&1", \&patterns_run_cb));
+ ok_all_patterns();
+ 
+ # --- Same PDF mislabelled application/octet-stream (file_type_map dispatch) -
+@@ -129,7 +129,7 @@
+   ' 1.0 PDF_GOOGLE ',    'pdf_uri_detail_octet',
+ );
+ %anti_patterns = ();
+-ok (sarun ("-L -t < data/nice/handler_pdf_octet", \&patterns_run_cb));
++ok (sarun ("-L -t < data/nice/handler_pdf_octet 2>&1", \&patterns_run_cb));
+ ok_all_patterns();
+ 
+ # --- Encrypted (blank password) PDF ----------------------------------------
+@@ -139,7 +139,7 @@
+   ' 1.0 PDF_BLANK_PW ',  'pdf_encrypted_blank_pw',
+   ' 1.0 PDF_GOOGLE ',    'pdf_uri_detail_enc',
+ );
+-ok (sarun ("-L -t < data/nice/handler_pdf_encrypted", \&patterns_run_cb));
++ok (sarun ("-L -t < data/nice/handler_pdf_encrypted 2>&1", \&patterns_run_cb));
+ ok_all_patterns();
+ 
+ # --- Text extraction via pdftotext (only when the binary is available) ------
+@@ -153,7 +153,7 @@
+     ' 1.0 PDF_HASWORDS ',      'pdf_word_count',
+   );
+   %anti_patterns = ();
+-  sarun ("-L -t < data/nice/handler_pdf", \&patterns_run_cb);
++  sarun ("-L -t < data/nice/handler_pdf 2>&1", \&patterns_run_cb);
+   ok_all_patterns();
+ }
+ 
+@@ -167,6 +167,6 @@
+     ' 1.0 PDF_IMG_OCR ', 'pdf_image_ocr',
+   );
+   %anti_patterns = ();
+-  sarun ("-L -t < data/nice/handler_pdf_ocrimage", \&patterns_run_cb);
++  sarun ("-L -t < data/nice/handler_pdf_ocrimage 2>&1", \&patterns_run_cb);
+   ok_all_patterns();
+ }
