@@ -27,11 +27,11 @@
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		mod_wsgi
-COMPONENT_VERSION=	5.0.2
+COMPONENT_VERSION=	6.1.2
 COMPONENT_SUMMARY =	mod_wsgi plugin for Apache Web Server v2.4
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:6fe5557c3ef25c184c2c994905fe52be1c06ae5c46235ecafe558e84789e2159
+COMPONENT_ARCHIVE_HASH=	sha256:00cb70d35948a82553e947ea982e3fac2b7f78b6e3b0b6e911ca4e9c41d15902
 COMPONENT_ARCHIVE_URL=	https://pypi.python.org/packages/source/m/mod_wsgi/$(COMPONENT_ARCHIVE)
 COMPONENT_PROJECT_URL=  https://pypi.python.org/pypi/mod_wsgi/
 COMPONENT_FMRI =		web/server/apache-24/module/apache-wsgi
@@ -56,6 +56,9 @@ $(BUILD_DIR)/$(MACH64)-%/.installed:	BITS=64
 
 BUILD_64 = $(PYTHON_VERSIONS:%=$(BUILD_DIR)/$(MACH64)-%/.built)
 INSTALL_64 = $(PYTHON_VERSIONS:%=$(BUILD_DIR)/$(MACH64)-%/.installed)
+
+# mod_wsgi 6.x requires at least Python 3.10.0 (src/server/wsgi_python.h),
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 TEST_TARGET = $(NO_TESTS)
 
@@ -91,5 +94,6 @@ GENERATE_EXTRA_CMD += | \
 REQUIRED_PACKAGES += web/server/apache-24
 
 # Auto-generated dependencies
-PYTHON_REQUIRED_PACKAGES += runtime/python
 REQUIRED_PACKAGES += system/library
+REQUIRED_PACKAGES += system/library/math
+REQUIRED_PACKAGES.python += runtime/python
