@@ -27,14 +27,13 @@ BUILD_STYLE=		justmake
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		mod_perl
-COMPONENT_VERSION=	2.0.13
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	2.0.14
 COMPONENT_PROJECT_URL=	https://perl.apache.org/
 COMPONENT_SUMMARY=	Perl plugin for Apache Web Server V2.4
 COMPONENT_CLASSIFICATION=Web Services/Application and Web Servers
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:ade3be31c447b8448869fecdfcace258d6d587b8c6c773c5f22735f70d82d6da
+COMPONENT_ARCHIVE_HASH=	sha256:c7e4981c07f1c9528b993f748747b58c960d51163d70bdec94b2619d9109e136
 COMPONENT_ARCHIVE_URL=	https://archive.apache.org/dist/perl/$(COMPONENT_ARCHIVE)
 COMPONENT_BUGDB=	utility/apache
 COMPONENT_FMRI=		web/server/apache-24/module/apache-perl
@@ -69,8 +68,8 @@ COMPONENT_PRE_BUILD_ACTION= ( \
 COMPONENT_TEST_TARGETS=	test
 
 # Auto-generated dependencies
-PERL_REQUIRED_PACKAGES += runtime/perl
 REQUIRED_PACKAGES += library/apr
 REQUIRED_PACKAGES += library/apr-util
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += web/server/apache-24
+REQUIRED_PACKAGES.perl += runtime/perl
