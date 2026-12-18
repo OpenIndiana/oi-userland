@@ -1,0 +1,22 @@
+diff --git a/src/lib389/lib389/utils.py b/src/lib389/lib389/utils.py
+index 7d9697f9d..1059bba06 100644
+--- a/src/lib389/lib389/utils.py
++++ b/src/lib389/lib389/utils.py
+@@ -849,9 +849,14 @@ def isLocalHost(host_name):
+ 
+     # next, see if this IP addr is one of our
+     # local addresses
+-    p = subprocess.Popen(['/sbin/ip', 'addr'], stdout=subprocess.PIPE)
+-    child_stdout = p.stdout.read()
+-    found = ('inet %s' % ip_addr).encode() in child_stdout
++    if sys.platform == "sunos5":
++        p = subprocess.Popen(['/sbin/ipadm','show-addr','-p','-o','state,addr'], stdout=subprocess.PIPE)
++        child_stdout = p.stdout.read()
++        found = ('ok:%s' % ip_addr).encode() in child_stdout
++    else:
++        ip = subprocess.Popen(['/sbin/ip', 'addr'], stdout=subprocess.PIPE)
++        child_stdout = p.stdout.read()
++        found = ('inet %s' % ip_addr).encode() in child_stdout
+     p.wait()
+ 
+     return found
