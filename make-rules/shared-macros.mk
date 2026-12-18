@@ -1184,15 +1184,7 @@ INS.file=       $(INSTALL) -m 444 $< $(@D)
 
 # OpenSSL macros
 OPENSSL_DEFAULT = 3
-ifeq ($(strip $(USE_OPENSSL11)),yes)
-OPENSSL_VERSION = 1.1
-else
-ifeq ($(strip $(USE_OPENSSL10)),yes)
-OPENSSL_VERSION = 1.0
-else
 OPENSSL_VERSION ?= $(OPENSSL_DEFAULT)
-endif
-endif
 PATH.prepend+=$(OPENSSL_BINDIR)
 OPENSSL_PREFIX= $(USRDIR)/openssl/$(OPENSSL_VERSION)
 OPENSSL_BINDIR.64= $(OPENSSL_PREFIX)/bin
