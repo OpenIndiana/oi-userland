@@ -1,0 +1,22 @@
+--- joe-4.8/joe/termcap.c.orig
++++ joe-4.8/joe/termcap.c
+@@ -23,6 +23,19 @@
+ #include <term.h>
+ #endif
+ 
++#ifdef __sun
++/* illumos <term.h> #defines 'tab' and cannot be included, and
++ * <ncurses/term.h> lacks the non-SP declarations of tgetstr/tgoto, so
++ * declare the terminfo functions joe uses here.  The configure script
++ * compiles with -std=gnu23, where implicit function declarations are
++ * an error. */
++extern int tgetent(char *, const char *);
++extern int tgetflag(const char *);
++extern int tgetnum(const char *);
++extern char *tgetstr(char *, char **);
++extern char *tgoto(char *, int, int);
++extern int tputs(const char *, int, int (*)(int));
++#endif
+ #endif
+ 
+ int dopadding = 0;

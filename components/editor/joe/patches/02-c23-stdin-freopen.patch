@@ -1,0 +1,13 @@
+--- joe-4.8/joe/main.c.orig
++++ joe-4.8/joe/main.c
+@@ -754,8 +754,8 @@
+ 			cstart ((BW *)maint->curwin->object, NULL, NULL, NULL, NULL, 0, 1, NULL, SHELL_TYPE_RAW);
+ 			/* Close stdin, so that if user kills the copying the program feeding stdin sees a SIGPIPE */
+ 			/* It won't if there are any extra file descriptors open */
+-			fclose(stdin);
+-			stdin = fopen("/dev/tty", "rb");
++			/* C23 makes stdin a macro; freopen() works under C17 and C23 */
++			freopen("/dev/tty", "rb", stdin);
+ 		}
+ 	}
+ 
