@@ -30,8 +30,17 @@ BUILD_STYLE= configure
 USE_COMMON_TEST_MASTER= no
 include ../../../make-rules/shared-macros.mk
 
+# bug at: https://bugs.gentoo.org/676468
+ifeq ($(MACH),sparc)
+ADDITIONAL_PATCHES += patches/sparc32bit.sparc
+COMPONENT_POST_UNPACK_ACTION= \
+	( cd $(COMPONENT_SRC)/prebuilt/32-bit-big-endian ; \
+		find . -name \*.go -exec rm {} \; )
+endif
+
 COMPONENT_NAME=		guile
 COMPONENT_VERSION=	3.0.12
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	GNU guile utility
 COMPONENT_PROJECT_URL=	https://www.gnu.org/software/guile/
 COMPONENT_CLASSIFICATION= Development/Other Languages
@@ -71,13 +80,6 @@ CONFIGURE_OPTIONS +=	--disable-lto
 
 ifeq ($(strip $(MACH)),i386)
 CONFIGURE_OPTIONS +=	ac_cv_type_complex_double=no
-endif
-
-# bug at: https://bugs.gentoo.org/676468
-ifeq ($(strip $(MACH)),sparc)
-COMPONENT_POST_UNPACK_ACTION= \
-	( cd $(COMPONENT_SRC)/prebuilt/32-bit-big-endian ; \
-		find . -name \*.go -exec rm {} \; )
 endif
 
 # It is imperative the timestamps of .scm and .go files be preserved, and .go
