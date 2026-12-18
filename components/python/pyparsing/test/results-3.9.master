@@ -4,15 +4,15 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 2094 items
+collecting ... collected 2408 items / 1 deselected / 2407 selected
 
 tests/test_diagram.py::TestRailroadDiagrams::test_complete_combine_element PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_create_diagram PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_create_diagram_embed PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_create_diagram_for_oneormore_with_stopon PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_each_grammar PASSED
+tests/test_diagram.py::TestRailroadDiagrams::test_element_names_escaped_in_diagram_html PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_example_rr_diags PASSED
-tests/test_diagram.py::TestRailroadDiagrams::test_kwargs_pass_thru_create_diagram PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_nested_forward_with_inner_and_outer_names PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_nested_forward_with_inner_name_only PASSED
 tests/test_diagram.py::TestRailroadDiagrams::test_none_name PASSED
@@ -22,6 +22,7 @@ tests/test_examples.py::TestExamples::test_delta_time PASSED
 tests/test_examples.py::TestExamples::test_email_parser PASSED
 tests/test_examples.py::TestExamples::test_eval_arith PASSED
 tests/test_examples.py::TestExamples::test_excelExpr PASSED
+tests/test_examples.py::TestExamples::test_import_restores_pyparsing_configuration PASSED
 tests/test_examples.py::TestExamples::test_inv_regex PASSED
 tests/test_examples.py::TestExamples::test_lox_parser PASSED
 tests/test_examples.py::TestExamples::test_lucene_grammar PASSED
@@ -36,6 +37,134 @@ tests/test_examples.py::TestExamples::test_select_parser PASSED
 tests/test_examples.py::TestExamples::test_sexp_parser PASSED
 tests/test_examples.py::TestExamples::test_stackish PASSED
 tests/test_examples.py::TestExamples::test_tap PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-true-expected0] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-false-expected1] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-"foo" = TRUE-expected2] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-_foo = true-expected3] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo == FALSE-expected4] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo is null-expected5] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo IS NOT NULL-expected6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo IS NAN-expected7] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo is not NaN-expected8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo < 5-expected9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-'a' > foo-expected10] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo <= 5-expected11] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-'a' >= foo-expected12] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo > 5-expected13] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-'a' < foo-expected14] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo >= 5-expected15] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-'a' <= foo-expected16] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-5 == foo-expected17] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo != 5-expected18] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo <> 'a'-expected19] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo in (5, 6, 7)-expected20] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo IN ('a', 'b', 'c')-expected21] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo not in (5, 6, 7)-expected22] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo in (true, false)-expected23] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo LIKE 'data'-expected24] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo LIKE 'data\\%'-expected25] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo LIKE 'data%'-expected26] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo LIKE 'some \\% data%'-expected27] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo NOT LIKE 'data%'-expected28] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo.bar = 'data'-expected29] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-location.x < 52.00-expected30] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-contact.email = 'test@example.com'-expected31] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-"Foo Bar" = 'data'-expected32] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo between 1 and 3-expected33] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo between 1.0 and 4.0-expected34] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo between '2025-05-10' and '2025-05-12'-expected35] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-5 <= foo and foo < 10-expected36] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-not 5 <= foo and foo < 10-expected37] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-5 <= foo and not foo < 10-expected38] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo < 5 or not 10 < foo-expected39] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo is not null and foo < 5 or 10 < foo-expected40] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo is null or 5 <= foo and foo < 10-expected41] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo is not null and (foo < 5 or 10 < foo)-expected42] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-(foo is null) or (5 <= foo) and not(foo < 10)-expected43] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo = 1 and bar = 2 and baz = 3-expected44] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-foo = 1 or foo = 2 or foo = 3-expected45] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-true and foo = 1-expected46] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[default-not false-expected47] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-true-expected0] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-false-expected1] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-"foo" = TRUE-expected2] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-_foo = true-expected3] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo == FALSE-expected4] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo is null-expected5] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo IS NOT NULL-expected6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo IS NAN-expected7] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo is not NaN-expected8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo < 5-expected9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-'a' > foo-expected10] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo <= 5-expected11] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-'a' >= foo-expected12] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo > 5-expected13] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-'a' < foo-expected14] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo >= 5-expected15] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-'a' <= foo-expected16] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-5 == foo-expected17] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo != 5-expected18] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo <> 'a'-expected19] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo in (5, 6, 7)-expected20] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo IN ('a', 'b', 'c')-expected21] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo not in (5, 6, 7)-expected22] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo in (true, false)-expected23] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo LIKE 'data'-expected24] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo LIKE 'data\\%'-expected25] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo LIKE 'data%'-expected26] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo LIKE 'some \\% data%'-expected27] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo NOT LIKE 'data%'-expected28] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo.bar = 'data'-expected29] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-location.x < 52.00-expected30] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-contact.email = 'test@example.com'-expected31] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-"Foo Bar" = 'data'-expected32] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo between 1 and 3-expected33] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo between 1.0 and 4.0-expected34] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo between '2025-05-10' and '2025-05-12'-expected35] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-5 <= foo and foo < 10-expected36] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-not 5 <= foo and foo < 10-expected37] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-5 <= foo and not foo < 10-expected38] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo < 5 or not 10 < foo-expected39] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo is not null and foo < 5 or 10 < foo-expected40] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo is null or 5 <= foo and foo < 10-expected41] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo is not null and (foo < 5 or 10 < foo)-expected42] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-(foo is null) or (5 <= foo) and not(foo < 10)-expected43] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo = 1 and bar = 2 and baz = 3-expected44] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-foo = 1 or foo = 2 or foo = 3-expected45] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-true and foo = 1-expected46] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter[packrat-not false-expected47] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_keeps_literal_types[default] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_keeps_literal_types[packrat] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-foo = -6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-foo in (1, 'a')-9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-foo not in (5, 'a')-13] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-'foo.bar'.baz = 'data'-9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-foo = 1 and lower(bar) = '2'-8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-a = 1 and-6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-foo is-6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[default-(foo = 1-8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-foo = -6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-foo in (1, 'a')-9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-foo not in (5, 'a')-13] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-'foo.bar'.baz = 'data'-9] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-foo = 1 and lower(bar) = '2'-8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-a = 1 and-6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-foo is-6] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_location[packrat-(foo = 1-8] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[default-id =-Expected a literal value] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[default-id IN ()-Expected a non-empty list of literals] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[default-id between 1-Expected CaselessKeyword 'and'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[packrat-id =-Expected a literal value] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[packrat-id IN ()-Expected a non-empty list of literals] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_error_message[packrat-id between 1-Expected CaselessKeyword 'and'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[default-foo LIKE '%data%'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[default-foo LIKE 'da%ta'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[default-foo LIKE '%data'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[packrat-foo LIKE '%data%'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[packrat-foo LIKE 'da%ta'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_parse_action_exception[packrat-foo LIKE '%data'] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_quoted_column_with_dots[default] PASSED
+tests/test_iceberg_test_cases.py::test_row_filter_quoted_column_with_dots[packrat] PASSED
 tests/test_matplotlib_cases.py::test_mathtext_exceptions[hspace without value] SKIPPED
 tests/test_matplotlib_cases.py::test_mathtext_exceptions[hspace with invalid value] SKIPPED
 tests/test_matplotlib_cases.py::test_mathtext_exceptions[function without space] SKIPPED
@@ -147,6 +276,8 @@ tests/test_unit.py::Test02_WithoutPackrat::testAtLineStart PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testAutonameElements PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testCStyleCommentParser PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testCaselessOneOf PASSED
@@ -186,9 +317,18 @@ tests/test_unit.py::Test02_WithoutPackrat::testDelimitedListParseActions3 PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEllipsisRepetition PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testEmptyDictDoesNotRaiseException PASSED
@@ -229,6 +369,9 @@ tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationGrammarTest5 PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testInfixNotationWithNoneOperators PASSED
@@ -256,9 +399,19 @@ tests/test_unit.py::Test02_WithoutPackrat::testMiscellaneousExceptionBits PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testMulWithEllipsis PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedAsDict PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressions PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressions2 PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testNestedExpressions3 PASSED
@@ -282,6 +435,7 @@ tests/test_unit.py::Test02_WithoutPackrat::testOptionalWithResultsNameAndNoMatch
 tests/test_unit.py::Test02_WithoutPackrat::testOriginalTextFor PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testParseActionNesting PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testParseActionRunsInNotAny PASSED
@@ -357,7 +511,9 @@ tests/test_unit.py::Test02_WithoutPackrat::testPythonQuotedStrings PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringLoc PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testQuotedStrings PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -366,6 +522,7 @@ tests/test_unit.py::Test02_WithoutPackrat::testRecursiveCombine PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexAsType PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexInvalidType PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testRegexSub PASSED
@@ -389,6 +546,7 @@ tests/test_unit.py::Test02_WithoutPackrat::testSetNameToStrAndNone PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSingleArgException PASSED
+tests/test_unit.py::Test02_WithoutPackrat::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSkipToParserTests PASSED
 tests/test_unit.py::Test02_WithoutPackrat::testSkipToPreParseIgnoreExprs PASSED
@@ -450,7 +608,6 @@ tests/test_unit.py::Test02_WithoutPackrat::testZeroOrMoreStop PASSED
 tests/test_unit.py::Test02_WithoutPackrat::test_exception_messages PASSED
 tests/test_unit.py::Test02_WithoutPackrat::test_exception_messages_with_exception_subclass PASSED
 tests/test_unit.py::Test02_WithoutPackrat::test_pep8_synonyms PASSED
-tests/test_unit.py::Test03_EnablePackratParsing::runTest PASSED
 tests/test_unit.py::Test04_WithPackrat::test000_assert_packrat_status PASSED
 tests/test_unit.py::Test04_WithPackrat::testAddCondition PASSED
 tests/test_unit.py::Test04_WithPackrat::testAssertParseAndCheckDict PASSED
@@ -458,6 +615,8 @@ tests/test_unit.py::Test04_WithPackrat::testAtLineStart PASSED
 tests/test_unit.py::Test04_WithPackrat::testAutonameElements PASSED
 tests/test_unit.py::Test04_WithPackrat::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test04_WithPackrat::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test04_WithPackrat::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test04_WithPackrat::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test04_WithPackrat::testCStyleCommentParser PASSED
 tests/test_unit.py::Test04_WithPackrat::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test04_WithPackrat::testCaselessOneOf PASSED
@@ -497,9 +656,18 @@ tests/test_unit.py::Test04_WithPackrat::testDelimitedListParseActions3 PASSED
 tests/test_unit.py::Test04_WithPackrat::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test04_WithPackrat::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test04_WithPackrat::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test04_WithPackrat::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test04_WithPackrat::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test04_WithPackrat::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test04_WithPackrat::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test04_WithPackrat::testEllipsisRepetition PASSED
 tests/test_unit.py::Test04_WithPackrat::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test04_WithPackrat::testEmptyDictDoesNotRaiseException PASSED
@@ -540,6 +708,9 @@ tests/test_unit.py::Test04_WithPackrat::testInfixNotationGrammarTest5 PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test04_WithPackrat::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test04_WithPackrat::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test04_WithPackrat::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test04_WithPackrat::testInfixNotationWithNoneOperators PASSED
@@ -567,9 +738,19 @@ tests/test_unit.py::Test04_WithPackrat::testMiscellaneousExceptionBits PASSED
 tests/test_unit.py::Test04_WithPackrat::testMulWithEllipsis PASSED
 tests/test_unit.py::Test04_WithPackrat::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedAsDict PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test04_WithPackrat::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressions PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressions2 PASSED
 tests/test_unit.py::Test04_WithPackrat::testNestedExpressions3 PASSED
@@ -593,6 +774,7 @@ tests/test_unit.py::Test04_WithPackrat::testOptionalWithResultsNameAndNoMatch PA
 tests/test_unit.py::Test04_WithPackrat::testOriginalTextFor PASSED
 tests/test_unit.py::Test04_WithPackrat::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test04_WithPackrat::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test04_WithPackrat::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test04_WithPackrat::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test04_WithPackrat::testParseActionNesting PASSED
 tests/test_unit.py::Test04_WithPackrat::testParseActionRunsInNotAny PASSED
@@ -668,7 +850,9 @@ tests/test_unit.py::Test04_WithPackrat::testPythonQuotedStrings PASSED
 tests/test_unit.py::Test04_WithPackrat::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test04_WithPackrat::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test04_WithPackrat::testQuotedStringLoc PASSED
+tests/test_unit.py::Test04_WithPackrat::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test04_WithPackrat::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test04_WithPackrat::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test04_WithPackrat::testQuotedStrings PASSED
 tests/test_unit.py::Test04_WithPackrat::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test04_WithPackrat::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -677,6 +861,7 @@ tests/test_unit.py::Test04_WithPackrat::testRecursiveCombine PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexAsType PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test04_WithPackrat::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexInvalidType PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test04_WithPackrat::testRegexSub PASSED
@@ -700,6 +885,7 @@ tests/test_unit.py::Test04_WithPackrat::testSetNameToStrAndNone PASSED
 tests/test_unit.py::Test04_WithPackrat::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test04_WithPackrat::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test04_WithPackrat::testSingleArgException PASSED
+tests/test_unit.py::Test04_WithPackrat::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test04_WithPackrat::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test04_WithPackrat::testSkipToParserTests PASSED
 tests/test_unit.py::Test04_WithPackrat::testSkipToPreParseIgnoreExprs PASSED
@@ -761,7 +947,6 @@ tests/test_unit.py::Test04_WithPackrat::testZeroOrMoreStop PASSED
 tests/test_unit.py::Test04_WithPackrat::test_exception_messages PASSED
 tests/test_unit.py::Test04_WithPackrat::test_exception_messages_with_exception_subclass PASSED
 tests/test_unit.py::Test04_WithPackrat::test_pep8_synonyms PASSED
-tests/test_unit.py::Test05_EnableBoundedPackratParsing::runTest PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::test000_assert_packrat_status PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testAddCondition PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testAssertParseAndCheckDict PASSED
@@ -769,6 +954,8 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testAtLineStart PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testAutonameElements PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testCStyleCommentParser PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testCaselessOneOf PASSED
@@ -808,9 +995,18 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testDelimitedListParseActions3 PA
 tests/test_unit.py::Test06_WithBoundedPackrat::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEllipsisRepetition PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testEmptyDictDoesNotRaiseException PASSED
@@ -851,6 +1047,9 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationGrammarTest5 PAS
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testInfixNotationWithNoneOperators PASSED
@@ -878,9 +1077,19 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testMiscellaneousExceptionBits PA
 tests/test_unit.py::Test06_WithBoundedPackrat::testMulWithEllipsis PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedAsDict PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressions PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressions2 PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testNestedExpressions3 PASSED
@@ -904,6 +1113,7 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testOptionalWithResultsNameAndNoM
 tests/test_unit.py::Test06_WithBoundedPackrat::testOriginalTextFor PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testParseActionNesting PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testParseActionRunsInNotAny PASSED
@@ -979,7 +1189,9 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testPythonQuotedStrings PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringLoc PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testQuotedStrings PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -988,6 +1200,7 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testRecursiveCombine PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexAsType PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexInvalidType PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testRegexSub PASSED
@@ -1011,6 +1224,7 @@ tests/test_unit.py::Test06_WithBoundedPackrat::testSetNameToStrAndNone PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSingleArgException PASSED
+tests/test_unit.py::Test06_WithBoundedPackrat::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSkipToParserTests PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::testSkipToPreParseIgnoreExprs PASSED
@@ -1073,7 +1287,6 @@ tests/test_unit.py::Test06_WithBoundedPackrat::test_exceeding_fifo_cache_size PA
 tests/test_unit.py::Test06_WithBoundedPackrat::test_exception_messages PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::test_exception_messages_with_exception_subclass PASSED
 tests/test_unit.py::Test06_WithBoundedPackrat::test_pep8_synonyms PASSED
-tests/test_unit.py::Test07_EnableUnboundedPackratParsing::runTest PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::test000_assert_packrat_status PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testAddCondition PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testAssertParseAndCheckDict PASSED
@@ -1081,6 +1294,8 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testAtLineStart PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testAutonameElements PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testCStyleCommentParser PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testCaselessOneOf PASSED
@@ -1120,9 +1335,18 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testDelimitedListParseActions3 
 tests/test_unit.py::Test08_WithUnboundedPackrat::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEllipsisRepetition PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testEmptyDictDoesNotRaiseException PASSED
@@ -1163,6 +1387,9 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationGrammarTest5 P
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testInfixNotationWithNoneOperators PASSED
@@ -1190,9 +1417,19 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testMiscellaneousExceptionBits 
 tests/test_unit.py::Test08_WithUnboundedPackrat::testMulWithEllipsis PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedAsDict PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressions PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressions2 PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testNestedExpressions3 PASSED
@@ -1216,6 +1453,7 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testOptionalWithResultsNameAndN
 tests/test_unit.py::Test08_WithUnboundedPackrat::testOriginalTextFor PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testParseActionNesting PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testParseActionRunsInNotAny PASSED
@@ -1291,7 +1529,9 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testPythonQuotedStrings PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringLoc PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testQuotedStrings PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -1300,6 +1540,7 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testRecursiveCombine PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexAsType PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexInvalidType PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testRegexSub PASSED
@@ -1323,6 +1564,7 @@ tests/test_unit.py::Test08_WithUnboundedPackrat::testSetNameToStrAndNone PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSingleArgException PASSED
+tests/test_unit.py::Test08_WithUnboundedPackrat::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSkipToParserTests PASSED
 tests/test_unit.py::Test08_WithUnboundedPackrat::testSkipToPreParseIgnoreExprs PASSED
@@ -1391,6 +1633,8 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testAtLineStart PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testAutonameElements PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testCStyleCommentParser PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testCaselessOneOf PASSED
@@ -1430,9 +1674,18 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testDelimitedListParseActio
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEllipsisRepetition PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testEmptyDictDoesNotRaiseException PASSED
@@ -1473,6 +1726,9 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationGrammarTes
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testInfixNotationWithNoneOperators PASSED
@@ -1500,9 +1756,19 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testMiscellaneousExceptionB
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testMulWithEllipsis PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedAsDict PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressions PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressions2 PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testNestedExpressions3 PASSED
@@ -1526,6 +1792,7 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testOptionalWithResultsName
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testOriginalTextFor PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testParseActionNesting PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testParseActionRunsInNotAny PASSED
@@ -1601,7 +1868,9 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testPythonQuotedStrings PAS
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringLoc PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testQuotedStrings PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -1610,6 +1879,7 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testRecursiveCombine PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexAsType PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexInvalidType PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testRegexSub PASSED
@@ -1633,6 +1903,7 @@ tests/test_unit.py::Test09_WithLeftRecursionParsing::testSetNameToStrAndNone PAS
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSingleArgException PASSED
+tests/test_unit.py::Test09_WithLeftRecursionParsing::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSkipToParserTests PASSED
 tests/test_unit.py::Test09_WithLeftRecursionParsing::testSkipToPreParseIgnoreExprs PASSED
@@ -1701,6 +1972,8 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testAtLineStart 
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testAutonameElements PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testBoundedRepetitionLargeUpperBound PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testBoundedRepetitionLargeUpperBoundEarlyExit PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testBoundedRepetitionSingleOptionalResultNames PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testBoundedRepetitionSingleOptionalWithStopOn PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testCStyleCommentParser PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testCaselessKeywordVsKeywordCaseless PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testCaselessOneOf PASSED
@@ -1740,9 +2013,18 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testDelimitedLis
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testDeprecatedNonPep8Names PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testDontWarnUngroupedNamedTokensIfWarningSuppressed PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testDoubleSlashCommentParser PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachBoundedNullableRepetitionTerminates PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachCountsRequiredOneOrMoreMatchAgainstBound PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachHonorsBoundedRepetitionLimits PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachInitializesExpressionGroups PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithBoundedMultipleMatch PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithBoundedSlice PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithMultipleBoundedMatches PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithMultipleMatch PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithNullableBoundedMultipleMatch PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithOptionalWithResultsName PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithParseFatalException PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEachWithSharedBoundedMultipleMatch PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEllipsisRepetition PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEllipsisRepetitionWithResultsNames PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testEmptyDictDoesNotRaiseException PASSED
@@ -1783,6 +2065,9 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotatio
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationJuxtapositionWithNoneOrEmpty PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationMinimalParseActionCalls PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationNestedInfixAsOperand PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationRegression672 PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationRegression674RepeatedUnaryParseAction PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationRegression674ResultShapes PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationTernaryOperator PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationWithAlternateParenSymbols PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testInfixNotationWithNoneOperators PASSED
@@ -1810,9 +2095,19 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testMiscellaneou
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testMulWithEllipsis PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testMulWithNegativeNumber PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedAsDict PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExprParseActionAppliesToInnerExpressionWithMulticharDelimiters PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionCopyParseActionsAreNotRecursive PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionDoesNotOverwriteParseActions PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionIgnoreExprKeepsCommentText PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionIgnoreMethod PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionIgnoreOmitsCommentToken PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionIgnoreSkipsCommentBeforeCloser PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionInnerParseActions PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionInnerResultsNames PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionNamedContent PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionRandom PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionRecursionError PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressionUnterminated PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressions PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressions2 PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testNestedExpressions3 PASSED
@@ -1836,6 +2131,7 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testOptionalWith
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testOriginalTextFor PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testPackratParsingCacheCopy PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testPackratParsingCacheCopyTest2 PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testPackratParsingExceptionsAccumulateTracebacks PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testParseActionIndexErrorException PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testParseActionNesting PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testParseActionRunsInNotAny PASSED
@@ -1911,7 +2207,9 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testPythonQuoted
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringEscapedExtendedChars PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringEscapedQuotes PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringLoc PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringOctalHexUnicodeEscapes PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringUnquotesAndConvertWhitespaceEscapes PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStringUnterminatedBacktracking PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testQuotedStrings PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testReCatastrophicBacktrackingInCommentParsers PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testReCatastrophicBacktrackingInQuotedStringParsers PASSED
@@ -1920,6 +2218,7 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRecursiveCom
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexAsType PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexDeferredCompile PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexDeferredCompileCommonHtmlEntity PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexEmptyMatchForCompiledPatterns PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexInvalidType PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexLoopPastEndOfString PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testRegexSub PASSED
@@ -1943,6 +2242,7 @@ tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSetNameToStr
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSetParseActionUncallableErr PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSetResultsNameWithOneOrMoreAndZeroOrMore PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSingleArgException PASSED
+tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSingleOptionalRepetitionKeepsScalarResultsName PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSkipToIgnoreExpr2 PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSkipToParserTests PASSED
 tests/test_unit.py::Test10_WithLeftRecursionParsingBoundedMemo::testSkipToPreParseIgnoreExprs PASSED
@@ -2014,6 +2314,8 @@ tests/test_unit.py::Test11_LR1_Recursion::test_terminate_empty PASSED
 tests/test_unit.py::TestShowBestPractices::test_cli_invocation_with_module_flag PASSED
 tests/test_unit.py::TestShowBestPractices::test_fallback_when_file_missing PASSED
 tests/test_unit.py::TestShowBestPractices::test_loads_markdown_file PASSED
+tests/test_unit.py::TestMemoizationTestSetupIsolation::test_cleanup_runs_if_setup_fails PASSED
+tests/test_unit.py::TestMemoizationTestSetupIsolation::test_mode_setup_is_independent_and_restores_previous_configuration PASSED
 tests/test_util.py::test_flatten[Empty list-input_list0-expected_output0] PASSED
 tests/test_util.py::test_flatten[Flat list-input_list1-expected_output1] PASSED
 tests/test_util.py::test_flatten[Nested list-input_list2-expected_output2] PASSED
@@ -2027,6 +2329,7 @@ tests/test_util.py::test_flatten[ParseResults instead of lists-input_list9-expec
 tests/test_util.py::test_flatten[ParseResults with mixed types-input_list10-expected_output10] PASSED
 tests/test_util.py::test_flatten[Nested ParseResults-input_list11-expected_output11] PASSED
 tests/test_util.py::test_flatten[Empty ParseResults-input_list12-expected_output12] PASSED
+tests/test_util.py::test_super_deep_flatten PASSED
 tests/test_util.py::test_collapse_string_to_ranges[Empty string--True-] PASSED
 tests/test_util.py::test_collapse_string_to_ranges[Single character-a-True-a] PASSED
 tests/test_util.py::test_collapse_string_to_ranges[Two consecutive characters-ab-True-ab] PASSED
@@ -2077,6 +2380,16 @@ tests/test_util.py::test_lineno[Multi-line with trailing newline-12-line1\nline2
 tests/test_util.py::test_lineno[Location in middle of a tabbed string-7-a\tb\nc\td-2] PASSED
 tests/test_util.py::test_html_entities PASSED
 tests/test_util.py::test_make_compressed_re PASSED
+tests/test_util.py::test_make_compressed_re_iterables[iter-0] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[iter-1] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[iter-2] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[iter-4] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[<lambda>-0] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[<lambda>-1] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[<lambda>-2] PASSED
+tests/test_util.py::test_make_compressed_re_iterables[<lambda>-4] PASSED
+tests/test_util.py::test_make_compressed_re_invalid_iterables[words0] PASSED
+tests/test_util.py::test_make_compressed_re_invalid_iterables[words1] PASSED
 tests/test_util.py::test_make_compressed_re_bad_input PASSED
 tests/test_util.py::test_make_compressed_re_random PASSED
 examples/tiny/tests/test_tiny.py::test_parse_assign_read_write_in_main PASSED
@@ -2101,6 +2414,6 @@ examples/tiny/tests/test_tiny_ast_nodes.py::test_all_operations_arith_string_boo
 examples/tiny/tests/test_tiny_grammar.py::test_tiny_grammar PASSED
 examples/tiny/tests/test_tiny_grammar.py::test_tiny_grammar_factorial PASSED
 
-======== 2067 passed, 27 skipped ========
+======== 2380 passed, 27 skipped, 1 deselected ========
   py$(PYV): OK
   congratulations :)
