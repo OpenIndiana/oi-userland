@@ -1,0 +1,19 @@
+Use the non-namespaced Docbook XSL stylesheet for the manual pages.
+
+OpenIndiana ships the docbook xsl stylesheets under
+http://docbook.sourceforge.net/release/xsl/current/ only, there is no
+xsl-ns entry in the XML catalog, so the man page build would fail.
+The man page output itself is plain text, so the namespaced variant
+is not required.
+
+--- AppStream-1.2.3/docs/meson.build.orig
++++ AppStream-1.2.3/docs/meson.build
+@@ -9,7 +9,7 @@
+ 
+ if get_option('man')
+     # make manual pages
+-    manpages_xsl = 'http://docbook.sourceforge.net/release/xsl-ns/current/manpages/docbook.xsl'
++    manpages_xsl = 'http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl'
+     xsltproc = find_program('xsltproc')
+     if run_command([xsltproc, '--nonet', manpages_xsl],
+                     check: false).returncode() != 0

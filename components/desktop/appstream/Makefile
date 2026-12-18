@@ -19,7 +19,7 @@ USE_DEFAULT_TEST_TRANSFORMS = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			AppStream
-COMPONENT_VERSION=		1.1.2
+COMPONENT_VERSION=		1.2.3
 COMPONENT_SUMMARY=		Cross-distribution effort for enhancing the way we interact with the software repositories provided by distributions by standardizing software component metadata
 COMPONENT_PROJECT_URL=		https://www.freedesktop.org/wiki/Distributions/AppStream/
 COMPONENT_FMRI=			desktop/appstream
@@ -27,7 +27,7 @@ COMPONENT_CLASSIFICATION=	System/Packaging
 COMPONENT_SRC=			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=		$(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_URL=		https://www.freedesktop.org/software/appstream/releases/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH=		sha256:46b4257100e25a6468ceed7b3ab82441f47b119da3398d30aea6d7b91174b586
+COMPONENT_ARCHIVE_HASH=		sha256:8daa01a4d66c73f036aa92af9bf76abfe8408eaa76fcda6ca54fa8ef5b93ed17
 COMPONENT_LICENSE=		LGPL-2.1-only
 COMPONENT_LICENSE_FILE=		COPYING
 
@@ -44,9 +44,13 @@ COMPONENT_PRE_TEST_ACTION += ( ln -sf $(SOURCE_DIR)/tests/samples $(BUILD_DIR_$(
 CONFIGURE_OPTIONS += -Dsystemd=false
 # We have no libstemmer packaged
 CONFIGURE_OPTIONS += -Dstemming=false
+# The display size backend auto-selects Wayland on everything that is not
+# Windows or macOS, which needs the wayland-client headers.
+CONFIGURE_OPTIONS += -Ddisplay-detection=none
 
 # Manually added dependencies
 PYTHON_REQUIRED_PACKAGES += library/python/gi-docgen
+
 # Testing expects there is no Inkscape installed
 TEST_CONFLICTING_PACKAGES += image/editor/inkscape
 
@@ -57,4 +61,5 @@ REQUIRED_PACKAGES += library/libfyaml
 REQUIRED_PACKAGES += library/libxml2
 REQUIRED_PACKAGES += library/libxmlb
 REQUIRED_PACKAGES += system/library
+REQUIRED_PACKAGES += system/library/math
 REQUIRED_PACKAGES += web/curl
