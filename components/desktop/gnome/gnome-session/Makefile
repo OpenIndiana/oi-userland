@@ -31,6 +31,12 @@ COMPONENT_CLASSIFICATION=	Desktop (GNOME)/Sessions
 COMPONENT_LICENSE=	GPL-2.0-or-later
 COMPONENT_LICENSE_FILE=	COPYING
 
+# gnome.session and the display manager entry start GNOME Shell, so they
+# are in a package of their own: the session manager alone does not need
+# GNOME Shell (as Debian's gnome-session-bin and gnome-session).
+COMPONENT_FMRI.gnome-session-sessions =		$(COMPONENT_FMRI)/sessions
+COMPONENT_SUMMARY.gnome-session-sessions =	GNOME session entries for display managers
+
 # The upstream sources have no test suite.
 TEST_TARGET=		$(NO_TESTS)
 
