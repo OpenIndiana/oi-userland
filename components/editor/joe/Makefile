@@ -24,14 +24,14 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         joe
-COMPONENT_VERSION=      4.7
+COMPONENT_VERSION=      4.8
 COMPONENT_SUMMARY=		Joe's Own Editor - a full featured terminal-based screen editor
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=  https://joe-editor.sourceforge.net/
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_HASH= \
-	sha256:712b23a83a3757a93d2b4a76325b9dabba554c182b209d2675537c272867fcba
-COMPONENT_ARCHIVE_URL=  http://downloads.sourceforge.net/project/joe-editor/JOE%20sources/$(COMPONENT_NAME)-$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+	sha256:6995b28ee20dcdbbcb5a45a4c110642dc96d67748aea27450c74cdb4dd07cc20
+COMPONENT_ARCHIVE_URL=  https://downloads.sourceforge.net/project/joe-editor/JOE%20sources/$(COMPONENT_NAME)-$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         editor/joe
 COMPONENT_CLASSIFICATION=System/Text Tools
 COMPONENT_LICENSE=      GPLv2
@@ -39,12 +39,10 @@ COMPONENT_LICENSE_FILE= COPYING
 
 include $(WS_MAKE_RULES)/common.mk
 
-CFLAGS += -Wno-error=incompatible-pointer-types
-
 COMPONENT_PREP_ACTION += ( cd $(@D) && autoreconf -f )
 
 # Joe uses incorrect relative paths
-COMPONENT_PRE_CONFIGURE_ACTION = ($(CLONEY) $(SOURCE_DIR) $(@D))
+COMPONENT_PRE_CONFIGURE_ACTION = ( $(CLONEY) $(SOURCE_DIR) $(@D) )
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += library/ncurses
