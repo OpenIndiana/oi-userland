@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		PPI
-HUMAN_VERSION =			1.293
+HUMAN_VERSION =			1.294
 COMPONENT_SUMMARY =		Parse, Analyze and Manipulate Perl (without perl)
 COMPONENT_CPAN_AUTHOR =		MITHALDU
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:5cc12605a0ecb103a495b9633f0de76826952449a32be0aa52e023a016f79236
+	sha256:cf7f31aaf47888ec232c430816b7722e9f4d733f0154d1b85d66df90a533e9a6
 COMPONENT_LICENSE =		Artistic-1.0 OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -34,7 +34,7 @@ REQUIRED_PACKAGES.perl += library/perl-5/clone
 REQUIRED_PACKAGES.perl += library/perl-5/digest-md5
 REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
 REQUIRED_PACKAGES.perl += library/perl-5/file-path
-REQUIRED_PACKAGES.perl += library/perl-5/params-util
+REQUIRED_PACKAGES.perl += library/perl-5/params-someutil
 REQUIRED_PACKAGES.perl += library/perl-5/safe-isa
 REQUIRED_PACKAGES.perl += library/perl-5/scalar-list-utils
 REQUIRED_PACKAGES.perl += library/perl-5/task-weaken
