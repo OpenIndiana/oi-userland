@@ -16,7 +16,7 @@ include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		gnome-settings-daemon
 COMPONENT_VERSION=	2.32.1
-COMPONENT_REVISION=	0
+COMPONENT_REVISION=	1
 COMPONENT_PROJECT_URL=	http://www.gnome.org
 COMPONENT_SUMMARY=	The GNOME settings daemon
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -39,7 +39,7 @@ LDFLAGS += $(LDFLAGS.$(BITS))
 COMPONENT_PREP_ACTION =        ( cd $(@D) && \
                                         aclocal -I. -I /usr/share/gettext/m4 && \
                                         autoheader && \
-                                        libtoolize --automake --copy --force && \
+                                        $(ENV) PATH="$(PATH)" libtoolize --automake --copy --force && \
                                         automake -a -f -c &&\
                                         autoconf )
 
@@ -58,6 +58,9 @@ CONFIGURE_OPTIONS+=	--disable-aboutme
 CONFIGURE_OPTIONS+=	--disable-pulse
 CONFIGURE_OPTIONS+=	--disable-gstreamer
 CONFIGURE_OPTIONS+=	--disable-cups
+# configure builds the date and time mechanism only if polkit is installed;
+# the package has never delivered it, so do not pick it up from the build host
+CONFIGURE_OPTIONS+=	--disable-polkit
 
 CONFIGURE_OPTIONS+=	--enable-debug
 CONFIGURE_OPTIONS+=	--disable-silent-rules

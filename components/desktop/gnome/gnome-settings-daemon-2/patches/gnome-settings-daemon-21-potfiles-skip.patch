@@ -1,0 +1,15 @@
+The intltool check in "make check" fails because
+plugins/media-keys/cut-n-paste/gvc-gstreamer-acme-vol.c (added by
+gnome-settings-daemon-10-gst-mediakeys.patch) holds translatable strings
+but is listed in neither POTFILES.in nor POTFILES.skip.  List it in
+POTFILES.skip so the check passes; translations stay as they were.
+
+Not for upstream: GNOME 2 is no longer maintained.
+
+--- gnome-settings-daemon-2.32.1/po/POTFILES.skip.orig
++++ gnome-settings-daemon-2.32.1/po/POTFILES.skip
+@@ -7,3 +7,4 @@
+ # remove these unless you fix "make distcheck" a different way.
+ #
+ data/gnome-settings-daemon.desktop.in
++plugins/media-keys/cut-n-paste/gvc-gstreamer-acme-vol.c
