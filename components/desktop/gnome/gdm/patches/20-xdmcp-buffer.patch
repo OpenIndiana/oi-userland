@@ -1,0 +1,29 @@
+Allocate the XDMCP packet buffer when the XDMCP display factory is
+created; the reply functions write into it and crashed on a NULL pointer.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0029-xdmcp-buffer.patch
+Not for upstream: XDMCP is gone in gdm 50.
+
+--- gdm-45.0.1/daemon/gdm-xdmcp-display-factory.c.orig
++++ gdm-45.0.1/daemon/gdm-xdmcp-display-factory.c
+@@ -3413,6 +3413,11 @@
+ 
+         factory->session_serial = g_random_int ();
+ 
++        factory->buf.data = g_malloc0 (XDM_MAX_MSGLEN);
++        factory->buf.size = XDM_MAX_MSGLEN;
++        factory->buf.pointer = 0;
++        factory->buf.count = 0;
++
+         /* Fetch and store local hostname in XDMCP friendly format */
+         hostbuf[1023] = '\0';
+         if G_UNLIKELY (gethostname (hostbuf, 1023) != 0) {
+@@ -3458,6 +3463,7 @@
+         g_free (factory->hostname);
+         g_free (factory->multicast_address);
+         g_free (factory->willing_script);
++        g_free (factory->buf.data);
+ 
+         /* FIXME: Free servhost */
+ 

@@ -1,0 +1,48 @@
+Remove a finished or failed display from the display store at once
+instead of in an idle callback, so that the check right after it creates
+a new login screen.  With logind a seat signal starts that check again
+later; with ConsoleKit nothing does, and no login screen came back after
+logout.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0024-31652337.patch
+Not for upstream (only without logind).
+
+--- gdm-45.0.1/daemon/gdm-local-display-factory.c.orig
++++ gdm-45.0.1/daemon/gdm-local-display-factory.c
+@@ -530,7 +530,7 @@
+         char            *session_id = NULL;
+         gboolean         is_initial = TRUE;
+         gboolean         is_local = TRUE;
+-
++	GdmDisplayStore *store;
+ 
+         if (!factory->is_started)
+                 return;
+@@ -538,6 +538,8 @@
+         num = -1;
+         gdm_display_get_x11_display_number (display, &num, NULL);
+ 
++	store = gdm_display_factory_get_display_store (GDM_DISPLAY_FACTORY (factory));
++
+         g_object_get (display,
+                       "seat-id", &seat_id,
+                       "is-initial", &is_initial,
+@@ -561,7 +563,7 @@
+                 if (num != -1) {
+                         g_hash_table_remove (factory->used_display_numbers, GUINT_TO_POINTER (num));
+                 }
+-                gdm_display_factory_queue_purge_displays (GDM_DISPLAY_FACTORY (factory));
++                gdm_display_store_remove (store, display);
+ 
+                 /* if this is a local display, ensure that we get a login
+                  * screen when the user logs out.
+@@ -580,7 +582,7 @@
+         case GDM_DISPLAY_FAILED:
+                 /* leave the display number in factory->used_display_numbers
+                    so that it doesn't get reused */
+-                gdm_display_factory_queue_purge_displays (GDM_DISPLAY_FACTORY (factory));
++                gdm_display_store_remove (store, display);
+ 
+                 /* Create a new equivalent display if it was static */
+                 if (is_local) {

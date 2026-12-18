@@ -1,0 +1,71 @@
+patches/08 applies /etc/logindevperm only when the display device is
+/dev/vt/N or /dev/console.  On a console without VTs (the SPARC OBP
+console) the greeter has neither, so the gdm user did not get /dev/dri/*,
+and gnome-shell fell back to software rendering.  Use the VT if there is
+one, else /dev/console, for every local display.
+
+OpenIndiana only; not for upstream.
+
+--- gdm-45.0.1/daemon/gdm-session-worker.c.orig
++++ gdm-45.0.1/daemon/gdm-session-worker.c
+@@ -2268,21 +2268,29 @@
+ }
+ 
+ #ifdef HAVE_LOGINDEVPERM
++/*
++ * The console for logindevperm(5): the display's VT, or /dev/console for a
++ * local display without one (no VT support, e.g. the SPARC OBP console).
++ */
++static const char *
++devperm_console (const char *display_device)
++{
++        if (display_device != NULL &&
++            strncmp (display_device, "/dev/vt/", strlen ("/dev/vt/")) == 0)
++                return display_device;
++        return "/dev/console";
++}
++
+ static void                     
+ gdm_session_worker_grant_console_permissions (
+         GdmSessionWorker  *worker,
+         struct passwd *passwd_entry)
+ {
+         const char *username =  worker->username;
+-        const char *display_device = worker->display_device;
++        const char *display_device = devperm_console (worker->display_device);
+ 
+-        /* 
+-         * Only do logindevperm processing if /dev/console or
+-         * a device associated with a VT
+-         */
+-        if (display_device != NULL &&
+-            (strncmp (display_device, "/dev/vt/", strlen ("/dev/vt/")) == 0 ||
+-             strcmp  (display_device, "/dev/console") == 0)) {
++        /* Only do logindevperm processing for a local display */
++        if (worker->display_is_local) {
+                 g_debug ("Logindevperm login for user %s, device %s",
+                          username, display_device);
+                 if (di_devperm_login (display_device,
+@@ -2303,17 +2311,14 @@
+         GdmSessionWorker  *worker)
+ {
+         const char *username =  worker->username;
+-        const char *display_device = worker->display_device;
++        const char *display_device = devperm_console (worker->display_device);
+ 
+         /*
+-         * Only do logindevperm processing if /dev/console or a device
+-         * associated with a VT.  Do this after processing the PostSession
+-         * script so that permissions for devices are not returned to root
+-         * before running the script.
++         * Only do logindevperm processing for a local display.  Do this
++         * after processing the PostSession script so that permissions for
++         * devices are not returned to root before running the script.
+          */
+-        if (display_device != NULL &&
+-            (strncmp (display_device, "/dev/vt/", strlen ("/dev/vt/")) == 0 ||
+-             strcmp  (display_device, "/dev/console") == 0)) {
++        if (worker->display_is_local) {
+                 g_debug ("di_devperm_logout for user %s, device %s",
+                          username, display_device);
+                 if (di_devperm_logout (display_device) == -1) {
