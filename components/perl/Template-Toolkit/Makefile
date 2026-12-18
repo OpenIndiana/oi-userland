@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Template-Toolkit
-HUMAN_VERSION =			3.106
+HUMAN_VERSION =			3.107
 COMPONENT_SUMMARY =		comprehensive template processing system
-COMPONENT_CPAN_AUTHOR =		TODDR
+COMPONENT_CPAN_AUTHOR =		ATOOMIC
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:c7474050be80201f1fb55f0a569b9c0ab6c1c3f0cebbd7e601bda9b4046eec85
+	sha256:bf6fd21c013965fcbd855dfeb2534b074eb75e44e0bb1a17fff79c7b382775f0
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
