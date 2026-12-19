@@ -1,0 +1,17 @@
+# The configure declaration check for wcwidth does not include
+# <wchar.h>, so HAVE_DECL_WCWIDTH is 0 on illumos even though
+# <wchar.h> declares wcwidth.  Under -std=gnu23 the local
+# "int wcwidth();" becomes "int wcwidth(void)" and conflicts with
+# the <wchar.h> declaration.  Only emit the local declaration
+# when <wchar.h> is not providing wcwidth.
+--- abook-0.6.2/mbswidth.c.orig
++++ abook-0.6.2/mbswidth.c
+@@ -62,7 +62,7 @@
+ #ifndef HAVE_DECL_WCWIDTH
+ #	warn "this configure-time declaration test was not run"
+ #endif
+-#if !HAVE_DECL_WCWIDTH
++#if !HAVE_DECL_WCWIDTH && !HAVE_WCHAR_H
+ int wcwidth ();
+ #endif
+ 

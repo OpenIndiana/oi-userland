@@ -26,21 +26,24 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		abook
-COMPONENT_VERSION=	0.6.1
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	0.6.2
+COMPONENT_SUMMARY=	abook addressbook program
 COMPONENT_PROJECT_URL=	https://abook.sourceforge.net/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:f0a90df8694fb34685ecdd45d97db28b88046c15c95e7b0700596028bd8bc0f9
+COMPONENT_ARCHIVE_HASH=	sha256:2d6bde2d2d03523f164f930e4fdec6025f3a94abe48a43706f543880a1a21ebe
 COMPONENT_ARCHIVE_URL=	https://abook.sourceforge.net/devel/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		mail/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=	Applications/Internet
-COMPONENT_SUMMARY=	abook addressbook program
-COMPONENT_LICENSE=	GPLv2
+COMPONENT_LICENSE=	GPLv3
 COMPONENT_LICENSE_FILE=	COPYING
 
 TEST= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
+
+# The 0.6.2 upstream tarball is flat (no top-level directory); relocate the
+# unpacked tree to $(COMPONENT_SRC) so SOURCE_DIR is correct.
+UNPACK_ARGS=	-r $(COMPONENT_SRC)
 
 CPPFLAGS += -I/usr/include/ncurses
 CONFIGURE_ENV += CPPFLAGS="$(CPPFLAGS) -fgnu89-inline"

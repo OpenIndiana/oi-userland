@@ -1,0 +1,16 @@
+database.c calls isalnum() in compact_string() but never includes
+<ctype.h>.  Under C23 (-std=gnu23) implicit function declarations
+are a hard error, so the build stops with an implicit-declaration
+error.  Include <ctype.h>; the sibling sources already do (edit.c
+puts it just before <assert.h>).
+
+--- abook-0.6.2/database.c.orig
++++ abook-0.6.2/database.c
+@@ -11,6 +11,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
++#include <ctype.h>
+ #include <assert.h>
+ #ifdef HAVE_CONFIG_H
+ #	include "config.h"
