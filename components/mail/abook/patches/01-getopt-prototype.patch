@@ -1,0 +1,17 @@
+The bundled getopt.h declares the non-GNU-libc fallback with the
+old-style 'extern int getopt();'.  Under C23 (-std=gnu23) this
+means getopt(void), which conflicts with the real prototype in
+stdlib.h.  Give it the actual prototype (matches the GNU-libc
+branch above and the definition in getopt.c).
+
+--- abook-0.6.2/getopt.h.orig
++++ abook-0.6.2/getopt.h
+@@ -106,7 +106,7 @@
+    errors, only prototype getopt for the GNU C library.  */
+ 	extern int getopt(int argc, char *const *argv, const char *shortopts);
+ #else				/* not __GNU_LIBRARY__ */
+-	extern int getopt();
++	extern int getopt(int argc, char *const *argv, const char *shortopts);
+ #endif				/* __GNU_LIBRARY__ */
+ 	extern int getopt_long(int argc, char *const *argv, const char *shortopts,
+ 			       const struct option *longopts, int *longind);

@@ -1,0 +1,19 @@
+#
+#
+# illumos/abook bundles an old K&R getopt implementation.  With
+# -std=gnu23 the K&R declaration "char *getenv();" means
+# getenv(void), but getopt() calls getenv("POSIXLY_CORRECT") and
+# getenv(var) with an argument.  Give it the real prototype.
+#
+
+--- abook-0.6.2/getopt.c.orig
++++ abook-0.6.2/getopt.c
+@@ -211,7 +211,7 @@
+ /* Avoid depending on library functions or files
+    whose names are inconsistent.  */
+ 
+-char *getenv();
++char *getenv(const char *);
+ 
+ static char *
+      my_index(str, chr)
