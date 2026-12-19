@@ -1,0 +1,78 @@
+OpenIndiana only: GLib on illumos watches files through its FAM module
+(gamin), see 10-fam-monitor.patch.  gamin sets up a watch asynchronously,
+reports a child's change on the parent directory and has no move events,
+and the indexer does not get an event for a symlink created in a
+monitored directory.  So the monitor and file notifier unit tests, and
+the tests of test_miner_basic that move files or add a symlink, which
+expect inotify/kqueue events, fail.  Do not run them on illumos.
+
+--- localsearch-3.12.0/tests/indexer/meson.build.orig
++++ localsearch-3.12.0/tests/indexer/meson.build
+@@ -8,6 +8,12 @@
+     'monitor-glib',
+ ]
+ 
++# These expect inotify/kqueue events; GLib's FAM monitor on illumos reports
++# differently (see the 10-fam-monitor patch)
++if host_machine.system() == 'sunos'
++    libtracker_miner_slow_tests = []
++endif
++
+ libtracker_miner_test_c_args = [
+   '-DLIBEXEC_PATH="@0@/@1@"'.format(get_option('prefix'), get_option('libexecdir')),
+   '-DTEST',
+--- localsearch-3.12.0/tests/functional-tests/test_miner_basic.py.orig
++++ localsearch-3.12.0/tests/functional-tests/test_miner_basic.py
+@@ -30,6 +30,7 @@
+ import logging
+ import os
+ import shutil
++import sys
+ import time
+ import unittest as ut
+ 
+@@ -279,6 +280,8 @@
+             shutil.move(dest, source)
+         self.assertEqual(3, self.tracker.count_instances("nfo:TextDocument"))
+ 
++    @ut.skipIf(sys.platform.startswith("sunos"),
++               "GLib's FAM monitor on illumos has no move events")
+     def test_07_move_from_monitored_to_monitored(self):
+         """
+         Move a file between monitored directories
+@@ -507,6 +510,8 @@
+         unpacked_result = [r[0] for r in result]
+         self.assertIn(self.uri("test-monitored/file1.txt"), unpacked_result)
+ 
++    @ut.skipIf(sys.platform.startswith("sunos"),
++               "GLib's FAM monitor on illumos does not report the new symlink")
+     def test_15_monitor_nofollow_symlinks(self):
+         """
+         Insert a file triggering parent to be hidden
+@@ -536,6 +541,8 @@
+         result = self.tracker.query(query)
+         self.assertEqual(result[0][0], "false")
+ 
++    @ut.skipIf(sys.platform.startswith("sunos"),
++               "GLib's FAM monitor on illumos has no move events")
+     def test_16_folder_update_offline(self):
+         """
+         Check that updating a folder deletes the old nfo:Folder
+@@ -598,6 +605,8 @@
+         self.assertResourceMissing(document_uri)
+         self.assertResourceExists(dest_uri)
+ 
++    @ut.skipIf(sys.platform.startswith("sunos"),
++               "GLib's FAM monitor on illumos has no move events")
+     def test_17_move_and_replace(self):
+         """
+         Move a file on top of another, and have another file replace the first
+@@ -652,6 +661,8 @@
+         self.assertEqual(dest_urn, source_urn)
+         self.assertNotEqual(new_source_urn, source_urn)
+ 
++    @ut.skipIf(sys.platform.startswith("sunos"),
++               "GLib's FAM monitor on illumos has no move events")
+     def test_19_move_and_replace_from_hidden(self):
+         """
+         Create a hidden file, and make it visible. Then repeat.

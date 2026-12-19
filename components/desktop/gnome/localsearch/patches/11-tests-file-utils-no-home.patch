@@ -1,0 +1,27 @@
+The free space tests ask for the file system of /home, which is an autofs
+mount point on illumos: statvfs() there reports 0 blocks, and the
+percentage function divides 0 by 0.  Use the temporary directory, which is
+on a real file system everywhere.
+
+Upstream: https://gitlab.gnome.org/GNOME/localsearch/-/issues/480
+
+--- localsearch-3.12.0/tests/common/tracker-file-utils-test.c.orig
++++ localsearch-3.12.0/tests/common/tracker-file-utils-test.c
+@@ -346,7 +346,7 @@
+ {
+         guint64 space;
+ 
+-        space = tracker_file_system_get_remaining_space ("/home");
++        space = tracker_file_system_get_remaining_space (g_get_tmp_dir ());
+         g_assert_cmpint (space, >, 0);
+ 
+         // This is a critical (aborts the process)
+@@ -358,7 +358,7 @@
+ {
+         gdouble space;
+ 
+-        space = tracker_file_system_get_remaining_space_percentage ("/home");
++        space = tracker_file_system_get_remaining_space_percentage (g_get_tmp_dir ());
+         g_assert_cmpfloat (space, >=, 0);
+         g_assert_cmpfloat (space, <=, 100);
+ 

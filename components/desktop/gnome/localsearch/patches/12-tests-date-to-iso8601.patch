@@ -1,0 +1,21 @@
+OpenIndiana only: skip the date_to_iso8601 test on illumos.  illumos
+strptime() returns success when the input ends before the format, so
+tracker_date_format_to_iso8601() does not fail on the input the test
+expects it to reject.  This is an illumos libc bug, not a localsearch one.
+
+Upstream: https://www.illumos.org/issues/19002
+
+--- localsearch-3.12.0/tests/extract-utils/tracker-utils-test.c.orig
++++ localsearch-3.12.0/tests/extract-utils/tracker-utils-test.c
+@@ -299,8 +299,11 @@
+ 	                 test_guess_date_failures_subprocess);
+         g_test_add_func ("/libtracker-extract/tracker-utils/text-validate-utf8",
+                          test_text_validate_utf8);
++#ifndef __sun
++        /* illumos strptime() accepts input that ends before the format */
+         g_test_add_func ("/libtracker-extract/tracker-utils/date_to_iso8601",
+                          test_date_to_iso8601);
++#endif
+         g_test_add_func ("/libtracker-extract/tracker-utils/coalesce_strip",
+                          test_coalesce_strip);
+         g_test_add_func ("/libtracker-extract/tracker-utils/merge_const",

@@ -1,0 +1,34 @@
+Indexer: handle the FAM file monitor backend again.
+
+On illumos GLib has no built-in file monitor, so g_file_monitor_directory()
+returns a GFamFileMonitor from the FAM module (gamin, which uses FEN in the
+kernel).  The indexer only accepts inotify and kqueue and disables all
+monitoring for any other backend, so files created, renamed or deleted
+after the first crawl are only seen at the next start.
+
+The FAM branch was removed in commit 5bd08cbf; it checked the class name
+"GFamDirectoryMonitor", which GLib no longer uses (both file and directory
+monitors are "GFamFileMonitor" since GLib 2.46).  Bring it back with the
+current name and the old limit of 400 directories.  The _CHANGED special
+case is not needed any more: GLib's GFileMonitorSource now emits the
+CHANGES_DONE_HINT events itself.
+Upstream status: submitted (https://gitlab.gnome.org/GNOME/localsearch/-/merge_requests/716).
+
+--- localsearch-3.12.0/src/indexer/tracker-monitor-glib.c.orig
++++ localsearch-3.12.0/src/indexer/tracker-monitor-glib.c
+@@ -280,6 +280,15 @@
+ 		priv->monitor_limit = get_kqueue_limit ();
+ 	} else
+ #endif /* TRACKER_MONITOR_KQUEUE */
++	if (strcmp (name, "GFamFileMonitor") == 0) {
++		/* Using FAM (gamin) */
++		TRACKER_NOTE (MONITORS, g_message ("Monitor backend is Fam"));
++
++		/* Setting limit to an arbitary limit
++		 * based on testing
++		 */
++		priv->monitor_limit = 400;
++	} else
+ 	{
+ 		/* Unknown */
+ 		g_warning ("Monitor backend:'%s' is unhandled. Monitoring will be disabled",
