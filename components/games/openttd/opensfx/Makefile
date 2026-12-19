@@ -12,30 +12,49 @@
 # Copyright 2016 Jim Klimov <jimklimov@gmail.com>
 #
 
+BUILD_STYLE=	justmake
+BUILD_BITS=	NO_ARCH
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		opensfx
-COMPONENT_VERSION=	0.2.3
-COMPONENT_PROJECT_URL=	http://dev.openttdcoop.org/projects/$(COMPONENT_NAME)
+COMPONENT_VERSION=	1.0.3
+COMPONENT_PROJECT_URL=	https://github.com/OpenTTD/OpenSFX
 COMPONENT_FMRI=		games/openttd/$(COMPONENT_NAME)
-COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
-COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-all.zip
+COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)-source
+COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_HASH=	\
-	sha256:6831b651b3dc8b494026f7277989a1d757961b67c17b75d3c2e097451f75af02
-#COMPONENT_ARCHIVE_URL=	https://binaries.openttd.org/extra/$(COMPONENT_NAME)/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_URL=	https://proxy.binaries.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+	sha256:43cacb3ca2d86e5729d19c7fcf2533e1bb9c9a32a39f515cf6cbe665ec32635c
+COMPONENT_ARCHIVE_URL=	https://cdn.openttd.org/$(COMPONENT_NAME)-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_LICENSE=	CC-BY-SA-3.0 AND (GPL-2.0-or-later OR CDDL-1.1)
+COMPONENT_LICENSE_FILE=	docs/license.txt
 COMPONENT_SUMMARY=	Opensource sound set for OpenTTD
-COMPONENT_CLASSIFICATION="Applications/Games"
+COMPONENT_CLASSIFICATION=	Applications/Games
 
-CONFIGURE_DEFAULT_DIRS=no
-CONFIGURE_PREFIX=/usr
+TEST_TARGET=	$(NO_TESTS)
+include $(WS_MAKE_RULES)/common.mk
 
-include $(WS_TOP)/make-rules/prep.mk
-include $(WS_TOP)/make-rules/ips.mk
+# The build removes files in the tree; work on a copy.
+CLONEY_ARGS=	CLONEY_MODE="copy"
 
-OPENTTD_SHARE_DIR=$(CONFIGURE_PREFIX)/share/openttd
-PKG_OPTIONS +=	-D OPENTTD_SHARE_DIR="$(OPENTTD_SHARE_DIR)"
-PKG_OPTIONS +=	-D COMPONENT_SRC="$(COMPONENT_SRC)"
+# scripts/translations.sh uses grep -a, which only GNU grep knows.
+PATH=	$(PATH.gnu)
 
-build: prep
-install: build
+# The source archive also carries a pre-generated opensfx.obs; remove it so
+# the base set description is generated from the sources.
+COMPONENT_PRE_BUILD_ACTION += $(RM) $(@D)/opensfx.obs ;
+
+# The upstream build encodes src/wav/ into opensfx.cat with catcodec,
+# generates opensfx.obs and collects the base set in $(BASESET)/;
+# OpenTTD finds base sets in its global data directory.
+BASESET=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
+OPENTTD_BASESET_DIR=	$(PROTOUSRSHAREDIR)/openttd/baseset/$(BASESET)
+COMPONENT_INSTALL_ACTION = \
+	$(MKDIR) $(OPENTTD_BASESET_DIR) ; \
+	$(CP) $(@D)/$(BASESET)/* $(OPENTTD_BASESET_DIR)
+
+# Build tools
+REQUIRED_PACKAGES += file/gnu-coreutils
+REQUIRED_PACKAGES += games/openttd/catcodec
+REQUIRED_PACKAGES += shell/bash
+
+# Auto-generated dependencies
