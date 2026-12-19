@@ -19,10 +19,10 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		zodb
-HUMAN_VERSION =			6.5
+HUMAN_VERSION =			6.5.1
 COMPONENT_SUMMARY =		ZODB, a Python object-oriented database
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:38866d1166ba00e78cbb041f6887c962c2f1f07bbfed4b9ca6f341608db0495f
+	sha256:8831bb01408d935b8429fb66728e57031efde5b919b1e7defa6a9e62c3ac60db
 COMPONENT_LICENSE =		ZPL-2.1
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 
