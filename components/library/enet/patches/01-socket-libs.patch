@@ -1,0 +1,22 @@
+Look for the socket functions in libsocket and libnsl.
+
+On illumos and Solaris socket(), getaddrinfo() and gethostbyname_r() are
+in libsocket and libnsl, not in libc. configure checked them with
+AC_CHECK_FUNC alone, so it found none of them, built the fallback code and
+left libenet.so without its socket libraries (undefined symbols at link
+time of every user).
+
+Not submitted upstream yet.
+
+--- enet-1.3.18/configure.ac.orig
++++ enet-1.3.18/configure.ac
+@@ -7,6 +7,9 @@
+ AC_PROG_CC
+ AC_PROG_LIBTOOL
+ 
++AC_SEARCH_LIBS([socket], [socket])
++AC_SEARCH_LIBS([gethostbyname], [nsl])
++
+ AC_CHECK_FUNC(getaddrinfo, [AC_DEFINE(HAS_GETADDRINFO)])
+ AC_CHECK_FUNC(getnameinfo, [AC_DEFINE(HAS_GETNAMEINFO)])
+ AC_CHECK_FUNC(gethostbyaddr_r, [AC_DEFINE(HAS_GETHOSTBYADDR_R)])
