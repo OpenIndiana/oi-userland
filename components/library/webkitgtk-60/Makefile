@@ -20,18 +20,18 @@ USE_PARALLEL_BUILD = yes
 BUILD_STYLE=		cmake
 include ../../../make-rules/shared-macros.mk
 
-COMPONENT_NAME=		webkitgtk-60
-COMPONENT_VERSION=	2.54.4
-COMPONENT_SUMMARY=	Web content engine library for GTK+
-COMPONENT_SRC=		webkitgtk-$(COMPONENT_VERSION)
-COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:de57254e61b024d60f2a17455c7bcee50722a118f2b623afa0ad42ad1d2c0b6d
-COMPONENT_ARCHIVE_URL=	https://webkitgtk.org/releases/$(COMPONENT_ARCHIVE)
-COMPONENT_PROJECT_URL=	https://webkitgtk.org
-COMPONENT_FMRI=		library/desktop/webkitgtk2-60
-COMPONENT_CLASSIFICATION= System/Libraries
-COMPONENT_LICENSE=	BSD,LGPLv2,CCASA3.0
-COMPONENT_LICENSE_FILE=	webkitgtk.license
+COMPONENT_NAME=         webkitgtk-60
+COMPONENT_VERSION=      2.54.5
+COMPONENT_SUMMARY=      Web content engine library for GTK+
+COMPONENT_SRC=          webkitgtk-$(COMPONENT_VERSION)
+COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
+COMPONENT_ARCHIVE_HASH= sha256:006a84c92c71a7f168d4dce7db8b3cbe7bd92fe6cb5c87565cdbfd56aedbd7b1
+COMPONENT_ARCHIVE_URL=  https://webkitgtk.org/releases/$(COMPONENT_ARCHIVE)
+COMPONENT_PROJECT_URL=  https://webkitgtk.org
+COMPONENT_FMRI=         library/desktop/webkitgtk2-60
+COMPONENT_CLASSIFICATION=System/Libraries
+COMPONENT_LICENSE=      BSD,LGPLv2,CCASA3.0
+COMPONENT_LICENSE_FILE= webkitgtk.license
 
 TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
