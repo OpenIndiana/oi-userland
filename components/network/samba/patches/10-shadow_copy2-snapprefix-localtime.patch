@@ -1,0 +1,27 @@
+# With shadow:snapprefix the snapshot list holds the GMT label of each snapshot,
+# but with shadow:localtime = yes it was searched with the local time: opening a
+# previous version returned a snapshot one UTC offset later, or none at all.
+# Upstream: https://bugzilla.samba.org/show_bug.cgi?id=15385
+
+--- samba-4.25.3.orig/source3/modules/vfs_shadow_copy2.c
++++ samba-4.25.3/source3/modules/vfs_shadow_copy2.c
+@@ -291,6 +291,19 @@
+ 		}
+ 
+ 		if (priv->snaps->regex != NULL) {
++			/*
++			 * The snaplist entries hold the GMT label of each
++			 * snapshot: shadow_copy2_snapshot_to_gmt() has already
++			 * applied shadow:localtime while parsing the name.
++			 * Search them by GMT time, otherwise with
++			 * shadow:localtime = yes the lookup is off by the UTC
++			 * offset and finds a later snapshot or none at all.
++			 */
++			if (gmtime_r(&snapshot, &snap_tm) == 0) {
++				DEBUG(10, ("gmtime_r failed\n"));
++				return -1;
++			}
++
+ 			snaptime_len = shadow_copy2_saved_snapname(priv,
+ 						&snap_tm, snaptime_string, len);
+ 			if (snaptime_len >= 0)
