@@ -1,0 +1,73 @@
+Build the bundled FCollada on illumos: no finite() in <math.h> and no
+d_type in struct dirent.  The fix is a patch for FCollada that build.sh
+applies after unpacking, like nvtt's patches.
+
+Not submitted upstream yet.
+--- 0ad-0.28.0/libraries/source/fcollada/build.sh.orig
++++ 0ad-0.28.0/libraries/source/fcollada/build.sh
+@@ -60,6 +60,9 @@
+ rm -Rf fcollada-${PV}
+ "${TAR}" xf fcollada-${PV}.tar.xz
+ 
++# patch
++patch -d fcollada-${PV} -p1 <patches/0001-Fix-build-on-illumos.patch
++
+ # build
+ (
+ 	cd fcollada-${PV}
+--- /dev/null
++++ 0ad-0.28.0/libraries/source/fcollada/patches/0001-Fix-build-on-illumos.patch
+@@ -0,0 +1,53 @@
++Build on illumos:
++- FMath.h (source and installed copy): there is no finite() in <math.h>;
++  use std::isfinite().
++- FUPluginManager.cpp: struct dirent has no d_type; skip sub-folders
++  with stat() where DT_DIR is not defined.
++
++--- a/include/FMath/FMath.h
+++++ b/include/FMath/FMath.h
++@@ -107,6 +107,8 @@
++ 	inline int IsNotANumber(float f) { return _isnan(f); }
++ #elif defined(__PPU__) || defined(__APPLE__)
++ 	inline int IsNotANumber(float f) { return !isfinite(f); }
+++#elif defined(__sun)
+++	inline int IsNotANumber(float f) { return !std::isfinite(f); }
++ #else // Linux
++ 	inline int IsNotANumber(float f) { return !finite(f); }
++ #endif
++--- a/src/FCollada/FMath/FMath.h
+++++ b/src/FCollada/FMath/FMath.h
++@@ -107,6 +107,8 @@
++ 	inline int IsNotANumber(float f) { return _isnan(f); }
++ #elif defined(__PPU__) || defined(__APPLE__)
++ 	inline int IsNotANumber(float f) { return !isfinite(f); }
+++#elif defined(__sun)
+++	inline int IsNotANumber(float f) { return !std::isfinite(f); }
++ #else // Linux
++ 	inline int IsNotANumber(float f) { return !finite(f); }
++ #endif
++--- a/src/FCollada/FUtils/FUPluginManager.cpp
+++++ b/src/FCollada/FUtils/FUPluginManager.cpp
++@@ -27,6 +27,7 @@
++ #elif defined(__APPLE__) || defined(LINUX)
++ 	#include <dlfcn.h>
++ 	#include <dirent.h>
+++	#include <sys/stat.h>
++ #endif //WIN32
++ 
++ //
++@@ -139,7 +140,13 @@
++ 		dirent* directoryEntry;
++ 		while ((directoryEntry = readdir(directory)) != NULL)
++ 		{
+++#ifdef DT_DIR
++ 			if (directoryEntry->d_type == DT_DIR) continue; // skip sub-folders.
+++#else // no d_type (e.g. illumos): ask stat()
+++			struct stat entryStat;
+++			fm::string entryPath = TO_STRING(pluginFolderName) + (const char*) directoryEntry->d_name;
+++			if (stat(entryPath.c_str(), &entryStat) == 0 && S_ISDIR(entryStat.st_mode)) continue; // skip sub-folders.
+++#endif
++ 			if (strstr((const char*) directoryEntry->d_name, s_filter.c_str()) != NULL)
++ 			{
++ 				// We have a match.
++Only in fcollada-28209/src: output

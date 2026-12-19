@@ -1,0 +1,440 @@
+Add an illumos (OS_SOLARIS) system-dependent layer to the engine:
+- lib/sysdep/os/solaris: executable path from /proc/self/path/a.out, CPU
+  count from sysconf(), execinfo backtraces, no directory watching (as on
+  the BSDs);
+- posix_memalign exists on illumos; ask it for at least one byte, as it
+  may return NULL for size 0 (allowed by POSIX, done by illumos), which
+  the callers take for "out of memory";
+- enable the mocks and the sysdep tests for OS_SOLARIS, and skip the
+  module hotload test as on the BSDs.
+
+Not submitted upstream yet.
+
+--- /dev/null
++++ 0ad-0.28.0/source/lib/sysdep/os/solaris/dir_watch.cpp
+@@ -0,0 +1,36 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++#include "lib/sysdep/dir_watch.h"
++
++// stub implementations
++
++Status dir_watch_Add(const OsPath&, PDirWatch&)
++{
++	return INFO::OK;
++}
++
++Status dir_watch_Poll(DirWatchNotifications&)
++{
++	return INFO::OK;
++}
+--- /dev/null
++++ 0ad-0.28.0/source/lib/sysdep/os/solaris/scpu.cpp
+@@ -0,0 +1,120 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++
++#include "lib/sysdep/os_cpu.h"
++
++#include "lib/bits.h"
++#include "lib/config2.h"
++#include "lib/debug.h"
++
++#include <unistd.h>
++
++#if CONFIG2_VALGRIND
++# include "valgrind.h"
++#endif
++
++size_t os_cpu_NumProcessors()
++{
++	static size_t numProcessors;
++
++	if(numProcessors == 0)
++	{
++#if CONFIG2_VALGRIND
++		// Valgrind reports the number of real CPUs, but only emulates a single CPU.
++		if (RUNNING_ON_VALGRIND)
++			numProcessors = 1;
++		else
++#endif
++		{
++			long res = sysconf(_SC_NPROCESSORS_CONF);
++			ENSURE(res != -1);
++			numProcessors = (size_t)res;
++		}
++	}
++
++	return numProcessors;
++}
++
++
++uintptr_t os_cpu_ProcessorMask()
++{
++	static uintptr_t processorMask;
++
++	if(!processorMask)
++		processorMask = bit_mask<uintptr_t>(os_cpu_NumProcessors());
++
++	return processorMask;
++}
++
++
++size_t os_cpu_PageSize()
++{
++	static size_t pageSize;
++
++	if(!pageSize)
++		pageSize = (size_t)sysconf(_SC_PAGESIZE);
++
++	return pageSize;
++}
++
++
++size_t os_cpu_LargePageSize()
++{
++	// assume they're unsupported.
++	return 0;
++}
++
++
++size_t os_cpu_QueryMemorySize()
++{
++	const uint64_t memorySize = (uint64_t)sysconf(_SC_PHYS_PAGES) * os_cpu_PageSize();
++	return size_t(memorySize / MiB);
++}
++
++
++size_t os_cpu_MemoryAvailable()
++{
++	const uint64_t memoryAvailableBytes = (uint64_t)sysconf(_SC_AVPHYS_PAGES) * os_cpu_PageSize();
++	return size_t(memoryAvailableBytes / MiB);
++}
++
++
++uintptr_t os_cpu_SetThreadAffinityMask(uintptr_t /*processorMask*/)
++{
++	// not yet implemented
++	return os_cpu_ProcessorMask();
++}
++
++
++Status os_cpu_CallByEachCPU(OsCpuCallback cb, uintptr_t cbData)
++{
++	for(size_t processor = 0; processor < os_cpu_NumProcessors(); processor++)
++	{
++		const uintptr_t processorMask = uintptr_t(1) << processor;
++		os_cpu_SetThreadAffinityMask(processorMask);
++		cb(processor, cbData);
++	}
++
++	return INFO::OK;
++}
+--- /dev/null
++++ 0ad-0.28.0/source/lib/sysdep/os/solaris/sdbg.cpp
+@@ -0,0 +1,129 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++// Note: This used to use BFD to get more useful debugging information.
++// (See SVN r8270 if you want that code.)
++// That requires binutils at runtime, which hits some bugs and library versioning
++// issues on some Linux distros.
++// The debugging info reported by this code with BFD wasn't especially useful,
++// and it's easy enough to get people to run in gdb if we want a proper backtrace.
++// So we now go with the simple approach of not using BFD.
++
++#include "precompiled.h"
++
++#include "lib/sysdep/sysdep.h"
++#include "lib/debug.h"
++
++#include <execinfo.h>
++
++void* debug_GetCaller(void* /*context*/, const wchar_t* /*lastFuncToSkip*/)
++{
++	// bt[0] == this function
++	// bt[1] == our caller
++	// bt[2] == the first caller they are interested in
++	// HACK: we currently don't support lastFuncToSkip (would require debug information),
++	// instead just returning the caller of the function calling us
++	void *bt[3];
++	int bt_size = backtrace(bt, 3);
++	if (bt_size < 3)
++	    return NULL;
++	return bt[2];
++}
++
++Status debug_DumpStack(wchar_t* buf, size_t max_chars, void* /*context*/, const wchar_t* /*lastFuncToSkip*/)
++{
++	static const size_t N_FRAMES = 16;
++	void *bt[N_FRAMES];
++	int bt_size = 0;
++	wchar_t *bufpos = buf;
++	wchar_t *bufend = buf + max_chars;
++
++	bt_size = backtrace(bt, ARRAY_SIZE(bt));
++
++	// Assumed max length of a single print-out
++	static const size_t MAX_OUT_CHARS = 1024;
++
++	for (size_t i = 0; (int)i < bt_size && bufpos+MAX_OUT_CHARS < bufend; i++)
++	{
++		wchar_t file[DEBUG_FILE_CHARS];
++		wchar_t symbol[DEBUG_SYMBOL_CHARS];
++		int line;
++		int len;
++
++		if (debug_ResolveSymbol(bt[i], symbol, file, &line) == 0)
++		{
++			if (file[0])
++				len = swprintf(bufpos, MAX_OUT_CHARS, L"(%p) %ls:%d %ls\n", bt[i], file, line, symbol);
++			else
++				len = swprintf(bufpos, MAX_OUT_CHARS, L"(%p) %ls\n", bt[i], symbol);
++		}
++		else
++		{
++			len = swprintf(bufpos, MAX_OUT_CHARS, L"(%p)\n", bt[i]);
++		}
++
++		if (len < 0)
++		{
++			// MAX_OUT_CHARS exceeded, realistically this was caused by some
++			// mindbogglingly long symbol name... replace the end with an
++			// ellipsis and a newline
++			memcpy(&bufpos[MAX_OUT_CHARS-6], L"...\n", 5*sizeof(wchar_t));
++			len = MAX_OUT_CHARS;
++		}
++
++		bufpos += len;
++	}
++
++	return INFO::OK;
++}
++
++Status debug_ResolveSymbol(void* ptr_of_interest, wchar_t* sym_name, wchar_t* file, int* line)
++{
++	if (sym_name)
++		*sym_name = 0;
++	if (file)
++		*file = 0;
++	if (line)
++		*line = 0;
++
++	char** symbols = backtrace_symbols(&ptr_of_interest, 1);
++	if (symbols)
++	{
++		swprintf_s(sym_name, DEBUG_SYMBOL_CHARS, L"%hs", symbols[0]);
++		free(symbols);
++
++		// (Note that this will usually return a pretty useless string,
++		// because we compile with -fvisibility=hidden and there won't be
++		// any exposed symbols for backtrace_symbols to report.)
++
++		return INFO::OK;
++	}
++	else
++	{
++		return ERR::FAIL;
++	}
++}
++
++void debug_SetThreadName(char const* /*name*/)
++{
++    // Currently unimplemented
++}
+--- /dev/null
++++ 0ad-0.28.0/source/lib/sysdep/os/solaris/solaris.cpp
+@@ -0,0 +1,43 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++
++#include "lib/sysdep/os/unix/unix_executable_pathname.h"
++#include "lib/sysdep/sysdep.h"
++
++#include <climits>
++#include <unistd.h>
++
++OsPath sys_ExecutablePathname()
++{
++	// /proc/self/path/a.out links to the executable of the process
++	char path[PATH_MAX];
++	const ssize_t len = readlink("/proc/self/path/a.out", path, sizeof(path) - 1);
++	if (len > 0)
++	{
++		path[len] = '\0';
++		return path;
++	}
++
++	return unix_ExecutablePathname();
++}
+--- 0ad-0.28.0/source/lib/sysdep/rtl/gcc/gcc.cpp.orig
++++ 0ad-0.28.0/source/lib/sysdep/rtl/gcc/gcc.cpp
+@@ -30,8 +30,8 @@
+ 
+ // Linux glibc has posix_memalign and (obsolete) memalign
+ // Android libc has only memalign
+-// OS X and BSD probably do not have either.
+-#define HAVE_POSIX_MEMALIGN (OS_LINUX && !OS_ANDROID)
++// illumos has posix_memalign; OS X and BSD probably do not have either.
++#define HAVE_POSIX_MEMALIGN ((OS_LINUX && !OS_ANDROID) || OS_SOLARIS)
+ #define HAVE_MEMALIGN OS_LINUX
+ 
+ #if HAVE_POSIX_MEMALIGN
+@@ -39,7 +39,9 @@
+ void* rtl_AllocateAligned(size_t size, size_t alignment)
+ {
+ 	void *ptr;
+-	int ret = posix_memalign(&ptr, alignment, size);
++	// POSIX lets posix_memalign return NULL for size 0 (illumos does);
++	// callers treat NULL as out of memory, so always ask for a byte.
++	int ret = posix_memalign(&ptr, alignment, size ? size : 1);
+ 	if (ret) {
+ 		// TODO: report error?
+ 		return NULL;
+--- 0ad-0.28.0/source/lib/sysdep/tests/test_sysdep.h.orig
++++ 0ad-0.28.0/source/lib/sysdep/tests/test_sysdep.h
+@@ -39,7 +39,7 @@
+ #include <cwchar>
+ #include <string>
+ 
+-#if OS_BSD || OS_LINUX
++#if OS_BSD || OS_LINUX || OS_SOLARIS
+ # include "lib/sysdep/os/unix/unix_executable_pathname.h"
+ # include "mocks/dlfcn.h"
+ # include "mocks/unistd.h"
+@@ -71,7 +71,7 @@
+ 
+ 	void test_unix_ExecutablePathname()
+ 	{
+-#if !(OS_BSD || OS_LINUX)
++#if !(OS_BSD || OS_LINUX || OS_SOLARIS)
+ 	}
+ #else
+ 		// Since the implementation uses realpath, the tested files need to
+@@ -188,7 +188,7 @@
+ 	private:
+ 		std::string buf_;
+ 	};
+-#endif // !(OS_BSD || OS_LINUX)
++#endif // !(OS_BSD || OS_LINUX || OS_SOLARIS)
+ 
+ private:
+ 	bool path_is_absolute(const wchar_t* path)
+--- 0ad-0.28.0/source/mocks/mocks_real.cpp.orig
++++ 0ad-0.28.0/source/mocks/mocks_real.cpp
+@@ -27,7 +27,7 @@
+ 
+ #include "lib/sysdep/os.h"
+ 
+-#if OS_LINUX || OS_BSD
++#if OS_LINUX || OS_BSD || OS_SOLARIS
+ #include "mocks/dlfcn.h"
+ #include "mocks/unistd.h"
+ #endif // OS_LINUX
+--- 0ad-0.28.0/source/mocks/mocks_test.cpp.orig
++++ 0ad-0.28.0/source/mocks/mocks_test.cpp
+@@ -30,7 +30,7 @@
+ // Cause calls to be redirected to the real function by default
+ #define DEFAULT(name) static T::Real_##name real_##name
+ 
+-#if OS_LINUX || OS_BSD
++#if OS_LINUX || OS_BSD || OS_SOLARIS
+ 
+ #include "mocks/dlfcn.h"
+ DEFAULT(dladdr);
+--- 0ad-0.28.0/source/scriptinterface/tests/test_Module.h.orig
++++ 0ad-0.28.0/source/scriptinterface/tests/test_Module.h
+@@ -62,8 +62,8 @@
+ {
+ void ClearFromCache(const VfsPath& path)
+ {
+-#if OS_BSD && !OS_MACOSX
+-	TS_SKIP("On BSD hotload isn't implemented.");
++#if (OS_BSD && !OS_MACOSX) || OS_SOLARIS
++	TS_SKIP("On BSD and illumos hotload isn't implemented.");
+ #endif
+ 
+ 	OsPath file;
