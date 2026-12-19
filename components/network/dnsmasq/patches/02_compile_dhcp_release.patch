@@ -18,7 +18,7 @@ suitable for upstream.
  BINDIR        = $(PREFIX)/sbin
  MANDIR        = $(PREFIX)/share/man
  LOCALEDIR     = $(PREFIX)/share/locale
-@@ -43,6 +44,7 @@
+@@ -44,6 +45,7 @@
  SRC = src
  PO  = po
  MAN = man
@@ -26,16 +26,16 @@ suitable for upstream.
  
  #################################################################
  
-@@ -86,6 +88,8 @@
+@@ -83,6 +85,8 @@
         poll.o rrfilter.o edns0.o arp.o crypto.o dump.o ubus.o \
-        metrics.o hash-questions.o domain-match.o nftset.o
+        metrics.o domain-match.o nftset.o
  
 +dhcp_release_objs = dhcp_release.o
 +
  hdrs = dnsmasq.h config.h dhcp-protocol.h dhcp6-protocol.h \
         dns-protocol.h radv-protocol.h ip6addr.h metrics.h
  
-@@ -94,11 +98,12 @@
+@@ -91,11 +95,12 @@
   top="$(top)" \
   build_cflags="$(version) $(dbus_cflags) $(idn2_cflags) $(idn_cflags) $(ct_cflags) $(lua_cflags) $(nettle_cflags) $(nft_cflags)" \
   build_libs="$(dbus_libs) $(idn2_libs) $(idn_libs) $(ct_libs) $(lua_libs) $(sunos_libs) $(nettle_libs) $(gmp_libs) $(ubus_libs) $(nft_libs)" \
@@ -50,8 +50,8 @@ suitable for upstream.
  
  clean : mostly_clean
  	rm -f $(BUILDDIR)/dnsmasq_baseline
-@@ -110,8 +115,10 @@
- install-common :
+@@ -105,8 +110,10 @@
+ install : all
  	$(INSTALL) -d $(DESTDIR)$(BINDIR)
  	$(INSTALL) -d $(DESTDIR)$(MANDIR)/man8
 +	$(INSTALL) -d $(DESTDIR)/$(LIBDIR)
@@ -61,16 +61,27 @@ suitable for upstream.
  
  all-i18n : $(BUILDDIR)
  	@cd $(BUILDDIR) && $(MAKE) \
-@@ -119,7 +126,7 @@
+@@ -114,7 +121,7 @@
   i18n=-DLOCALEDIR=\'\"$(LOCALEDIR)\"\' \
   build_cflags="$(version) $(dbus_cflags) $(idn2_cflags) $(idn_cflags) $(ct_cflags) $(lua_cflags) $(nettle_cflags) $(nft_cflags)" \
   build_libs="$(dbus_libs) $(idn2_libs) $(idn_libs) $(ct_libs) $(lua_libs) $(sunos_libs) $(nettle_libs) $(gmp_libs) $(ubus_libs) $(nft_libs)"  \
 - -f $(top)/Makefile dnsmasq
 + -f $(top)/Makefile dnsmasq dhcp_release
  	for f in `cd $(PO); echo *.po`; do \
- 		cd $(top) && cd $(BUILDDIR) && $(MAKE) top="$(top)" -f $(top)/bakefile $${f%.po}.mo; \
+ 		cd $(top) && cd $(BUILDDIR) && $(MAKE) top="$(top)" -f $(top)/Makefile $${f%.po}.mo; \
  	done
-@@ -162,6 +169,9 @@
+@@ -122,8 +129,10 @@
+ install-i18n : all-i18n
+ 	$(INSTALL) -d $(DESTDIR)$(BINDIR)
+ 	$(INSTALL) -d $(DESTDIR)$(MANDIR)/man8
++	$(INSTALL) -d $(DESTDIR)/$(LIBDIR)
+ 	$(INSTALL) -m 644 $(MAN)/dnsmasq.8 $(DESTDIR)$(MANDIR)/man8 
+ 	$(INSTALL) -m 755 $(BUILDDIR)/dnsmasq $(DESTDIR)$(BINDIR)
++	$(INSTALL) -m 755 $(BUILDDIR)/dhcp_release $(DESTDIR)$(LIBDIR)
+ 	cd $(BUILDDIR); $(top)/bld/install-mo $(DESTDIR)$(LOCALEDIR) $(INSTALL)
+ 	cd $(MAN); ../bld/install-man $(DESTDIR)$(MANDIR) $(INSTALL)
+ 
+@@ -161,6 +170,9 @@
  $(objs:.o=.c) $(hdrs):
  	ln -s $(top)/$(SRC)/$@ .
  
@@ -80,7 +91,7 @@ suitable for upstream.
  $(objs): $(copts_conf) $(hdrs)
  
  .c.o:
-@@ -170,6 +180,9 @@
+@@ -169,6 +181,9 @@
  dnsmasq : $(objs)
  	$(CC) $(LDFLAGS) -o $@ $(objs) $(build_libs) $(LIBS) 
  
