@@ -1,0 +1,27 @@
+illumos: accept the KOI8-R encoding in test/encoding.test
+
+The test asks cabextract to decode a cabinet with the encoding
+"koi8-ru".  illumos iconv does not provide that alias - `iconv -l`
+lists only KOI8-R and KOI8-U - so iconv_open() fails, cabextract
+exits with "FATAL ERROR: encoding 'koi8-ru' is not recognised" and
+the comparison sees an empty result.  KOI8-R decodes the file names
+in the test cabinet identically, so the test falls back to it.
+--- a/test/encoding.test
++++ b/test/encoding.test
+@@ -7,7 +7,15 @@
+     exit 77
+ fi
+ 
+-"$cabextract" -e koi8-ru -l cabs/encoding-koi8.cab >$actual
++# illumos' iconv knows KOI8-R and KOI8-U, but not the "koi8-ru" alias that
++# other iconv implementations accept.  KOI8-R decodes the same file names,
++# so fall back to it when the requested encoding is unknown.
++koi8_encoding=koi8-ru
++if ! printf 'x' | iconv -f "$koi8_encoding" -t UTF-8 >/dev/null 2>&1; then
++    koi8_encoding=KOI8-R
++fi
++
++"$cabextract" -e "$koi8_encoding" -l cabs/encoding-koi8.cab >$actual
+ compare_with <<'EOF'
+ Viewing cabinet: cabs/encoding-koi8.cab
+  File size | Date       Time     | Name
