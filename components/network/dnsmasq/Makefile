@@ -24,19 +24,18 @@
 # Copyright (c) 2017, 2020, Andreas Wacknitz
 #
 
-BUILD_BITS= 64
 BUILD_STYLE= justmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		dnsmasq
-COMPONENT_VERSION=	2.89
+COMPONENT_VERSION=	2.93
 COMPONENT_SUMMARY=	dnsmasq is a DNS forwarder for NAT firewalls
 COMPONENT_DESCRIPTION=	dnsmasq(8) is a lightweight DNS, TFTP, PXE, router advertisement and DHCP server. \
 						It is intended to provide coupled DNS and DHCP service to a LAN.
 COMPONENT_PROJECT_URL=	https://www.thekelleys.org.uk
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:8651373d000cae23776256e83dcaa6723dee72c06a39362700344e0c12c4e7e4
+COMPONENT_ARCHIVE_HASH=	sha256:cc967771abdafeb43d10db18932d6b59fd4bed2c69c22acf8cb96aff6920d55f
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/$(COMPONENT_NAME)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		service/network/dnsmasq
 COMPONENT_CLASSIFICATION=	Applications/Internet

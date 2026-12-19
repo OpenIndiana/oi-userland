@@ -31,11 +31,11 @@ index befd8a0..4573730 100644
 +     return -1;
 +
 +   for (if_tmp = daemon->if_names; if_tmp; if_tmp = if_tmp->next)
-+     if (if_tmp->name && (!if_tmp->used || strchr(if_tmp->name, '*')))
++     if (if_tmp->name && (!(if_tmp->flags & INAME_USED) || strchr(if_tmp->name, '*')))
 +       return -1;
 + 
 +   for (found = NULL, iface = daemon->interfaces; iface; iface = iface->next)
-+     if (iface->dhcp_ok)
++     if (iface->dhcp4_ok || iface->dhcp6_ok)
 +       {
 +	 if (!found)
 +	   found = iface;
@@ -69,7 +69,7 @@ index befd8a0..4573730 100644
  static const struct opttab_t {
 --- a/src/dnsmasq.c	2023-02-02 21:24:24.000000000 +0100
 +++ dnsmasq-2.89/src/dnsmasq.c	2023-05-12 10:54:02.094077940 +0200
-@@ -66,6 +66,10 @@
+@@ -73,6 +73,10 @@
  #else
    int bind_fallback = 0;
  #endif 
@@ -77,7 +77,7 @@ index befd8a0..4573730 100644
 +  int bound_ifindex = -1;
 +  int did_bind = 0;
 +#endif
- #if defined(HAVE_DHCP) || defined(HAVE_DHCP6)
+ #if defined(HAVE_DHCP)
    struct dhcp_context *context;
    struct dhcp_relay *relay;
 @@ -985,6 +989,10 @@
