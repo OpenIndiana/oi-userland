@@ -17,13 +17,13 @@ BUILD_STYLE= meson
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		appstream-glib
-COMPONENT_VERSION=	0.8.3
+COMPONENT_VERSION=	0.8.4
 COMPONENT_SUMMARY=	This library provides objects and helper methods to help reading and writing AppStream metadata. 
-COMPONENT_SRC=		appstream-glib-appstream_glib_0_8_3
-COMPONENT_ARCHIVE=	appstream_glib_0_8_3.tar.gz
+COMPONENT_SRC=		appstream-glib-appstream_glib_0_8_4
+COMPONENT_ARCHIVE=	appstream_glib_0_8_4.tar.gz
 COMPONENT_PROJECT_URL=	appstream
 COMPONENT_ARCHIVE_URL=	https://github.com/hughsie/appstream-glib/archive/refs/tags/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH= sha256:15ad7690b0132d883bd066699a7b55f6cef4c0f266d18d781ce5d8112fb4ee63
+COMPONENT_ARCHIVE_HASH= sha256:19798c8fbd2734554848817e52ef351d21253b1df9fff288b7cf91c10618415d
 COMPONENT_FMRI=		library/appstream-glib
 COMPONENT_CLASSIFICATION = Desktop (GNOME)/Libraries
 COMPONENT_LICENSE = LGPLv2.1
