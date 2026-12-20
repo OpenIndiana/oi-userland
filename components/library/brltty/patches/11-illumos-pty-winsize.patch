@@ -1,0 +1,15 @@
+illumos defines struct winsize and TIOCSWINSZ in <sys/termios.h>, which
+<sys/ioctl.h> does not pull in.
+--- brltty-6.9.1/Programs/brltty-pty.c.orig
++++ brltty-6.9.1/Programs/brltty-pty.c
+@@ -31,6 +31,10 @@
+ #include <sys/wait.h>
+ #include <sys/ioctl.h>
+ 
++#ifdef __sun  /* struct winsize and TIOCSWINSZ live in <sys/termios.h> */
++#include <sys/termios.h>
++#endif
++
+ #include "log.h"
+ #include "cmdline.h"
+ #include "pty_object.h"

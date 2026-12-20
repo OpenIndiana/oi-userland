@@ -19,11 +19,11 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         brltty
-COMPONENT_VERSION=	6.7
+COMPONENT_VERSION=	6.9.1
 COMPONENT_SUMMARY=      Braille support
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:ea5594acf307b58d2ecdc6423f762d7881e30d91d396f71a2adbf9440a27ac58
+COMPONENT_ARCHIVE_HASH=	sha256:cf4619ce1471690e4ecc5544ee6289cef6c5bdf5855a1ac8dcc63f5beedf108d
 COMPONENT_PROJECT_URL=  https://brltty.app/
 COMPONENT_ARCHIVE_URL=  $(COMPONENT_PROJECT_URL)/archive/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         library/accessibility/brltty
@@ -77,13 +77,6 @@ COMPONENT_BUILD_ENV += $(PYTHON_ENV)
 COMPONENT_INSTALL_ENV += $(PYTHON_ENV)
 COMPONENT_TEST_ENV += $(PYTHON_ENV)
 
-# brltty's Makefile doesn't let us pass --install-lib to setup.py so we
-# fake it with a symlink in the proto area
-#COMPONENT_POST_INSTALL_ACTION += \
-#    $(MKDIR) $(PROTO_DIR)$(PYTHON_DIR) && \
-#    $(RM) $(PROTO_DIR)$(PYTHON_LIB) && \
-#    $(SYMLINK) site-packages $(PROTO_DIR)$(PYTHON_LIB)
-
 COMPONENT_INSTALL_ARGS += INSTALL_ROOT=$(PROTO_DIR)
 
 # Build dependencies
@@ -92,6 +85,7 @@ REQUIRED_PACKAGES += system/header/header-ugen
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(ICU_LIBRARY_PKG)
 REQUIRED_PACKAGES += SUNWcs
+REQUIRED_PACKAGES += developer/icu
 REQUIRED_PACKAGES += gnome/accessibility/at-spi2-core
 REQUIRED_PACKAGES += library/expat
 REQUIRED_PACKAGES += library/liblouis
