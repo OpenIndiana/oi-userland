@@ -20,11 +20,11 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		babl
-COMPONENT_VERSION=	0.1.126
+COMPONENT_VERSION=	0.1.128
 COMPONENT_SUMMARY=	Babl is a dynamic, any to any, pixel format conversion library
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:3f090f4b2a61fecf7c8dc60a5804bbc77cefd8d778af2ded059f0e367a52930e
+COMPONENT_ARCHIVE_HASH= sha256:e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e
 COMPONENT_ARCHIVE_URL=	https://download.gimp.org/pub/babl/0.1/$(COMPONENT_ARCHIVE)
 COMPONENT_PROJECT_URL=	https://gegl.org/babl/
 COMPONENT_FMRI=	image/library/babl
@@ -36,15 +36,13 @@ include $(WS_MAKE_RULES)/common.mk
 
 PATH= $(PATH.gnu)
 
-# Make gcc-14 happy
-CPPFLAGS += -Wno-error=implicit-function-declaration
-
 CPPFLAGS += -I/usr/include/lcms2
 
 CONFIGURE_OPTIONS += --datadir=$(USRSHAREDIR)
 CONFIGURE_OPTIONS += --infodir=$(USRSHAREDIR)/info
 
 CONFIGURE_OPTIONS += -Dwith-docs=false
+CONFIGURE_OPTIONS += -Dgi-docgen=disabled
 CONFIGURE_OPTIONS += -Denable-gir=true
 CONFIGURE_OPTIONS += -Denable-vapi=true
 # Support x86 extensions up to sse2 introduced with Pentium 4
