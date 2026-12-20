@@ -19,12 +19,12 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= gnucash
-COMPONENT_VERSION= 5.11
+COMPONENT_VERSION= 5.18
 COMPONENT_SUMMARY= Desktop accounting program
 COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL= https://github.com/gnucash/
 COMPONENT_ARCHIVE= $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:a5d3a12991cff287267f6896d70bd8b3fe7030fb552b1d18067300d0ed7f8a2f
+COMPONENT_ARCHIVE_HASH= sha256:9ebb004be445f4808ee2379aa1328951e37df1e62224a858e256e45793282832
 COMPONENT_ARCHIVE_URL=	https://github.com/Gnucash/gnucash/releases/download/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 
 COMPONENT_CLASSIFICATION= Applications/Office
@@ -32,7 +32,9 @@ COMPONENT_FMRI= desktop/gnucash
 COMPONENT_LICENSE= GPLv2+
 COMPONENT_LICENSE_FILE= LICENSE
 
-COMPONENT_PRE_TEST_ACTION += (cd $(BUILD_DIR_64); $(COMPONENT_BUILD_CMD) $(COMPONENT_BUILD_CMAKE_ARGS) -t testbuild)
+# The upstream 5.18 release tarball was built on macOS and carries 2572 stray
+# AppleDouble "._*" files.
+COMPONENT_PRE_TEST_ACTION += (cd $(BUILD_DIR_64); $(COMPONENT_BUILD_CMD) $(COMPONENT_BUILD_CMAKE_ARGS) -t testbuild) && (cd $(SOURCE_DIR); $(FIND) . -name '._*' -type f -delete)
 
 # Tests load *.scm files out of proto area
 COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
@@ -65,7 +67,9 @@ REQUIRED_PACKAGES += library/libdbi/sqlite3
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
 REQUIRED_PACKAGES += $(ICU_LIBRARY_PKG)
+REQUIRED_PACKAGES += developer/boost
 REQUIRED_PACKAGES += developer/icu
+REQUIRED_PACKAGES += library/boost-1920
 REQUIRED_PACKAGES += library/desktop/cairo
 REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
 REQUIRED_PACKAGES += library/desktop/gtk3
@@ -80,5 +84,4 @@ REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += runtime/perl
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
-REQUIRED_PACKAGES += system/library/boost
 REQUIRED_PACKAGES += system/library/math
