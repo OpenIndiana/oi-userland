@@ -1,11 +1,13 @@
---- borgbackup-1.4.3/pyproject.toml.orig
-+++ borgbackup-1.4.3/pyproject.toml
+Run pytest through the interpreter: the bare pytest script is not on the PATH
+the tests are executed with.
+--- borgbackup-1.4.5/pyproject.toml.orig
++++ borgbackup-1.4.5/pyproject.toml
 @@ -182,7 +182,7 @@
  package = "editable-legacy"  # without this it does not find setup_docs when running under fakeroot
  deps = ["-rrequirements.d/development.txt"]
  commands = [
--    ["pytest", "-v", "-n", "{env:XDISTN:1}", "-rs", "--cov=borg", "--cov-config=pyproject.toml", "--benchmark-skip", "--pyargs", "{posargs:borg.testsuite}"]
-+    ["python", "-m", "pytest", "-v", "-n", "{env:XDISTN:1}", "-rs", "--cov=borg", "--cov-config=pyproject.toml", "--benchmark-skip", "--pyargs", "{posargs:borg.testsuite}"]
+-    ["pytest", "-v", "-n", "{env:XDISTN:auto}", "-rs", "--cov=borg", "--cov-config=pyproject.toml", "--benchmark-skip", "--pyargs", "{posargs:borg.testsuite}"]
++    ["python", "-m", "pytest", "-v", "-n", "{env:XDISTN:auto}", "-rs", "--cov=borg", "--cov-config=pyproject.toml", "--benchmark-skip", "--pyargs", "{posargs:borg.testsuite}"]
  ]
  pass_env = ["*"]  # fakeroot -u needs some env vars
  labels = ["test"]
