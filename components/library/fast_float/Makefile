@@ -19,7 +19,7 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			fast_float
-COMPONENT_VERSION=		9.0.0
+COMPONENT_VERSION=		9.0.1
 COMPONENT_SUMMARY=		Fast and exact implementation of the C++ from_chars functions for number types
 COMPONENT_PROJECT_URL=		https://github.com/fastfloat/fast_float
 COMPONENT_FMRI=			library/fast_float
@@ -27,7 +27,7 @@ COMPONENT_CLASSIFICATION=	Development/C++
 COMPONENT_SRC=			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=		$(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_URL=		https://github.com/fastfloat/fast_float/archive/refs/tags/v$(COMPONENT_VERSION).tar.gz
-COMPONENT_ARCHIVE_HASH=		sha256:cfba46a91942ccf9261a442f3e07b7b3e08f59cf50cbcaeff2c442732f2441d7
+COMPONENT_ARCHIVE_HASH=		sha256:d17f29096a4a05562eff5f9480deac1173ba860c39c44e46e974de7536a5ae8c
 COMPONENT_LICENSE=		Apache-2.0 OR MIT OR BSL-1.0
 
 include $(WS_MAKE_RULES)/common.mk
