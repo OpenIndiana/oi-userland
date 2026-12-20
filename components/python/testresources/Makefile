@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		testresources
-HUMAN_VERSION =			2.1.2
+HUMAN_VERSION =			2.2.0
 COMPONENT_SUMMARY =		Testresources, a pyunit extension for managing expensive test resources
 COMPONENT_PROJECT_URL =		https://github.com/testing-cabal/testresources
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a2b1266fd6cb89295dbb79e3442e5ff1c27db35a0b62b84c7846002676d12ae2
+	sha256:0e07c6abe7d402ae5e321909ba73e6f518f92dfe953f06867455ca3ff31d2c09
 COMPONENT_LICENSE =		Apache-2.0 OR BSD-3-Clause
 
 # Python 3.9 is not supported by testresources >= 2.1.0
