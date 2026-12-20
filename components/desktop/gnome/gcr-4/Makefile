@@ -21,11 +21,11 @@ include ../../../../make-rules/shared-macros.mk
 # This is gcr-4 ABI series
 
 COMPONENT_NAME=			gcr
-HUMAN_VERSION=			4.4.0.1
+HUMAN_VERSION=			4.4.1
 # Unusual version format, so we need to set COMPONENT_VERSION_MAJOR explicitly
 COMPONENT_VERSION_MAJOR=	4.4
 COMPONENT_SUMMARY=		Library for displaying certificates and crypto UI, accessing key stores
-COMPONENT_ARCHIVE_HASH=		sha256:0c3c341e49f9f4f2532a4884509804190a0c2663e6120360bb298c5d174a8098
+COMPONENT_ARCHIVE_HASH=		sha256:c4442c15d4330f17a1f5194df08c576877af68412ab2521446a93bd5e24c931b
 COMPONENT_FMRI=			library/gnome/gcr-4
 COMPONENT_CLASSIFICATION=	Desktop (GNOME)/Libraries
 COMPONENT_LICENSE=		LGPL-2.0-only
@@ -43,10 +43,12 @@ LDFLAGS += -lsocket -lnsl
 # This file conflicts with library/gnome/gcr
 COMPONENT_POST_INSTALL_ACTION += $(RM) $(PROTOUSRLIBEXECDIR)/gcr-ssh-agent ;
 
-# Testing needs an X server
+# Testing needs an X server.  Use display :99 rather than :0 because :0 might
+# already served by an ordinary X server.
+TEST_X_DISPLAY = :99
 TEST_REQUIRED_PACKAGES += x11/server/xvfb
-COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb :0 >/dev/null 2>&1 &
-COMPONENT_TEST_ENV += DISPLAY=:0
+COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb $(TEST_X_DISPLAY) >/dev/null 2>&1 &
+COMPONENT_TEST_ENV += DISPLAY=$(TEST_X_DISPLAY)
 COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
 
 # Some tests are using libgcrypt and libgcrypt uses mlock(3c).  Since mlock()
