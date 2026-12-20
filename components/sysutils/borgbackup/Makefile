@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		borgbackup
-HUMAN_VERSION =			1.4.3
+HUMAN_VERSION =			1.4.5
 COMPONENT_SUMMARY =		Deduplicated, encrypted, authenticated and compressed backups
 COMPONENT_PROJECT_URL =		https://borgbackup.org/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:79bbfa745d1901d685973584bd2d16a350686ddd176f6a2244490fb01996441f
+	sha256:4f9a5fe584c504b15485841236750dea16aa7cd2ddbc4a594e9d2ce5c49c4508
 COMPONENT_LICENSE =		BSD-3-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
