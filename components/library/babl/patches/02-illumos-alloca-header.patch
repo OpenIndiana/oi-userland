@@ -1,0 +1,43 @@
+illumos declares alloca() in <alloca.h>, which none of the headers babl pulls
+in provides.  Without a declaration the calls in babl-fish-path.c,
+babl-polynomial.c and extensions/sse2-float.c are implicit, and gcc 14 turns
+-Wimplicit-function-declaration into an error.
+--- babl-0.1.128/babl/babl-fish-path.c.orig
++++ babl-0.1.128/babl/babl-fish-path.c
+@@ -21,6 +21,10 @@
+ #ifdef _WIN32
+ #include <malloc.h>
+ #endif
++#ifdef __sun
++/* illumos declares alloca() in its own header */
++#include <alloca.h>
++#endif
+ #include "babl-internal.h"
+ #include "babl-ref-pixels.h"
+ 
+--- babl-0.1.128/babl/babl-polynomial.c.orig
++++ babl-0.1.128/babl/babl-polynomial.c
+@@ -19,6 +19,10 @@
+  * <https://www.gnu.org/licenses/>.
+  */
+ 
++#ifdef __sun
++/* illumos declares alloca() in its own header */
++#include <alloca.h>
++#endif
+ #ifdef BABL_POLYNOMIAL_DEGREE
+ 
+ BABL_POLYNOMIAL_DEGREE ( 0, __)
+--- babl-0.1.128/extensions/sse2-float.c.orig
++++ babl-0.1.128/extensions/sse2-float.c
+@@ -19,6 +19,10 @@
+  */
+ 
+ #include "config.h"
++#ifdef __sun
++/* illumos declares alloca() in its own header */
++#include <alloca.h>
++#endif
+ 
+ #if defined(USE_SSE2)
+ 
