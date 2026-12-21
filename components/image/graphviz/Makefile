@@ -28,8 +28,7 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			graphviz
-COMPONENT_VERSION=		12.2.1
-COMPONENT_REVISION=		4
+COMPONENT_VERSION=		16.1.3
 COMPONENT_DESCRIPTION=	The Graphviz layout programs take descriptions of graphs in a \
             simple text language, and make diagrams in useful formats, such as images and SVG \
             for web pages, PDF or PostScript for inclusion in other documents; or display in an \
@@ -40,7 +39,7 @@ COMPONENT_SUMMARY=		Graph visualization software
 COMPONENT_PROJECT_URL=	https://www.graphviz.org/
 COMPONENT_SRC=			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=		$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:85e34b5c982777c30f01dfab9ea7c713b4335a2f584e62c0abb9868413eb915b
+COMPONENT_ARCHIVE_HASH= sha256:aa41b9b8f670bc5e898b79ea450751c4f8a6c726c5e15b5a76b0e083e88fd823
 COMPONENT_ARCHIVE_URL=	https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=			image/graphviz
 COMPONENT_CLASSIFICATION=	Applications/System Utilities
@@ -83,6 +82,18 @@ COMPONENT_PREP_ACTION= ( \
 	autoheader && \
 	automake --add-missing)
 
+# The language bindings are re-linked while installing.  Put the libraries built
+# in this tree first on the linker search path, otherwise the link picks up
+# whatever graphviz happens to be installed in /usr/lib, which breaks as soon as
+# a new release raises the library sonames.
+GV_LIB_SUBDIRS = cdt cgraph expr gvc pathplan xdot gvpr
+LDFLAGS += $(GV_LIB_SUBDIRS:%=-L$(BUILD_DIR)/$(MACH64)/lib/%/.libs)
+# The perl bindings record DT_NEEDED libperl.so, which lives in the perl core
+# directory rather than in /usr/lib.  Add that directory to the run path so that
+# pkgdepend can map the file to runtime/perl.
+LDFLAGS += -R/usr/perl5/$(PERL_VERSION)/lib/$(PERL_ARCH)/CORE
+CONFIGURE_ENV += LDFLAGS="$(LDFLAGS)"
+
 # configure
 CONFIGURE_ENV += LIBPOSTFIX="/$(MACH64)"
 # --with-javaincludedir allows for only one directory and we need two
@@ -92,7 +103,10 @@ CONFIGURE_ENV += PYTHON=$(PYTHON)
 CONFIGURE_ENV += RUBY=$(RUBY)
 CONFIGURE_ENV += RUBY_VER=$(RUBY_VERSION)
 
-CONFIGURE_OPTIONS += --disable-dependency-tracking
+# Do not disable libtool dependency tracking: the language bindings must link the
+# libraries built in this tree.  With tracking disabled libtool falls back to the
+# libraries already installed in /usr/lib, which breaks as soon as a release bumps
+# the library sonames (pkgdepend then cannot resolve the stale soname).
 CONFIGURE_OPTIONS += --disable-man-pdfs
 CONFIGURE_OPTIONS += --disable-sharp
 #CONFIGURE_OPTIONS += --disable-go
@@ -142,6 +156,13 @@ COMPONENT_POST_INSTALL_ACTION += \
 	$(GSED) -i -e '1 s:\#!/usr/bin/env python[0-9.]*:\#!/usr/bin/python$(PYTHON_VERSION):' \
         $(PROTOUSRBINDIR)/dot_sandbox ;
 
+PYVER_SHORT = $(subst .,,$(PYTHON_VERSION))
+
+# Graphviz installs the python extension module as a plain "_gv.so".
+COMPONENT_POST_INSTALL_ACTION += \
+	$(MV) $(PROTO_DIR)/$(PYTHON_VENDOR_PACKAGES)/_gv.so \
+	    $(PROTO_DIR)/$(PYTHON_VENDOR_PACKAGES)/_gv.cpython-$(PYVER_SHORT).so ;
+
 # Install the plugin configuration service
 COMPONENT_POST_INSTALL_ACTION += \
 	$(INSTALL) -D $(COMPONENT_DIR)/files/graphviz-configure-plugins $(PROTOLIBDIR)/svc/method/graphviz-configure-plugins ; \
@@ -151,7 +172,6 @@ PKG_VARS += PHP_VERSION
 PKG_VARS += PHPVER
 
 # various build dependencies not detected automatically
-#REQUIRED_PACKAGES += runtime/ocaml
 REQUIRED_PACKAGES += runtime/tcl-8
 REQUIRED_PACKAGES += web/php-$(PHPVER)
 REQUIRED_PACKAGES += developer/golang
@@ -161,6 +181,7 @@ REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
 REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += image/library/librsvg
+REQUIRED_PACKAGES += library/aalib
 REQUIRED_PACKAGES += library/desktop/cairo
 REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
 REQUIRED_PACKAGES += library/desktop/gtk3
