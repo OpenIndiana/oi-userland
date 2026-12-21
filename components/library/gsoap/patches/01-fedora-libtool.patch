@@ -1,7 +1,7 @@
 https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
 
---- gsoap-2.8/configure.ac.orig	2023-09-23 16:12:27.000000000 +0200
-+++ gsoap-2.8/configure.ac	2023-11-10 09:43:50.119412401 +0100
+--- gsoap-2.8/configure.ac.orig
++++ gsoap-2.8/configure.ac
 @@ -15,8 +15,7 @@
  AM_PROG_LEX([noyywrap])
  AC_PROG_YACC
@@ -12,7 +12,7 @@ https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
  AC_PROG_LN_S
  AC_PROG_AWK
  AC_PROG_INSTALL
-@@ -310,7 +309,7 @@
+@@ -305,7 +304,7 @@
      WSDL2H_EXTRA_LIBS="${WSDL2H_EXTRA_LIBS} -lgnutls -lgcrypt -lgpg-error -lz"
      SAMPLE_INCLUDES=
      SAMPLE_SSL_LIBS="-lgnutls -lgcrypt -lgpg-error -lz"
@@ -21,7 +21,7 @@ https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
    else
      if test "x$with_wolfssl" = "xyes"; then
        AC_MSG_RESULT(yes)
-@@ -318,7 +317,7 @@
+@@ -313,7 +312,7 @@
        WSDL2H_EXTRA_LIBS="${WSDL2H_EXTRA_LIBS} -lwolfssl -lz"
        SAMPLE_INCLUDES=
        SAMPLE_SSL_LIBS="-lwolfssl -lz"
@@ -30,7 +30,7 @@ https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
      else
        AC_MSG_RESULT(no)
        WSDL2H_EXTRA_FLAGS="-DWITH_OPENSSL -DWITH_GZIP"
-@@ -326,7 +325,7 @@
+@@ -321,7 +320,7 @@
        WSDL2H_EXTRA_LIBS="${WSDL2H_EXTRA_LIBS} -lssl -lcrypto -lz"
        SAMPLE_INCLUDES=
        SAMPLE_SSL_LIBS="-lssl -lcrypto -lz"
@@ -39,7 +39,7 @@ https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
      fi
    fi
    if test -n "$ZLIB"; then
-@@ -346,7 +345,7 @@
+@@ -341,7 +340,7 @@
    WSDL2H_EXTRA_FLAGS=
    SAMPLE_SSL_LIBS=
    SAMPLE_INCLUDES=
@@ -48,10 +48,8 @@ https://src.fedoraproject.org/rpms/gsoap/blob/master/f/gsoap-libtool.patch
  fi
  AM_CONDITIONAL([WITH_OPENSSL], [test "x$with_openssl" = "xyes" -a "x$with_gnutls" != "xyes" -a "x$with_wolfssl" != "xyes"])
  AC_SUBST(WSDL2H_EXTRA_FLAGS)
-
-diff -ur gsoap-2.8.orig/gsoap/Makefile.am gsoap-2.8/gsoap/Makefile.am
---- gsoap-2.8.orig/gsoap/Makefile.am	2022-12-04 22:03:49.000000000 +0100
-+++ gsoap-2.8/gsoap/Makefile.am	2022-12-21 06:11:12.733737409 +0100
+--- gsoap-2.8/gsoap/Makefile.am.orig
++++ gsoap-2.8/gsoap/Makefile.am
 @@ -34,20 +34,30 @@
  dom_cpp.cpp: dom.cpp
  	$(LN_S) -f $(top_srcdir)/gsoap/dom.cpp dom_cpp.cpp
@@ -96,10 +94,9 @@ diff -ur gsoap-2.8.orig/gsoap/Makefile.am gsoap-2.8/gsoap/Makefile.am
  
  BUILT_SOURCES = stdsoap2_cpp.cpp dom_cpp.cpp stdsoap2_ck.c stdsoap2_ck_cpp.cpp stdsoap2_ssl.c stdsoap2_ssl_cpp.cpp
  
-diff -ur gsoap-2.8.orig/gsoap/samples/autotest/Makefile.am gsoap-2.8/gsoap/samples/autotest/Makefile.am
---- gsoap-2.8.orig/gsoap/samples/autotest/Makefile.am	2022-12-04 22:03:49.000000000 +0100
-+++ gsoap-2.8/gsoap/samples/autotest/Makefile.am	2022-12-21 06:11:12.733737409 +0100
-@@ -14,7 +14,7 @@
+--- gsoap-2.8/gsoap/samples/autotest/Makefile.am.orig
++++ gsoap-2.8/gsoap/samples/autotest/Makefile.am
+@@ -12,7 +12,7 @@
  WSDLINPUT=$(top_srcdir)/gsoap/samples/autotest/examples.wsdl
  SOAPHEADER=$(top_srcdir)/gsoap/samples/autotest/examples.h
  SOAP_CPP_SRC=soapC.cpp soapServer.cpp
@@ -108,10 +105,9 @@ diff -ur gsoap-2.8.orig/gsoap/samples/autotest/Makefile.am gsoap-2.8/gsoap/sampl
  
  $(SOAP_CPP_SRC) : $(WSDLINPUT)
  	$(WSDL) $(WSDL_FLAGS) $(WSDLINPUT)
-diff -ur gsoap-2.8.orig/gsoap/samples/databinding/Makefile.am gsoap-2.8/gsoap/samples/databinding/Makefile.am
---- gsoap-2.8.orig/gsoap/samples/databinding/Makefile.am	2022-12-04 22:03:50.000000000 +0100
-+++ gsoap-2.8/gsoap/samples/databinding/Makefile.am	2022-12-21 06:11:12.733737409 +0100
-@@ -14,7 +14,7 @@
+--- gsoap-2.8/gsoap/samples/databinding/Makefile.am.orig
++++ gsoap-2.8/gsoap/samples/databinding/Makefile.am
+@@ -12,7 +12,7 @@
  WSDLINPUT=$(top_srcdir)/gsoap/samples/databinding/address.xsd
  SOAPHEADER=$(top_srcdir)/gsoap/samples/databinding/address.h
  SOAP_CPP_SRC=addressC.cpp
@@ -120,9 +116,8 @@ diff -ur gsoap-2.8.orig/gsoap/samples/databinding/Makefile.am gsoap-2.8/gsoap/sa
  
  $(SOAP_CPP_SRC) : $(WSDLINPUT)
  	$(WSDL) $(WSDL_FLAGS) $(WSDLINPUT)
-diff -ur gsoap-2.8.orig/gsoap/samples/Makefile.defines gsoap-2.8/gsoap/samples/Makefile.defines
---- gsoap-2.8.orig/gsoap/samples/Makefile.defines	2022-12-04 22:03:50.000000000 +0100
-+++ gsoap-2.8/gsoap/samples/Makefile.defines	2022-12-21 06:11:12.734737411 +0100
+--- gsoap-2.8/gsoap/samples/Makefile.defines.orig
++++ gsoap-2.8/gsoap/samples/Makefile.defines
 @@ -13,13 +13,13 @@
  SOAP_C_CORE=soapC.c
  SOAP_C_CLIENT=soapClient.c $(SOAP_C_CORE)
