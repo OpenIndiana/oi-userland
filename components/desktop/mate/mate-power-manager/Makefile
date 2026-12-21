@@ -22,11 +22,10 @@ include ../../../../make-rules/shared-macros.mk
 include $(WS_MAKE_RULES)/mate.mk
 
 COMPONENT_NAME=		mate-power-manager
-COMPONENT_MJR_VERSION=  1.26
+COMPONENT_MJR_VERSION=  1.28
 COMPONENT_MNR_VERSION=  1
-COMPONENT_REVISION=	2
 COMPONENT_SUMMARY=      MATE Power Manager utilities for desktop users
-COMPONENT_ARCHIVE_HASH= sha256:20cd9d22ed04babf98bb50e71a0ec5d78a8a476287723278f87da76cabfb1042
+COMPONENT_ARCHIVE_HASH= sha256:8ebdcb74b607e868336ba9a8146cdef8f97bce535c2b0cb3bf650c58f71eee21
 COMPONENT_CLASSIFICATION=	Applications/System Utilities
 COMPONENT_LICENSE=	GPLv2
 COMPONENT_LICENSE_FILE=	COPYING
@@ -70,6 +69,7 @@ REQUIRED_PACKAGES += desktop/mate/mate-panel
 REQUIRED_PACKAGES += library/desktop/cairo
 REQUIRED_PACKAGES += library/desktop/gdk-pixbuf
 REQUIRED_PACKAGES += library/desktop/gtk3
+REQUIRED_PACKAGES += library/desktop/mate/mate-desktop
 REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/desktop/xdg/libcanberra
 REQUIRED_PACKAGES += library/glib2
