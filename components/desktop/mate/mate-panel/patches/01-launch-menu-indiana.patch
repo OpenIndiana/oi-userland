@@ -1,7 +1,6 @@
-diff -ur mate-panel-1.22.0-orig/mate-panel/menu.c mate-panel-1.22.0/mate-panel/menu.c
---- mate-panel-1.22.0-orig/mate-panel/menu.c	2019-04-10 21:52:39.987978574 +0000
-+++ mate-panel-1.22.0/mate-panel/menu.c	2019-04-10 21:52:48.584177316 +0000
-@@ -1187,6 +1187,11 @@
+--- mate-panel-1.28.8/mate-panel/menu.c.orig
++++ mate-panel-1.28.8/mate-panel/menu.c
+@@ -1190,6 +1190,11 @@
  	g_object_set_data (G_OBJECT (menu),
  			   "panel-menu-needs-loading",
  			   GUINT_TO_POINTER (TRUE));
@@ -13,7 +12,7 @@ diff -ur mate-panel-1.22.0-orig/mate-panel/menu.c mate-panel-1.22.0/mate-panel/m
  
  	idle_id = g_idle_add_full (G_PRIORITY_LOW,
  				   submenu_to_display_in_idle,
-@@ -1207,6 +1212,52 @@
+@@ -1210,6 +1215,52 @@
                                                menu);
  }
  
@@ -66,22 +65,20 @@ diff -ur mate-panel-1.22.0-orig/mate-panel/menu.c mate-panel-1.22.0/mate-panel/m
  GtkWidget *
  create_applications_menu (const char *menu_file,
  			  const char *menu_path,
-diff -ur mate-panel-1.22.0-orig/mate-panel/menu.h mate-panel-1.22.0/mate-panel/menu.h
---- mate-panel-1.22.0-orig/mate-panel/menu.h	2019-04-10 21:52:39.981037692 +0000
-+++ mate-panel-1.22.0/mate-panel/menu.h	2019-04-10 21:52:48.584765675 +0000
-@@ -70,6 +70,8 @@
+--- mate-panel-1.28.8/mate-panel/menu.h.orig
++++ mate-panel-1.28.8/mate-panel/menu.h
+@@ -71,6 +71,8 @@
  
  gboolean menu_dummy_button_press_event (GtkWidget      *menuitem,
  					GdkEventButton *event);
 +void run_applications (GtkWidget *widget, gpointer user_data);
 +void applications_menu_append (GtkWidget *main_menu);
  
- 
  #ifdef __cplusplus
-diff -ur mate-panel-1.22.0-orig/mate-panel/panel-menu-bar.c mate-panel-1.22.0/mate-panel/panel-menu-bar.c
---- mate-panel-1.22.0-orig/mate-panel/panel-menu-bar.c	2019-04-10 21:52:39.991470004 +0000
-+++ mate-panel-1.22.0/mate-panel/panel-menu-bar.c	2019-04-10 21:52:48.586036900 +0000
-@@ -179,6 +179,9 @@
+ }
+--- mate-panel-1.28.8/mate-panel/panel-menu-bar.c.orig
++++ mate-panel-1.28.8/mate-panel/panel-menu-bar.c
+@@ -168,6 +168,9 @@
  
  	menubar->priv->applications_menu = create_applications_menu("mate-applications.menu", NULL, TRUE);
  
@@ -91,10 +88,9 @@ diff -ur mate-panel-1.22.0-orig/mate-panel/panel-menu-bar.c mate-panel-1.22.0/ma
  	menubar->priv->applications_item = panel_image_menu_item_new();
  	gtk_menu_item_set_label(GTK_MENU_ITEM(menubar->priv->applications_item), _("Applications"));
  
-diff -ur mate-panel-1.22.0-orig/mate-panel/panel-menu-items.c mate-panel-1.22.0/mate-panel/panel-menu-items.c
---- mate-panel-1.22.0-orig/mate-panel/panel-menu-items.c	2019-04-10 21:52:39.992314690 +0000
-+++ mate-panel-1.22.0/mate-panel/panel-menu-items.c	2019-04-10 21:52:48.585514124 +0000
-@@ -1222,6 +1222,8 @@
+--- mate-panel-1.28.8/mate-panel/panel-menu-items.c.orig
++++ mate-panel-1.28.8/mate-panel/panel-menu-items.c
+@@ -1221,6 +1221,8 @@
  
  	panel_menu_items_append_from_desktop (menu, "mate-user-guide.desktop", NULL, FALSE);
  
