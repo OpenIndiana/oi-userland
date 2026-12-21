@@ -1,5 +1,8 @@
---- mate-system-monitor-1.24.0/Makefile.am.orig	Sat Sep 12 22:28:19 2020
-+++ mate-system-monitor-1.24.0/Makefile.am	Sat Sep 12 22:29:01 2020
+illumos: MATE system monitor ships a polkit policy file, but illumos has no
+polkit, so the policy template is not distributed, not generated and not
+installed.
+--- mate-system-monitor-1.28.1/Makefile.am.orig
++++ mate-system-monitor-1.28.1/Makefile.am
 @@ -13,9 +13,6 @@
  $(appdata_DATA): $(appdata_in_files)
  	$(AM_V_GEN) $(MSGFMT) --xml --template $< -d $(top_srcdir)/po -o $@
@@ -8,9 +11,9 @@
 -	$(AM_V_GEN) sed -e "s|\@pkglibexecdir\@|$(pkglibexecdir)|" $< > $@
 -
  DISTCHECK_CONFIGURE_FLAGS = \
+ 	--enable-compile-warnings=no \
  	CFLAGS='-Wno-deprecated-declarations'
- 
-@@ -23,17 +20,16 @@
+@@ -24,7 +21,6 @@
  	autogen.sh \
  	$(man_MANS) \
  	$(appdata_in_files) \
@@ -18,6 +21,8 @@
  	mate-system-monitor.desktop.in \
  	omf.make \
  	xmldocs.make
+@@ -42,11 +38,11 @@
+ 	tools/meson.build
  
  polkit_policydir = $(datadir)/polkit-1/actions
 -polkit_policy_in_files = org.mate.mate-system-monitor.policy.in
@@ -30,7 +35,7 @@
  
  Applicationsdir = $(datadir)/applications
  Applications_in_files = mate-system-monitor.desktop.in
-@@ -47,9 +43,7 @@
+@@ -60,9 +56,7 @@
  CLEANFILES = mate-system-monitor.appdata.xml
  
  DISTCLEANFILES = \
