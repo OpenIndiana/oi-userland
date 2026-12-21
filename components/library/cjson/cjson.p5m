@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"). You may
+# only use this file in accordance with the terms of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source. A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Andreas Wacknitz
+#
+
+set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.summary value="$(COMPONENT_SUMMARY)"
+set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
+set name=info.upstream-url value=$(COMPONENT_PROJECT_URL)
+set name=info.source-url value=$(COMPONENT_ARCHIVE_URL)
+set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
+
+license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
+
+file path=usr/include/cjson/cJSON.h
+link path=usr/lib/$(MACH64)/libcjson.so target=libcjson.so.1
+link path=usr/lib/$(MACH64)/libcjson.so.1 target=libcjson.so.$(HUMAN_VERSION)
+file path=usr/lib/$(MACH64)/libcjson.so.$(HUMAN_VERSION)
+file path=usr/lib/$(MACH64)/cmake/cJSON/cJSONConfig.cmake
+file path=usr/lib/$(MACH64)/cmake/cJSON/cJSONConfigVersion.cmake
+file path=usr/lib/$(MACH64)/cmake/cJSON/cjson.cmake
+file path=usr/lib/$(MACH64)/cmake/cJSON/cjson-noconfig.cmake
+file path=usr/lib/$(MACH64)/pkgconfig/libcjson.pc
