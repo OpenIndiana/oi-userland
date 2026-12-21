@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		rapidfuzz
-HUMAN_VERSION =			4.0.0
+HUMAN_VERSION =			4.0.1
 COMPONENT_SUMMARY =		rapid fuzzy string matching
 COMPONENT_PROJECT_URL =		https://github.com/rapidfuzz/RapidFuzz
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:eb3b2e6f3b2837339960b75bd151c7f782cda7f98b514403bea86c8b395dddde
+	sha256:e8605966c19d216f498e28e8f52ff9f9446dfb2df75666869bf5a8140d50216a
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
