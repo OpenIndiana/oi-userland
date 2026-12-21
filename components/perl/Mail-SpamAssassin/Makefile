@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Mail-SpamAssassin
-HUMAN_VERSION =			4.000002
+HUMAN_VERSION =			4.000003
 COMPONENT_SUMMARY =		Apache SpamAssassin is an extensible email filter which is used to identify spam
 COMPONENT_CPAN_AUTHOR =		GBECHIS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:c521be978cef3d49b1e139477ca60a0bd498345fc98274796e44161fae49a17f
+	sha256:b741c964bc2a821d887cb6e18ea50f1c97756b8e28b51b92ccb50f8dc17e46fd
 COMPONENT_LICENSE =		Apache-2.0
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -35,9 +35,9 @@ include $(WS_MAKE_RULES)/common.mk
 # see the PACKAGING file
 CONFIGURE_OPTIONS += INSTALLDIRS=vendor
 CONFIGURE_OPTIONS += CONTACT_ADDRESS=postmaster@example.com
-CONFIGURE_OPTIONS += SYSCONFDIR=/etc
-CONFIGURE_OPTIONS += DATADIR=/usr/share/spamassassin
-CONFIGURE_OPTIONS += LOCALSTATEDIR=/var/spamassassin
+CONFIGURE_OPTIONS += SYSCONFDIR=$(ETCDIR)
+CONFIGURE_OPTIONS += DATADIR=$(USRSHAREDIR)/spamassassin
+CONFIGURE_OPTIONS += LOCALSTATEDIR=$(VARDIR)/spamassassin
 CONFIGURE_OPTIONS += ENABLE_SSL=yes
 CONFIGURE_OPTIONS += CONFIGURE="\$$(PERL_BIN) spamc/configure.pl LDFLAGS=-L$(OPENSSL_LIBDIR) CFLAGS=-I$(OPENSSL_INCDIR)"
 CONFIGURE_OPTIONS += < /dev/null
@@ -52,45 +52,44 @@ COMPONENT_POST_INSTALL_ACTION += \
 	$(CP) $(COMPONENT_DIR)/files/spamassassin.xml $(PROTO_DIR)/lib/svc/manifest/network ;
 
 # Auto-generated dependencies
-PERL_REQUIRED_PACKAGES += library/perl-5/archive-tar
-PERL_REQUIRED_PACKAGES += library/perl-5/archive-zip
-PERL_REQUIRED_PACKAGES += library/perl-5/bsd-resource
-PERL_REQUIRED_PACKAGES += library/perl-5/db_file
-PERL_REQUIRED_PACKAGES += library/perl-5/dbd-sqlite
-PERL_REQUIRED_PACKAGES += library/perl-5/dbi
-PERL_REQUIRED_PACKAGES += library/perl-5/email-address-xs
-PERL_REQUIRED_PACKAGES += library/perl-5/encode-detect
-PERL_REQUIRED_PACKAGES += library/perl-5/extutils-makemaker
-PERL_REQUIRED_PACKAGES += library/perl-5/geo-ip
-PERL_REQUIRED_PACKAGES += library/perl-5/html-parser
-PERL_REQUIRED_PACKAGES += library/perl-5/io-compress
-PERL_REQUIRED_PACKAGES += library/perl-5/io-socket-ip
-PERL_REQUIRED_PACKAGES += library/perl-5/io-socket-ssl
-PERL_REQUIRED_PACKAGES += library/perl-5/io-string
-PERL_REQUIRED_PACKAGES += library/perl-5/io-zlib
-PERL_REQUIRED_PACKAGES += library/perl-5/ip-country
-PERL_REQUIRED_PACKAGES += library/perl-5/ip-country-db_file
-PERL_REQUIRED_PACKAGES += library/perl-5/libnet
-PERL_REQUIRED_PACKAGES += library/perl-5/lwp-protocol-https
-PERL_REQUIRED_PACKAGES += library/perl-5/mail-dkim
-PERL_REQUIRED_PACKAGES += library/perl-5/mail-dmarc
-PERL_REQUIRED_PACKAGES += library/perl-5/mail-spf
-PERL_REQUIRED_PACKAGES += library/perl-5/mime-base64
-PERL_REQUIRED_PACKAGES += library/perl-5/net-cidr-lite
-PERL_REQUIRED_PACKAGES += library/perl-5/net-dns
-PERL_REQUIRED_PACKAGES += library/perl-5/net-libidn
-PERL_REQUIRED_PACKAGES += library/perl-5/net-libidn2
-PERL_REQUIRED_PACKAGES += library/perl-5/net-patricia
-PERL_REQUIRED_PACKAGES += library/perl-5/netaddr-ip
-PERL_REQUIRED_PACKAGES += library/perl-5/pod-usage
-PERL_REQUIRED_PACKAGES += library/perl-5/razor2-client-agent
-PERL_REQUIRED_PACKAGES += library/perl-5/time-local
-PERL_REQUIRED_PACKAGES += runtime/perl
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
+REQUIRED_PACKAGES.perl += library/perl-5/archive-tar
+REQUIRED_PACKAGES.perl += library/perl-5/archive-zip
+REQUIRED_PACKAGES.perl += library/perl-5/bsd-resource
+REQUIRED_PACKAGES.perl += library/perl-5/db_file
+REQUIRED_PACKAGES.perl += library/perl-5/dbd-sqlite
+REQUIRED_PACKAGES.perl += library/perl-5/dbi
+REQUIRED_PACKAGES.perl += library/perl-5/email-address-xs
+REQUIRED_PACKAGES.perl += library/perl-5/encode-detect
+REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
+REQUIRED_PACKAGES.perl += library/perl-5/geo-ip
+REQUIRED_PACKAGES.perl += library/perl-5/html-parser
+REQUIRED_PACKAGES.perl += library/perl-5/io-compress
+REQUIRED_PACKAGES.perl += library/perl-5/io-socket-ip
+REQUIRED_PACKAGES.perl += library/perl-5/io-socket-ssl
+REQUIRED_PACKAGES.perl += library/perl-5/io-zlib
+REQUIRED_PACKAGES.perl += library/perl-5/ip-country
+REQUIRED_PACKAGES.perl += library/perl-5/ip-country-db_file
+REQUIRED_PACKAGES.perl += library/perl-5/libnet
+REQUIRED_PACKAGES.perl += library/perl-5/lwp-protocol-https
+REQUIRED_PACKAGES.perl += library/perl-5/mail-dkim
+REQUIRED_PACKAGES.perl += library/perl-5/mail-dmarc
+REQUIRED_PACKAGES.perl += library/perl-5/mail-spf
+REQUIRED_PACKAGES.perl += library/perl-5/mime-base64
+REQUIRED_PACKAGES.perl += library/perl-5/net-cidr-lite
+REQUIRED_PACKAGES.perl += library/perl-5/net-dns
+REQUIRED_PACKAGES.perl += library/perl-5/net-libidn
+REQUIRED_PACKAGES.perl += library/perl-5/net-libidn2
+REQUIRED_PACKAGES.perl += library/perl-5/net-patricia
+REQUIRED_PACKAGES.perl += library/perl-5/netaddr-ip
+REQUIRED_PACKAGES.perl += library/perl-5/pod-usage
+REQUIRED_PACKAGES.perl += library/perl-5/razor2-client-agent
+REQUIRED_PACKAGES.perl += library/perl-5/time-local
+REQUIRED_PACKAGES.perl += runtime/perl
 TEST_REQUIRED_PACKAGES.perl += library/perl-5/devel-cycle
 TEST_REQUIRED_PACKAGES.perl += library/perl-5/net-dns
 TEST_REQUIRED_PACKAGES.perl += library/perl-5/test-simple
