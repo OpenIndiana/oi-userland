@@ -17,6 +17,32 @@ PASS: tests/cli-colorspace.tap 16
 PASS: tests/cli-colorspace.tap 17
 PASS: tests/cli-colorspace.tap 18
 PASS: tests/cli-colorspace.tap 19
+PASS: tests/cli-colorspace.tap 20
+PASS: tests/cli-colorspace.tap 21
+PASS: tests/cli-colorspace.tap 22
+PASS: tests/cli-colorspace.tap 23
+PASS: tests/cli-colorspace.tap 24
+PASS: tests/cli-colorspace.tap 25
+PASS: tests/cli-colorspace.tap 26
+PASS: tests/cli-colorspace.tap 27
+PASS: tests/cli-colorspace.tap 28
+PASS: tests/cli-exif.tap 1 - little image dimensions
+PASS: tests/cli-exif.tap 2 - little EXIF dimensions
+PASS: tests/cli-exif.tap 3 - little thumbnail dimensions
+PASS: tests/cli-exif.tap 4 - little thumbnail metadata
+PASS: tests/cli-exif.tap 5 - big image dimensions
+PASS: tests/cli-exif.tap 6 - big EXIF dimensions
+PASS: tests/cli-exif.tap 7 - big thumbnail dimensions
+PASS: tests/cli-exif.tap 8 - little SHORT promotion
+PASS: tests/cli-exif.tap 9 - big SHORT promotion
+PASS: tests/cli-exif.tap 10 - malformed ExifIFD pointer is ignored
+PASS: tests/cli-exif.tap 11 - valid dimensions before malformed IFD1
+SKIP: tests/cli-heic.tap - AVIF coder unavailable
+PASS: tests/cli-mogrify.tap 1
+PASS: tests/cli-mogrify.tap 2
+PASS: tests/cli-pcx.tap 1
+PASS: tests/cli-pcx.tap 2
+PASS: tests/cli-pcx.tap 3
 PASS: tests/cli-pipe.tap 1
 PASS: tests/cli-pipe.tap 2
 PASS: tests/cli-pipe.tap 3
@@ -34,6 +60,38 @@ PASS: tests/cli-pipe.tap 14
 PASS: tests/cli-pipe.tap 15
 PASS: tests/cli-pipe.tap 16
 PASS: tests/cli-pipe.tap 17
+PASS: tests/cli-pipe.tap 18 - direct MIFF output succeeds
+PASS: tests/cli-pipe.tap 19 - stdout MIFF output succeeds
+PASS: tests/cli-pipe.tap 20 - direct MIFF output reports a write failure
+PASS: tests/cli-pipe.tap 21 - stdout MIFF output reports a write failure
+PASS: tests/cli-pipe.tap 22 - ping reads GIF with trailing data
+PASS: tests/cli-pipe.tap 23 - decode reads GIF with trailing data
+PASS: tests/cli-pipe.tap 24 - BLACKANDWHITE_ALPHA opacity
+PASS: tests/cli-pipe.tap 25 - GRAYSCALE_ALPHA opacity
+PASS: tests/cli-pipe.tap 26 - one-bit PAM writer round trip
+PASS: tests/cli-pipe.tap 27 - 64-bit raw export of a full-range sample
+PASS: tests/cli-pipe.tap 28 - indexed ASE cel decodes to palette colors
+PASS: tests/cli-pipe.tap 29 - depth reduction of a mid-range sample
+PASS: tests/cli-pipe.tap 30 - Rec601Luma preserves a full-range neutral sample
+PASS: tests/cli-pipe.tap 31 - Rec601Luminance preserves a full-range neutral sample
+PASS: tests/cli-pipe.tap 32 - Rec709Luma preserves a full-range neutral sample
+PASS: tests/cli-pipe.tap 33 - Rec709Luminance preserves a full-range neutral sample
+PASS: tests/cli-policy.tap 1
+PASS: tests/cli-policy.tap 2
+PASS: tests/cli-policy.tap 3
+PASS: tests/cli-svg.tap 1
+SKIP: tests/cli-svg.tap 2 # SKIP MSVG coder unavailable
+PASS: tests/cli-svg.tap 3
+PASS: tests/cli-svg.tap 4
+SKIP: tests/cli-svg.tap 5 # SKIP MSVG coder or a font family with a space unavailable
+PASS: tests/cli-statistic.tap 1
+PASS: tests/cli-statistic.tap 2
+PASS: tests/cli-statistic.tap 3
+PASS: tests/cli-statistic.tap 4
+PASS: tests/cli-tiff.tap 1
+SKIP: tests/cli-uhdr.tap - UHDR coder unavailable
+SKIP: tests/cli-uhdr-encoder.tap - JPEG or UHDR coder unavailable
+SKIP: tests/cli-uhdr-resize-filter.tap - JPEG or UHDR coder unavailable
 PASS: tests/validate-colorspace.tap 1
 PASS: tests/validate-compare.tap 1
 PASS: tests/validate-composite.tap 1
@@ -47,6 +105,25 @@ PASS: tests/validate-magick.tap 1
 PASS: tests/validate-montage.tap 1
 PASS: tests/validate-stream.tap 1
 PASS: tests/drawtest.tap 1
+PASS: tests/guided-filter.tap 1 - identity as epsilon -> 0
+PASS: tests/guided-filter.tap 2 - explicit color guide equal to input is near identity
+PASS: tests/guided-filter.tap 3 - flat region noise is reduced 4x or more
+PASS: tests/guided-filter.tap 4 - noise in the flats of a step is reduced
+PASS: tests/guided-filter.tap 5 - step edge is preserved (better than a blur)
+PASS: tests/guided-filter.tap 6 - constant image is unchanged (with subsampling)
+PASS: tests/guided-filter.tap 7 - fast guided filter (s=2) approximates the exact filter
+PASS: tests/guided-filter.tap 8 - -channel R filters red only
+PASS: tests/guided-filter.tap 9 - mismatched guide size is rejected
+PASS: tests/guided-filter.tap 10 - gray guide image smooths the input
+PASS: tests/guided-filter.tap 11 - color guidance mode with subsampling
+PASS: tests/guided-filter.tap 12 - alpha is filtered and hidden colors do not bleed
+PASS: tests/guided-filter.tap 13 - MagickGuidedFilterImage self-guided
+PASS: tests/guided-filter.tap 14 - MagickGuidedFilterImage with a guide wand
+PASS: tests/guided-filter.tap 15 - -guided-filter identity as epsilon -> 0
+PASS: tests/guided-filter.tap 16 - -guided-filter subsampling syntax
+PASS: tests/guided-filter.tap 17 - -define guided-filter:guide size mismatch is rejected
+PASS: tests/guided-filter.tap 18 - mogrify and convert accept -guided-filter
+SKIP: tests/resize-filter-pixels.tap - Q16 non-HDRI build required
 PASS: tests/wandtest.tap 1
 PASS: Magick++/tests/tests.tap 1
 PASS: Magick++/tests/tests.tap 2
@@ -61,6 +138,7 @@ PASS: Magick++/tests/tests.tap 10
 PASS: Magick++/tests/tests.tap 11
 PASS: Magick++/tests/tests.tap 12
 PASS: Magick++/tests/tests.tap 13
+PASS: Magick++/tests/tests.tap 14
 PASS: Magick++/demo/demos.tap 1
 PASS: Magick++/demo/demos.tap 2
 PASS: Magick++/demo/demos.tap 3
@@ -85,9 +163,9 @@ PASS: Magick++/demo/demos.tap 21
 PASS: Magick++/demo/demos.tap 22
 PASS: Magick++/demo/demos.tap 23
 PASS: Magick++/demo/demos.tap 24
-# TOTAL: 87
-# PASS:  87
-# SKIP:  0
+# TOTAL: 165
+# PASS:  158
+# SKIP:  7
 # XFAIL: 0
 # FAIL:  0
 # XPASS: 0

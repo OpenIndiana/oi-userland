@@ -4,18 +4,20 @@ correct location.
 This patch comes from in-house.  It has not been submitted upstream; plans
 unclear.
 
---- ImageMagick-7.1.1-43/MagickCore/module.c.orig
-+++ ImageMagick-7.1.1-43/MagickCore/module.c
-@@ -78,7 +78,7 @@
+--- ImageMagick-7.1.2-38/MagickCore/module.c.orig
++++ ImageMagick-7.1.2-38/MagickCore/module.c
+@@ -78,8 +78,8 @@
    Define declarations.
  */
  #if defined(MAGICKCORE_LTDL_DELEGATE)
+-#  define FilterGlobExpression "*.la"
 -#  define ModuleGlobExpression "*.la"
++#  define FilterGlobExpression "*.so"
 +#  define ModuleGlobExpression "*.so"
  #else
  #  if defined(_DEBUG)
- #    define ModuleGlobExpression "IM_MOD_DB_*.dll"
-@@ -1475,7 +1475,7 @@
+ #    define FilterGlobExpression "FILTER_DB_*.dll"
+@@ -1525,7 +1525,7 @@
    if (IsEventLogging() != MagickFalse)
      (void) LogMagickEvent(TraceEvent,GetMagickModule(),"%s",tag);
  #if defined(MAGICKCORE_LTDL_DELEGATE)
@@ -24,7 +26,7 @@ unclear.
    (void) LocaleLower(name);
  #else
  #if defined(MAGICKCORE_WINDOWS_SUPPORT)
-@@ -1529,7 +1529,7 @@
+@@ -1583,7 +1583,7 @@
  #elif !defined(MAGICKCORE_LTDL_DELEGATE)
    (void) FormatLocaleString(name,MagickPathExtent,"%s.dll",tag);
  #else
@@ -33,8 +35,8 @@ unclear.
  #endif
  }
  
---- ImageMagick-7.1.1-43/common.shi.in.orig
-+++ ImageMagick-7.1.1-43/common.shi.in
+--- ImageMagick-7.1.2-38/common.shi.in.orig
++++ ImageMagick-7.1.2-38/common.shi.in
 @@ -19,9 +19,9 @@
  DRAWTEST="@abs_top_builddir@/tests/drawtest"
  WANDTEST="@abs_top_builddir@/tests/wandtest"
