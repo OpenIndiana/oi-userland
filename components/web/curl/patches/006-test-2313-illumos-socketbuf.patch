@@ -1,0 +1,55 @@
+Test 2313 in curl 8.24.0 fails.
+
+AF_UNIX sockets on illumos ignore SO_SNDBUF and SO_RCVBUF, so the socket in
+this test absorbs a whole frame at once and the residual curl_ws_send() of
+zero bytes upstream relies on would put an extra, unexpected frame on the
+wire.  Without it the PONG queued for the PING behind the frame is never
+flushed; receiving until the socket is empty allows libcurl to send it.
+--- curl-8.24.0/tests/libtest/lib2313.c.orig
++++ curl-8.24.0/tests/libtest/lib2313.c
+@@ -248,6 +248,26 @@
+   return CURLE_OK;
+ }
+ 
++/* Receiving until the socket is empty */
++static CURLcode t2313_recvdrain(CURL *curl, char *buf, size_t buflen,
++                                size_t *pnread,
++                                const struct curl_ws_frame **pmeta)
++{
++  CURLcode result = CURLE_OK;
++  int i;
++
++  for(i = 0; i < 100; i++) {
++    result = curl_ws_recv(curl, buf, buflen, pnread, pmeta);
++    if(result == CURLE_AGAIN) {
++      curlx_wait_ms(10);
++      continue;
++    }
++    if(result)
++      return result;
++  }
++  return CURLE_OK;
++}
++
+ #define T2313_GROW_NEVER 0
+ #define T2313_GROW_BEFORE_RECV 1 /* curl_ws_recv() sends the frame's rest */
+ #define T2313_GROW_AFTER_RECV 2  /* one more call sends all of it */
+@@ -317,7 +337,18 @@
+   if(grow == T2313_GROW_AFTER_RECV)
+     t2313_bufsize(&ctx, 1024 * 1024);
+   t2313_drain(&ctx);
++  /* The residual call finishes a frame that did not fit the socket. When the
++   * socket absorbed the whole frame (AF_UNIX on illumos ignores SO_SNDBUF
++   * and SO_RCVBUF), nothing is left of it and a further curl_ws_send() of
++   * zero bytes would put an extra, unexpected frame on the wire. */
++  if(len && (sent == len))
++    result = CURLE_OK;
++  else
+   result = t2313_send(curl, &ctx, t2313_payload + sent, len - sent);
++  /* Draining the receive side lets libcurl decode the PING that arrived
++   * behind the frame and flush the PONG it has queued already. */
++  if(len && !result)
++    result = t2313_recvdrain(curl, buf, sizeof(buf), &nread, &meta);
+   if(!result && more)
+     result = t2313_send(curl, &ctx, more, strlen(more));
+   if(result)
