@@ -420,7 +420,8 @@ PYTEST_ADDOPTS += --color=no
 PYTEST_ADDOPTS += --cache-clear
 
 # Make sure we test installed modules
-PYTEST_ADDOPTS += --import-mode=append
+PYTEST_IMPORTMODE = --import-mode=append
+PYTEST_ADDOPTS += $(PYTEST_IMPORTMODE)
 
 # Create list of required pytest plugins.
 define pytest-plugin
