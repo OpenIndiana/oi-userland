@@ -22,6 +22,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         webkitgtk-60
 COMPONENT_VERSION=      2.54.5
+COMPONENT_REVISION=     1
 COMPONENT_SUMMARY=      Web content engine library for GTK+
 COMPONENT_SRC=          webkitgtk-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
