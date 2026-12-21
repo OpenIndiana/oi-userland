@@ -21,10 +21,10 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		libcst
-HUMAN_VERSION =			1.9.0
+HUMAN_VERSION =			1.10.0
 COMPONENT_SUMMARY =		A concrete syntax tree with AST-like properties for Python 3.0 through 3.15 programs.
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:087b58a9afe076bb08e2d726478e1f16cb928d67ffa9092817e033c335de522a
+	sha256:3d0a2a2aaee4eb5f70eba9339284a67cc48d1fc7d680a081c2b5075472a58222
 COMPONENT_LICENSE =		MIT OR PSF-2.0
 COMPONENT_LICENSE_FILE =	LICENSE
 
