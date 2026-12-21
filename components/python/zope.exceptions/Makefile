@@ -15,17 +15,14 @@
 #
 
 BUILD_STYLE = pyproject
-USE_COMMON_TEST_MASTER = no
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		zope_exceptions
-HUMAN_VERSION =			6.0
-COMPONENT_REVISION =		2
+HUMAN_VERSION =			6.1
 COMPONENT_SUMMARY =		Zope Exceptions
-COMPONENT_PROJECT_URL =		https://github.com/zopefoundation/zope.exceptions
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:0ac0e078ecdd8acb5da231c39fc6454bdf3249216fd1c06d0578bf8ea6bf3299
+	sha256:fffd3c6995111051f4384ec77c5f40ca7a7ceb879c9c6c94bd98426bb59be3fc
 COMPONENT_LICENSE =		ZPL-2.1
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 
@@ -39,6 +36,9 @@ COMPONENT_LICENSE_FILE =	LICENSE.txt
 # a case the required projects are not available yet (bootstrap).
 #
 PYTHON_TEST_BOOTSTRAP = yes
+
+# Python 3.9 is not supported by zope.exceptions >= 6.1
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
 
