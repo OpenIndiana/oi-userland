@@ -3,7 +3,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 767 items
+collecting ... collected 830 items
 
 tests/test_api.py::TestSoupSieve::test_cache PASSED
 tests/test_api.py::TestSoupSieve::test_closest_match_complex_parent PASSED
@@ -11,6 +11,7 @@ tests/test_api.py::TestSoupSieve::test_closest_match_parent PASSED
 tests/test_api.py::TestSoupSieve::test_closest_match_self PASSED
 tests/test_api.py::TestSoupSieve::test_closest_must_be_parent PASSED
 tests/test_api.py::TestSoupSieve::test_copy_pickle PASSED
+tests/test_api.py::TestSoupSieve::test_custom_hash_selector_limit PASSED
 tests/test_api.py::TestSoupSieve::test_document_strings_not_retained PASSED
 tests/test_api.py::TestSoupSieve::test_equal_hash_collision PASSED
 tests/test_api.py::TestSoupSieve::test_equal_shared PASSED
@@ -33,7 +34,12 @@ tests/test_api.py::TestSoupSieve::test_filter_tag PASSED
 tests/test_api.py::TestSoupSieve::test_filter_tag_order PASSED
 tests/test_api.py::TestSoupSieve::test_ignore PASSED
 tests/test_api.py::TestSoupSieve::test_ignore_aliases PASSED
+tests/test_api.py::TestSoupSieve::test_ignore_compiled_pattern PASSED
 tests/test_api.py::TestSoupSieve::test_ignore_escaped_and_cased_names PASSED
+tests/test_api.py::TestSoupSieve::test_ignore_invalid_names 
+tests/test_api.py::TestSoupSieve::test_ignore_invalid_names PASSED
+tests/test_api.py::TestSoupSieve::test_ignore_names_with_a_null_or_a_non_ascii_letter 
+tests/test_api.py::TestSoupSieve::test_ignore_names_with_a_null_or_a_non_ascii_letter PASSED
 tests/test_api.py::TestSoupSieve::test_immutable_dict_size PASSED
 tests/test_api.py::TestSoupSieve::test_iselect PASSED
 tests/test_api.py::TestSoupSieve::test_iselect_order PASSED
@@ -41,7 +47,11 @@ tests/test_api.py::TestSoupSieve::test_keyword_limit PASSED
 tests/test_api.py::TestSoupSieve::test_long_values_not_copied PASSED
 tests/test_api.py::TestSoupSieve::test_lowercase_names_not_copied PASSED
 tests/test_api.py::TestSoupSieve::test_match PASSED
+tests/test_api.py::TestSoupSieve::test_max_selectors_default PASSED
+tests/test_api.py::TestSoupSieve::test_names_agree 
+tests/test_api.py::TestSoupSieve::test_names_agree PASSED
 tests/test_api.py::TestSoupSieve::test_nocache_tree_changes_during_iselect PASSED
+tests/test_api.py::TestSoupSieve::test_pickle_mapping_hash PASSED
 tests/test_api.py::TestSoupSieve::test_pickle_nested PASSED
 tests/test_api.py::TestSoupSieve::test_pickle_null_and_selector PASSED
 tests/test_api.py::TestSoupSieve::test_pickle_shared PASSED
@@ -51,6 +61,8 @@ tests/test_api.py::TestSoupSieve::test_select_limit PASSED
 tests/test_api.py::TestSoupSieve::test_select_one PASSED
 tests/test_api.py::TestSoupSieve::test_select_one_none PASSED
 tests/test_api.py::TestSoupSieve::test_select_order PASSED
+tests/test_api.py::TestSoupSieve::test_select_skips_tag_names_exactly_in_xml PASSED
+tests/test_api.py::TestSoupSieve::test_select_skips_tag_names_without_caching_them PASSED
 tests/test_api.py::TestSoupSieve::test_unescaped_non_ascii_identifiers PASSED
 tests/test_api.py::TestSoupSieve::test_uses_scope PASSED
 tests/test_api.py::TestSoupSieve::test_util_lower_not_cached PASSED
@@ -90,16 +102,28 @@ tests/test_extra/test_attribute.py::TestAttributeEquivalence::test_attribute_not
 tests/test_extra/test_attribute.py::TestAttributeEquivalence::test_attribute_not_equal_values PASSED
 tests/test_extra/test_attribute.py::TestAttributeEquivalence::test_missing_attribute SKIPPED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom_invalid_escapes_and_quotes PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom_syntax PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_bad_custom_trailing_newline PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_collision PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_dependency PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_dependency_out_of_order PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_dependency_recursion PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_escaped_dashes 
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_escaped_dashes PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_escaped_special_chars PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_escapes PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_flags 
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_flags PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_ignore 
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_ignore PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_ignore_iterator PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_null_preprocessing PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_select PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_selectors PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_custom_selectors_exotic PASSED
+tests/test_extra/test_custom.py::TestCustomSelectors::test_precompiled_custom_ignore 
+tests/test_extra/test_custom.py::TestCustomSelectors::test_precompiled_custom_ignore PASSED
 tests/test_extra/test_custom.py::TestCustomSelectors::test_pseudo_class_collision PASSED
 tests/test_extra/test_iframe.py::TestIframe::test_contains PASSED
 tests/test_extra/test_iframe.py::TestIframe::test_contents_are_children PASSED
@@ -134,10 +158,13 @@ tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_quoted_w
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_quoted_with_escaped_newline_with_carriage_return PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_quoted_with_space PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_quoted_without_space PASSED
+tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_short_circuit 
+tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_short_circuit PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_values_across_boundaries PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_warn PASSED
 tests/test_extra/test_soup_contains.py::TestSoupContains::test_contains_with_descendants PASSED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own PASSED
+tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_adjacent_text_nodes PASSED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_cdata_html5 SKIPPED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_cdata_lxml_html PASSED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_cdata_py_html PASSED
@@ -151,6 +178,7 @@ tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_o
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_mixed_nested PASSED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_mixed_text_boundaries 
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_mixed_text_boundaries PASSED
+tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_text_split_by_a_comment PASSED
 tests/test_extra/test_soup_contains_own.py::TestSoupContainsOwn::test_contains_own_with_broken_text PASSED
 tests/test_extra/test_template.py::TestTemplate::test_closest_stops_at_template PASSED
 tests/test_extra/test_template.py::TestTemplate::test_compiled_pattern_from_different_scopes PASSED
@@ -179,7 +207,12 @@ tests/test_extra/test_template.py::TestTemplate::test_template_is_an_element PAS
 tests/test_extra/test_template.py::TestTemplate::test_top_level_siblings PASSED
 tests/test_extra/test_template.py::TestTemplate::test_xhtml PASSED
 tests/test_level1/test_active.py::TestActive::test_active PASSED
+tests/test_level1/test_at_rule.py::TestAtRule::test_at_in_value_or_escape 
+tests/test_level1/test_at_rule.py::TestAtRule::test_at_in_value_or_escape PASSED
+tests/test_level1/test_at_rule.py::TestAtRule::test_at_rule 
 tests/test_level1/test_at_rule.py::TestAtRule::test_at_rule PASSED
+tests/test_level1/test_at_rule.py::TestAtRule::test_not_at_rule 
+tests/test_level1/test_at_rule.py::TestAtRule::test_not_at_rule PASSED
 tests/test_level1/test_class.py::TestClass::test_class PASSED
 tests/test_level1/test_class.py::TestClass::test_class_xhtml PASSED
 tests/test_level1/test_class.py::TestClass::test_malformed_class PASSED
@@ -213,10 +246,16 @@ tests/test_level1/test_descendant.py::TestDescendants::test_shared_ancestors PAS
 tests/test_level1/test_escapes.py::TestEscapes::test_escapes PASSED
 tests/test_level1/test_escapes.py::TestEscapes::test_surrogate_escape_is_replacement PASSED
 tests/test_level1/test_escapes.py::TestEscapes::test_unescape_backslash_before_trailing_newline PASSED
+tests/test_level1/test_escapes.py::TestEscapes::test_unescape_hex_before_comment PASSED
+tests/test_level1/test_escapes.py::TestEscapes::test_uppercase_hex_escape_before_space 
+tests/test_level1/test_escapes.py::TestEscapes::test_uppercase_hex_escape_before_space PASSED
+tests/test_level1/test_escapes.py::TestEscapes::test_uppercase_nth 
+tests/test_level1/test_escapes.py::TestEscapes::test_uppercase_nth PASSED
 tests/test_level1/test_id.py::TestId::test_id PASSED
 tests/test_level1/test_id.py::TestId::test_malformed_id PASSED
 tests/test_level1/test_id.py::TestId::test_tag_and_id PASSED
 tests/test_level1/test_link.py::TestLink::test_link PASSED
+tests/test_level1/test_link.py::TestLink::test_link_svg SKIPPED (no ...)
 tests/test_level1/test_link.py::TestLink::test_tag_and_link PASSED
 tests/test_level1/test_list.py::TestSelectorLists::test_invalid_double_comma PASSED
 tests/test_level1/test_list.py::TestSelectorLists::test_invalid_end_comma PASSED
@@ -303,6 +342,9 @@ tests/test_level3/test_attribute.py::TestAttribute::test_attribute_patterns_scan
 tests/test_level3/test_attribute.py::TestAttribute::test_attribute_space_list_with_newlines PASSED
 tests/test_level3/test_attribute.py::TestAttribute::test_attribute_starts_with_newlines PASSED
 tests/test_level3/test_checked.py::TestChecked::test_checked PASSED
+tests/test_level3/test_checked.py::TestChecked::test_checked_type_case_xhtml PASSED
+tests/test_level3/test_checked.py::TestChecked::test_detached_radio PASSED
+tests/test_level3/test_checked.py::TestChecked::test_detached_radio_group_form_attribute PASSED
 tests/test_level3/test_checked.py::TestChecked::test_option_deeply_nested PASSED
 tests/test_level3/test_checked.py::TestChecked::test_option_disabled_selected PASSED
 tests/test_level3/test_checked.py::TestChecked::test_option_first_enabled PASSED
@@ -338,6 +380,9 @@ tests/test_level3/test_checked.py::TestChecked::test_radio_group_xhtml PASSED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_hidden_input PASSED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_html5 SKIPPED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_lxml PASSED
+tests/test_level3/test_disabled.py::TestDisabled::test_disabled_nesting_xhtml PASSED
+tests/test_level3/test_disabled.py::TestDisabled::test_disabled_optgroup_wrapper PASSED
+tests/test_level3/test_disabled.py::TestDisabled::test_disabled_option_in_legend PASSED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_python PASSED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_select PASSED
 tests/test_level3/test_disabled.py::TestDisabled::test_disabled_with_nested_disabled_form_html5 SKIPPED
@@ -349,6 +394,7 @@ tests/test_level3/test_empty.py::TestEmpty::test_empty_whitespace PASSED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_hidden_input PASSED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_html5 SKIPPED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_lxml PASSED
+tests/test_level3/test_enabled.py::TestEnabled::test_enable_optgroup_wrapper PASSED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_python PASSED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_select PASSED
 tests/test_level3/test_enabled.py::TestEnabled::test_enable_with_nested_disabled_form_html5 SKIPPED
@@ -431,9 +477,14 @@ tests/test_level3/test_subsequent_sibling.py::TestSubsequentSibling::test_subseq
 tests/test_level3/test_target.py::TestTarget::test_not_target PASSED
 tests/test_level3/test_target.py::TestTarget::test_target PASSED
 tests/test_level4/test_any_link.py::TestAnyLink::test_anylink PASSED
+tests/test_level4/test_any_link.py::TestAnyLink::test_anylink_svg SKIPPED
+tests/test_level4/test_any_link.py::TestAnyLink::test_anylink_svg_upper_xlink SKIPPED
+tests/test_level4/test_any_link.py::TestAnyLink::test_anylink_svg_xhtml PASSED
 tests/test_level4/test_any_link.py::TestAnyLink::test_anylink_xhtml PASSED
 tests/test_level4/test_any_link.py::TestAnyLink::test_anylink_xml PASSED
 tests/test_level4/test_any_link.py::TestAnyLink::test_not_anylink PASSED
+tests/test_level4/test_any_link.py::TestAnyLink::test_not_anylink_svg SKIPPED
+tests/test_level4/test_any_link.py::TestAnyLink::test_not_anylink_svg_xhtml PASSED
 tests/test_level4/test_attribute.py::TestAttribute::test_attribute_case_insensitive_flag_spacing PASSED
 tests/test_level4/test_attribute.py::TestAttribute::test_attribute_forced_case_insensitive PASSED
 tests/test_level4/test_attribute.py::TestAttribute::test_attribute_forced_case_insensitive_xhtml PASSED
@@ -500,6 +551,13 @@ tests/test_level4/test_attribute.py::test_explicit_i_handles_newlines[lxml-~=] P
 tests/test_level4/test_attribute.py::test_explicit_i_handles_newlines[xml-*=] PASSED
 tests/test_level4/test_attribute.py::test_explicit_i_handles_newlines[xml-$=] PASSED
 tests/test_level4/test_attribute.py::test_explicit_i_handles_newlines[xml-~=] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_is_ascii_case_insensitive[i] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_is_ascii_case_insensitive[I] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_is_ascii_case_insensitive[s] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_is_ascii_case_insensitive[S] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_rejects_unicode_lookalikes[\u017f] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_rejects_unicode_lookalikes[\u0130] PASSED
+tests/test_level4/test_attribute.py::test_case_flag_rejects_unicode_lookalikes[\u0131] PASSED
 tests/test_level4/test_current.py::TestCurrent::test_current PASSED
 tests/test_level4/test_current.py::TestCurrent::test_current_func PASSED
 tests/test_level4/test_current.py::TestCurrent::test_current_func_nested PASSED
@@ -510,6 +568,10 @@ tests/test_level4/test_default.py::TestDefault::test_default_cached_none PASSED
 tests/test_level4/test_default.py::TestDefault::test_default_option PASSED
 tests/test_level4/test_default.py::TestDefault::test_default_radio_group PASSED
 tests/test_level4/test_default.py::TestDefault::test_default_submit_buttons PASSED
+tests/test_level4/test_default.py::TestDefault::test_default_type_case_xhtml PASSED
+tests/test_level4/test_default.py::TestDefault::test_detached_form PASSED
+tests/test_level4/test_default.py::TestDefault::test_detached_form_attribute PASSED
+tests/test_level4/test_default.py::TestDefault::test_detached_valid_form_attribute PASSED
 tests/test_level4/test_default.py::TestDefault::test_form_attribute_after_default PASSED
 tests/test_level4/test_default.py::TestDefault::test_form_attribute_after_nested_form PASSED
 tests/test_level4/test_default.py::TestDefault::test_form_attribute_checked PASSED
@@ -565,6 +627,7 @@ tests/test_level4/test_dir.py::TestDir::test_dir_on_input SKIPPED (n...)
 tests/test_level4/test_dir.py::TestDir::test_dir_on_input_root PASSED
 tests/test_level4/test_dir.py::TestDir::test_dir_on_input_unknown_type SKIPPED
 tests/test_level4/test_dir.py::TestDir::test_dir_on_root PASSED
+tests/test_level4/test_dir.py::TestDir::test_dir_on_tel_input PASSED
 tests/test_level4/test_dir.py::TestDir::test_dir_rtl PASSED
 tests/test_level4/test_dir.py::TestDir::test_dir_unknown_value PASSED
 tests/test_level4/test_dir.py::TestDir::test_dir_xml PASSED
@@ -622,6 +685,7 @@ tests/test_level4/test_in_range.py::TestInRange::test_in_range_numeric_exponents
 tests/test_level4/test_in_range.py::TestInRange::test_in_range_range PASSED
 tests/test_level4/test_in_range.py::TestInRange::test_in_range_strict_bounds PASSED
 tests/test_level4/test_in_range.py::TestInRange::test_in_range_time PASSED
+tests/test_level4/test_in_range.py::TestInRange::test_in_range_type_case_xhtml PASSED
 tests/test_level4/test_in_range.py::TestInRange::test_in_range_untyped_input PASSED
 tests/test_level4/test_in_range.py::TestInRange::test_in_range_week PASSED
 tests/test_level4/test_in_range.py::TestInRange::test_range_datetime_local_separator PASSED
@@ -637,6 +701,7 @@ tests/test_level4/test_indeterminate.py::TestIndeterminate::test_form_attribute_
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_iframe PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_indeterminate PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_indeterminate_many_groups PASSED
+tests/test_level4/test_indeterminate.py::TestIndeterminate::test_indeterminate_type_case_xhtml PASSED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_nested_form SKIPPED
 tests/test_level4/test_indeterminate.py::TestIndeterminate::test_nested_form_xhtml PASSED
 tests/test_level4/test_is.py::TestIs::test_invalid_pseudo_class_start_combinator PASSED
@@ -693,6 +758,7 @@ tests/test_level4/test_lang.py::TestLang::test_wildcard_trailing PASSED
 tests/test_level4/test_lang.py::TestLang::test_xml_style_language PASSED
 tests/test_level4/test_lang.py::TestLang::test_xml_style_language_empty_string PASSED
 tests/test_level4/test_lang.py::TestLang::test_xml_style_language_in_html5 SKIPPED
+tests/test_level4/test_lang.py::TestLang::test_xml_style_language_precedence_in_xhtml PASSED
 tests/test_level4/test_local_link.py::TestLocalLink::test_local_link PASSED
 tests/test_level4/test_local_link.py::TestLocalLink::test_not_local_link PASSED
 tests/test_level4/test_matches.py::TestMatches::test_matches PASSED
@@ -715,6 +781,7 @@ tests/test_level4/test_open.py::TestOpen::test_targted_open PASSED
 tests/test_level4/test_optional.py::TestOptional::test_optional PASSED
 tests/test_level4/test_optional.py::TestOptional::test_optional_button PASSED
 tests/test_level4/test_optional.py::TestOptional::test_optional_required_does_not_apply PASSED
+tests/test_level4/test_optional.py::TestOptional::test_optional_type_case_xhtml PASSED
 tests/test_level4/test_optional.py::TestOptional::test_specific_optional PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_barred PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_date PASSED
@@ -727,6 +794,7 @@ tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_numeri
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_range PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_strict_bounds PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_time PASSED
+tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_type_case_xhtml PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_untyped_input PASSED
 tests/test_level4/test_out_of_range.py::TestOutOfRange::test_out_of_range_week PASSED
 tests/test_level4/test_past.py::TestPast::test_not_past PASSED
@@ -734,9 +802,15 @@ tests/test_level4/test_past.py::TestPast::test_past PASSED
 tests/test_level4/test_paused.py::TestPaused::test_not_paused PASSED
 tests/test_level4/test_paused.py::TestPaused::test_paused PASSED
 tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_child_elements PASSED
 tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_deeply_nested PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_empty_placeholder PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_nested_textarea PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_number_line_break PASSED
 tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_sanitized_value PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_type_case_xhtml PASSED
 tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_unknown_type PASSED
+tests/test_level4/test_placeholder_shown.py::TestPlaceholderShown::test_placeholder_shown_xhtml_newline PASSED
 tests/test_level4/test_playing.py::TestPlaying::test_not_playing PASSED
 tests/test_level4/test_playing.py::TestPlaying::test_playing PASSED
 tests/test_level4/test_read_only.py::TestReadOnly::test_read_only PASSED
@@ -751,9 +825,11 @@ tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_editable PA
 tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_foreign_contenteditable SKIPPED
 tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_iframe PASSED
 tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_shared_ancestors PASSED
+tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_type_case_xhtml PASSED
 tests/test_level4/test_read_write.py::TestReadWrite::test_read_write_unknown_type PASSED
 tests/test_level4/test_required.py::TestRequired::test_required PASSED
 tests/test_level4/test_required.py::TestRequired::test_required_does_not_apply PASSED
+tests/test_level4/test_required.py::TestRequired::test_required_type_case_xhtml PASSED
 tests/test_level4/test_required.py::TestRequired::test_specific_required PASSED
 tests/test_level4/test_scope.py::TestScope::test_scope_cannot_select_target PASSED
 tests/test_level4/test_scope.py::TestScope::test_scope_is_root PASSED
@@ -777,4 +853,4 @@ tests/test_versions.py::TestVersion::test_version_comparison PASSED
 tests/test_versions.py::TestVersion::test_version_output PASSED
 tests/test_versions.py::TestVersion::test_version_parsing PASSED
 
-======== 700 passed, 67 skipped, 12 subtests passed ========
+======== 759 passed, 71 skipped, 2290 subtests passed ========
