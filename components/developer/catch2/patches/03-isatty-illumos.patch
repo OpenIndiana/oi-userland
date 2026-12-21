@@ -1,0 +1,16 @@
+illumos has isatty(): without it Catch2 writes ANSI colour codes into
+redirected output (three of its own tests fail on that).
+https://github.com/catchorg/Catch2/issues/3277
+
+--- Catch2-3.16.1/src/catch2/internal/catch_console_colour.cpp.orig
++++ Catch2-3.16.1/src/catch2/internal/catch_console_colour.cpp
+@@ -167,7 +167,8 @@
+  || (defined( __FreeBSD__ ) \
+      /* PlayStation platform does not have `isatty()` */ \
+      && !defined(CATCH_PLATFORM_PLAYSTATION)) \
+- || defined( CATCH_PLATFORM_QNX )
++ || defined( CATCH_PLATFORM_QNX ) \
++ || defined( __sun )
+ #    define CATCH_INTERNAL_HAS_ISATTY
+ #    include <unistd.h>
+ #endif

@@ -1,0 +1,18 @@
+On illumos libstdc++ pulls in <math.h> through <cstdlib>, and <math.h>
+defines isnan() as a macro, so the declarations of Catch::isnan() below
+expand to something else and the calls fail to compile.  Including <cmath>
+first removes the macro.
+https://github.com/catchorg/Catch2/issues/3013
+
+--- Catch2-3.16.1/src/catch2/internal/catch_polyfills.hpp.orig
++++ Catch2-3.16.1/src/catch2/internal/catch_polyfills.hpp
+@@ -8,6 +8,9 @@
+ #ifndef CATCH_POLYFILLS_HPP_INCLUDED
+ #define CATCH_POLYFILLS_HPP_INCLUDED
+ 
++// <cmath> undefines the isnan() macro that a C <math.h> may have defined
++#include <cmath>
++
+ namespace Catch {
+ 
+     bool isnan(float f);
