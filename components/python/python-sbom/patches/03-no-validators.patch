@@ -1,7 +1,7 @@
 We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
 
---- python_sbom-0.5.0/pyproject.toml.orig
-+++ python_sbom-0.5.0/pyproject.toml
+--- python_sbom-0.7.1/pyproject.toml.orig
++++ python_sbom-0.7.1/pyproject.toml
 @@ -96,12 +96,10 @@
    "flit-core>=3.12",
    "hatchling>=1.28",
@@ -15,20 +15,16 @@ We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
  ]
  type = [
    "ty>=0.0.100",
---- python_sbom-0.5.0/src/python_sbom/_validate/_document.py.orig
-+++ python_sbom-0.5.0/src/python_sbom/_validate/_document.py
-@@ -64,7 +64,7 @@
-     re.VERBOSE,
- )
- # the modules of the validate extra
--_EXTRA: Final[tuple[str, ...]] = ("jsonschema_rs", "license_expression", "spdx_tools")
-+_EXTRA: Final[tuple[str, ...]] = ()
- # the schema validator recurses once per level and crashes the process past a few thousand levels on a small thread
- # stack; the SBOMs python-sbom and other tools write nest about a dozen levels deep
- _MAX_DEPTH: Final[int] = 128
-@@ -100,14 +100,7 @@
-     loaded: Final = load_json(raw)
-     if census := _census_problems(loaded, max_components):
+--- python_sbom-0.7.1/src/python_sbom/_validate/_document.py.orig
++++ python_sbom-0.7.1/src/python_sbom/_validate/_document.py
+@@ -81,18 +81,11 @@
+     # actions/attest needs, resolvable and unique bom-refs and a valid SPDX rendering, and meet the license policy. A
+     # missing extra fails every document alike, while importing it, half a second, waits until the cheap census passes
+     missing_extra: Final[str] = "validation needs the validate extra: pip install 'python-sbom[validate]'"
+-    if any(find_spec(name) is None for name in ("jsonschema_rs", "license_expression", "spdx_tools")):
++    if any(find_spec(name) is None for name in ()):
+         raise MissingExtraError(missing_extra)
+     if census := _census_problems(loaded := load_json(raw), max_components):
          return census
 -    # find_spec sees only the top-level modules, not a dependency of theirs that is missing or broken
 -    try:
@@ -41,7 +37,7 @@ We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
      # python-sbom names its file in a metadata property, so documents other tools wrote get the schema check alone; the
      # schema already guarantees the shape of what this reads
      if not any(
-@@ -123,16 +116,7 @@
+@@ -117,16 +110,7 @@
      if not _SERIAL.fullmatch(serial := loaded.get("serialNumber", "")):
          return [f"serialNumber must be a urn:uuid: RFC 4122 UUID, got {serial!r}"]
      # the SPDX rendering of a document whose references are broken only repeats those problems
@@ -59,8 +55,8 @@ We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
      return problems
  
  
---- python_sbom-0.5.0/tests/_generate/test_archive.py.orig
-+++ python_sbom-0.5.0/tests/_generate/test_archive.py
+--- python_sbom-0.7.1/tests/_generate/test_archive.py.orig
++++ python_sbom-0.7.1/tests/_generate/test_archive.py
 @@ -293,6 +293,6 @@
      ref = f"bundled:{placement}{wheel.name}"
      vendoring = [entry["ref"] for entry in document["dependencies"] if entry["ref"].startswith("bundled:")]
@@ -69,8 +65,8 @@ We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
 +        [],
          [ref],
      )
---- python_sbom-0.5.0/tests/_validate/test_schemas.py.orig
-+++ python_sbom-0.5.0/tests/_validate/test_schemas.py
+--- python_sbom-0.7.1/tests/_validate/test_schemas.py.orig
++++ python_sbom-0.7.1/tests/_validate/test_schemas.py
 @@ -61,7 +61,6 @@
  @pytest.mark.parametrize(
      "module",
@@ -79,8 +75,8 @@ We have no jsonschema-rs, license-expression, spdx-tools packaged yet.
          pytest.param("license_expression", id="license-expression"),
          pytest.param("spdx_tools", id="spdx-tools"),
      ],
---- python_sbom-0.5.0/tests/_validate/test_document.py.orig
-+++ python_sbom-0.5.0/tests/_validate/test_document.py
+--- python_sbom-0.7.1/tests/_validate/test_document.py.orig
++++ python_sbom-0.7.1/tests/_validate/test_document.py
 @@ -294,7 +294,6 @@
  def test_license_policy(describe: Describe) -> None:
      raw = with_components(describe(), shipped([{"expression": "MIT AND GPL-3.0-only"}]))

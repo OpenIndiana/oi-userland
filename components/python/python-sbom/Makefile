@@ -19,13 +19,22 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		python_sbom
-HUMAN_VERSION =			0.5.0
+HUMAN_VERSION =			0.7.1
 COMPONENT_SUMMARY =		SBOMs for Python distributions: write PEP 770 CycloneDX SBOMs into wheels.
 COMPONENT_PROJECT_URL =		https://github.com/tox-dev/python-sbom
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:fc7b2c46fa40f52e587ac59cada775e83dcac231fafa90b7a71c3554527ddfb6
+	sha256:8bd026d6f6b15d6c00d7ae8ff853aec50981496e1fb73a171c0f3ec7c29fda95
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
+
+# This component is required by following bootstrapped components so it must be
+# bootstrapped too.
+# - filelock (test bootstrap)
+# - platformdirs (test bootstrap)
+# - pyproject_api (test bootstrap)
+# - tox (test bootstrap)
+# - virtualenv (test bootstrap)
+PYTHON_TEST_BOOTSTRAP = yes
 
 # python-sbom needs Python >= 3.11
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
@@ -48,6 +57,9 @@ PYTEST_ADDOPTS += --ignore tests/_formats/test_spdx.py
 PYTEST_ADDOPTS += --ignore tests/_validate/test_schemas.py
 # We have no license-expression packaged yet.
 PYTEST_ADDOPTS += --ignore tests/_validate/test_licenses.py
+
+# python-sbom needs its own explicit import-mode so we should now override it
+PYTEST_IMPORTMODE =
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/hatch-fancy-pypi-readme
