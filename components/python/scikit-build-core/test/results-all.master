@@ -1,12 +1,12 @@
 ============================= test session starts ==============================
 platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .pytest_cache
-installed packages of interest: exceptiongroup==1.3.1 hatch-fancy-pypi-readme==25.1.0 hatchling==1.27.0 packaging==26.3 pathspec==1.1.1 pip==25.2 scikit_build_core==1.1.1 setuptools==80.10.2 setuptools-scm==9.2.2 tomli==2.5.0 typing-extensions==4.16.0
+installed packages of interest: exceptiongroup==1.3.2 hatch-fancy-pypi-readme==25.1.0 hatchling==1.27.0 packaging==26.3 pathspec==1.1.1 pip==25.2 scikit_build_core==1.1.2 setuptools==82.0.1 setuptools-scm==9.2.2 tomli==2.5.0 typing-extensions==4.16.0
 sysconfig platform: solaris-2.11-i86pc.64bit
 rootdir: $(@D)
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 1248 items / 1 skipped
+collecting ... collected 1254 items / 1 skipped
 
 tests/test_auto.py::test_auto_cmake_version[3.15-3.15] PASSED
 tests/test_auto.py::test_auto_cmake_version[3.16-3.16] PASSED
@@ -408,6 +408,7 @@ tests/test_editable.py::test_navigate_editable[isolated-navigate_editable-datafo
 tests/test_editable.py::test_navigate_editable[isolated-navigate_editable-package] PASSED
 tests/test_editable.py::test_navigate_editable[not_isolated-navigate_editable-datafolder] PASSED
 tests/test_editable.py::test_navigate_editable[not_isolated-navigate_editable-package] PASSED
+tests/test_editable.py::test_rebuild_import_during_build[False-simplest_c] PASSED
 tests/test_editable_build_paths.py::test_editable_inplace_no_build_dir_bakes_none_path PASSED
 tests/test_editable_build_paths.py::test_editable_rebuild_nonplatlib_install_dir_friendly_error PASSED
 tests/test_editable_generated.py::test_generated_files[isolated-inplace-cmake_generated] SKIPPED
@@ -419,6 +420,7 @@ tests/test_editable_generated.py::test_generated_files[not_isolated-redirect-cma
 tests/test_editable_redirect.py::test_collect_search_locations_absolute PASSED
 tests/test_editable_redirect.py::test_editable_redirect PASSED
 tests/test_editable_redirect.py::test_editable_redirect_external_install_tree PASSED
+tests/test_editable_redirect.py::test_find_spec_yields_inside_own_build PASSED
 tests/test_editable_redirect.py::test_inplace_finder_ignores_unknown PASSED
 tests/test_editable_redirect.py::test_inplace_finder_rebuild_runs_build_only PASSED
 tests/test_editable_redirect.py::test_inplace_import_time_rebuild_debounced PASSED
@@ -674,6 +676,7 @@ tests/test_force_include.py::test_resolve_wheel_tree_var_rejects_traversal PASSE
 tests/test_force_include.py::test_settings_force_include_config_settings PASSED
 tests/test_force_include.py::test_settings_force_include_envvar PASSED
 tests/test_force_include.py::test_settings_force_include_toml PASSED
+tests/test_format.py::test_dummy_build_dir_key PASSED
 tests/test_format.py::test_dummy_plain_keys PASSED
 tests/test_format.py::test_dummy_root_spec[build/{root:uri}/x-build/*/x] PASSED
 tests/test_format.py::test_dummy_root_spec[{root:parent:uri}-*] PASSED
@@ -681,6 +684,7 @@ tests/test_format.py::test_dummy_root_spec[{root:uri}-*] PASSED
 tests/test_format.py::test_dummy_root_spec[{root}-*] PASSED
 tests/test_format.py::test_name_key_omitted_by_default PASSED
 tests/test_format.py::test_name_key_present_when_given PASSED
+tests/test_format.py::test_rebuild_dir_follows_build_dir PASSED
 tests/test_format.py::test_root_invalid_format PASSED
 tests/test_format.py::test_root_parent_format PASSED
 tests/test_format.py::test_root_parent_uri_format PASSED
@@ -751,11 +755,13 @@ tests/test_init.py::test_generate_project_rejects_unsafe_name[../evil] PASSED
 tests/test_init.py::test_generate_project_rejects_unsafe_name[/abs/foo] PASSED
 tests/test_init.py::test_generate_project_rejects_unsafe_name[foo bar] PASSED
 tests/test_init.py::test_init_abi3t_wheel_suffix SKIPPED (The abi3t ...)
+tests/test_init.py::test_init_ctypes_wheel PASSED
 tests/test_init.py::test_init_default_name_from_directory PASSED
 tests/test_init.py::test_init_force_into_nonempty_directory PASSED
 tests/test_init.py::test_init_generates_files[abi3] PASSED
 tests/test_init.py::test_init_generates_files[abi3t] PASSED
 tests/test_init.py::test_init_generates_files[c] PASSED
+tests/test_init.py::test_init_generates_files[ctypes] PASSED
 tests/test_init.py::test_init_generates_files[cython] PASSED
 tests/test_init.py::test_init_generates_files[fortran] PASSED
 tests/test_init.py::test_init_generates_files[nanobind] PASSED
@@ -1258,4 +1264,4 @@ tests/test_wheelfile_utils.py::test_wheel_writer_variant PASSED
 tests/test_wheelfile_utils.py::test_wheel_writer_variant_metadata_dir_conflict PASSED
 
 =========================== short test summary info ============================
-======== 1162 passed, 87 skipped ========
+======== 1168 passed, 87 skipped ========
