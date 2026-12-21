@@ -3,9 +3,8 @@ instances of egg_debug to g_debug.
 
 Run screensaver on suspend/hibernate
 
-diff -ur mate-power-manager-1.18.1/data/org.mate.power-manager.gschema.xml.in mate-power-manager-new/data/org.mate.power-manager.gschema.xml.in
---- mate-power-manager-1.18.1/data/org.mate.power-manager.gschema.xml.in	2018-01-16 12:18:10.603351045 +0000
-+++ mate-power-manager-new/data/org.mate.power-manager.gschema.xml.in	2018-01-16 12:18:06.881322075 +0000
+--- mate-power-manager-1.28.1/data/org.mate.power-manager.gschema.xml.in.orig
++++ mate-power-manager-1.28.1/data/org.mate.power-manager.gschema.xml.in
 @@ -162,7 +162,7 @@
        <description>Whether NetworkManager should disconnect before suspending or hibernating and connect on resume.</description>
      </key>
@@ -15,10 +14,9 @@ diff -ur mate-power-manager-1.18.1/data/org.mate.power-manager.gschema.xml.in ma
        <summary>Use mate-screensaver lock setting</summary>
        <description>Whether to use the screen lock setting of mate-screensaver to decide if the screen is locked after a hibernate, suspend or blank screen.</description>
      </key>
-diff -ur mate-power-manager-1.18.1/src/gpm-screensaver.c mate-power-manager-new/src/gpm-screensaver.c
---- mate-power-manager-1.18.1/src/gpm-screensaver.c.~1~	2015-10-02 10:22:53.000000000 +0000
-+++ mate-power-manager-1.18.1/src/gpm-screensaver.c	2018-01-16 13:12:46.206518248 +0000
-@@ -26,6 +26,11 @@
+--- mate-power-manager-1.28.1/src/gpm-screensaver.c.orig
++++ mate-power-manager-1.28.1/src/gpm-screensaver.c
+@@ -27,6 +27,11 @@
  #include <glib/gi18n.h>
  #include <dbus/dbus-glib.h>
  
@@ -29,9 +27,9 @@ diff -ur mate-power-manager-1.18.1/src/gpm-screensaver.c mate-power-manager-new/
 +
  #include "gpm-screensaver.h"
  #include "gpm-common.h"
- #include "egg-debug.h"
-@@ -49,6 +54,44 @@
- G_DEFINE_TYPE (GpmScreensaver, gpm_screensaver, G_TYPE_OBJECT)
+ 
+@@ -46,6 +51,44 @@
+ G_DEFINE_TYPE_WITH_PRIVATE (GpmScreensaver, gpm_screensaver, G_TYPE_OBJECT)
  
  /**
 + * gdm_screensaver_gdk_spawn_command_line_on_screen:
@@ -75,7 +73,7 @@ diff -ur mate-power-manager-1.18.1/src/gpm-screensaver.c mate-power-manager-new/
   * gpm_screensaver_lock
   * @screensaver: This class instance
   * Return value: Success value
-@@ -57,6 +100,27 @@
+@@ -54,6 +97,27 @@
  gpm_screensaver_lock (GpmScreensaver *screensaver)
  {
  	guint sleepcount = 0;
@@ -103,7 +101,7 @@ diff -ur mate-power-manager-1.18.1/src/gpm-screensaver.c mate-power-manager-new/
  
  	g_return_val_if_fail (GPM_IS_SCREENSAVER (screensaver), FALSE);
  
-@@ -86,6 +150,7 @@
+@@ -83,6 +147,7 @@
  		}
  	}
  
