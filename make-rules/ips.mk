@@ -88,6 +88,7 @@ PUBLISH_TRANSFORMS +=	$(PKGMOGRIFY_TRANSFORMS)
 PUBLISH_TRANSFORMS +=	$(WS_TRANSFORMS)/publish-cleanup
 
 FINAL_TRANSFORMS += 	$(WS_TRANSFORMS)/final-cleanup
+FINAL_TRANSFORMS += 	$(WS_TRANSFORMS)/final-check
 
 define add-limiting-variable
 PKG_VARS += $(1)
