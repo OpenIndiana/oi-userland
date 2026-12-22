@@ -1,6 +1,9 @@
---- mate-control-center-1.20.3/capplets/about-me/mate-about-me-password.c.~2~	2018-11-08 15:25:28.053932491 +0000
-+++ mate-control-center-1.20.3/capplets/about-me/mate-about-me-password.c	2018-11-08 15:31:15.902591210 +0000
-@@ -562,6 +564,11 @@
+Teach the passwd backend a few more libpwquality / PAM response keywords so
+the user gets a translated explanation instead of a generic failure message.
+
+--- mate-control-center-1.28.2/capplets/about-me/mate-about-me-password.c.orig
++++ mate-control-center-1.28.2/capplets/about-me/mate-about-me-password.c
+@@ -651,6 +651,11 @@
  							  "match",
  							  "1 numeric or special",
  							  "failure",
@@ -9,10 +12,10 @@
 +							  "are not allowed",
 +							  "repeating characters",
 +							  "history",
- 							  NULL)) {
- 
- 				/* What response did we get? */
-@@ -586,12 +593,17 @@
+ 							  "rotated",
+ 							  "error",
+ 							  "BAD PASSWORD",
+@@ -678,12 +683,17 @@
  						   g_strrstr (str->str, "longer") != NULL) {
  						msg = g_strdup (_("The password is too short."));
  					} else if (g_strrstr (str->str, "palindrome") != NULL ||
