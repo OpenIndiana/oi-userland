@@ -565,7 +565,7 @@ $(MANIFEST_BASE)-%.depend:	$(MANIFEST_BASE)-%.mangled
 RESOLVE_DEPS=$(BUILD_DIR)/resolve.deps
 
 $(RESOLVE_DEPS):	Makefile $(BUILD_DIR) $(DEPENDED)
-	@(for pkg in $(REQUIRED_PACKAGES:%=/%) ; do \
+	@(for pkg in $(REQUIRED_PACKAGES:%=/%) $(REQUIRED_PACKAGES.$(MACH):%=/%) ; do \
 	    echo $${pkg} ; \
 	done ; \
 	$(PKGMOGRIFY) $(WS_TRANSFORMS)/PRINT_COMPONENT_FMRIS $(DEPENDED) | \
@@ -723,6 +723,12 @@ CLEAN_PATHS +=	$(BUILD_DIR)/mkgeneric-perl
 CLEAN_PATHS +=	$(BUILD_DIR)/mkgeneric-python
 CLEAN_PATHS +=	$(BUILD_DIR)/mkgeneric-ruby
 CLEAN_PATHS +=	$(GENERATED_ARCH_MANIFESTS)
+
+# On x86 gcc inlines some functions of libm.so.2 and libgcc_s.so.1 (for
+# example ceil() and __builtin_clzll()) that are library calls on SPARC.  So
+# the REQUIRED_PACKAGES lists, generated on x86, can miss these packages.
+REQUIRED_PACKAGES.sparc += system/library/math
+REQUIRED_PACKAGES.sparc += $(GCC_RUNTIME_PKG)
 
 # If a component needs a runtime flac library then it also needs the flac
 # development files for building.  Add such dependency automatically here.
