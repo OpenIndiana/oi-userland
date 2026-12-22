@@ -1,0 +1,85 @@
+--- webkitgtk-2.54.4/Source/ThirdParty/skia/include/core/SkTypes.h.orig	2026-10-09 18:42:59.359706000 +0200
++++ webkitgtk-2.54.4/Source/ThirdParty/skia/include/core/SkTypes.h	2026-12-15 09:34:49.009787000 +0100
+@@ -33,6 +33,16 @@
+ #  undef SK_DIRECT3D
+ #endif
+ 
++#ifdef SK_CPU_BENDIAN
++
++// Native RGBA byte order on big-endian systems.
++#define	SK_R32_SHIFT 24
++#define	SK_G32_SHIFT 16
++#define	SK_B32_SHIFT 8
++#define	SK_A32_SHIFT 0
++
++#else
++
+ // If SK_R32_SHIFT is set, we'll use that to choose RGBA or BGRA.
+ // If not, we'll default to RGBA everywhere except BGRA on Windows.
+ #if defined(SK_R32_SHIFT)
+@@ -52,6 +62,8 @@
+ #define SK_G32_SHIFT 8
+ #define SK_A32_SHIFT 24
+ 
++#endif
++
+ /**
+  * SK_PMCOLOR_BYTE_ORDER can be used to query the byte order of SkPMColor at compile time.
+  */
+--- webkitgtk-2.54.4/Source/ThirdParty/skia/src/codec/SkCodecPriv.h.orig	2026-10-09 18:43:01.040676400 +0200
++++ webkitgtk-2.54.4/Source/ThirdParty/skia/src/codec/SkCodecPriv.h	2026-12-15 09:43:12.405912900 +0100
+@@ -16,6 +16,7 @@
+ #include "modules/skcms/skcms.h"
+ #include "src/codec/SkColorPalette.h"
+ #include "src/core/SkColorData.h"
++#include "src/core/SkEndian.h"
+ 
+ #include <memory>
+ #include <string_view>
+--- webkitgtk-2.54.4/Source/ThirdParty/skia/src/core/SkColorPriv.h.orig	2026-10-09 18:43:01.136674600 +0200
++++ webkitgtk-2.54.4/Source/ThirdParty/skia/src/core/SkColorPriv.h	2026-12-15 09:50:52.964059000 +0100
+@@ -64,6 +64,20 @@
+  *  Here we enforce this constraint.
+  */
+ 
++#if defined(SK_CPU_BENDIAN)
++
++#define SK_RGBA_R32_SHIFT   24
++#define SK_RGBA_G32_SHIFT   16
++#define SK_RGBA_B32_SHIFT   8
++#define SK_RGBA_A32_SHIFT   0
++
++#define SK_BGRA_B32_SHIFT   24
++#define SK_BGRA_G32_SHIFT   16
++#define SK_BGRA_R32_SHIFT   8
++#define SK_BGRA_A32_SHIFT   0
++
++#else
++
+ #define SK_RGBA_R32_SHIFT   0
+ #define SK_RGBA_G32_SHIFT   8
+ #define SK_RGBA_B32_SHIFT   16
+@@ -74,6 +88,8 @@
+ #define SK_BGRA_R32_SHIFT   16
+ #define SK_BGRA_A32_SHIFT   24
+ 
++#endif
++
+ #if defined(SK_PMCOLOR_IS_RGBA) || defined(SK_PMCOLOR_IS_BGRA)
+     #error "Configure PMCOLOR by setting SK_R32_SHIFT."
+ #endif
+--- webkitgtk-2.54.4/Source/ThirdParty/skia/src/core/Sk4px.h.orig	2026-10-09 18:43:01.103675100 +0200
++++ webkitgtk-2.54.4/Source/ThirdParty/skia/src/core/Sk4px.h	2026-12-15 10:54:46.398436600 +0100
+@@ -27,7 +27,12 @@
+ 
+     // RGBA rgba XYZW xyzw -> AAAA aaaa WWWW wwww
+     Sk4px alphas() const {
++#if defined(SK_CPU_BENDIAN)
++        static_assert(SK_A32_SHIFT == 0,
++			"Big-endian RGBA requires alpha at byte offset 3.");
++#else
+         static_assert(SK_A32_SHIFT == 24, "This method assumes little-endian.");
++#endif
+         return Sk4px(skvx::shuffle<3,3,3,3, 7,7,7,7, 11,11,11,11, 15,15,15,15>(fV));
+     }
+     Sk4px inv() const { return Sk4px(skvx::byte16(255) - fV); }
