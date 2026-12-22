@@ -19,11 +19,11 @@ BUILD_STYLE = modulebuild
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Net-IDN-Encode
-HUMAN_VERSION =			2.502
-COMPONENT_SUMMARY =		Internationalizing Domain Names in Applications (UTS \#46)
-COMPONENT_CPAN_AUTHOR =		RRWO
+HUMAN_VERSION =			2.600
+COMPONENT_SUMMARY =		Internationalizing Domain Names in Applications (UTS \#46)
+COMPONENT_CPAN_AUTHOR =		PJCJ
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:1e997781afd4e1bf240f4e347159d3e4c77597f2141ab1541c6268a3356961ad
+	sha256:104f56c025ca7c914741bd860d0faee988242b9fa5043885fdf024e870df7bf3
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
