@@ -1,0 +1,25 @@
+OpenIndiana: pty_helper.py, used by the Pty variants of the command line
+tests, calls termios.tcsetwinsize(), which is new in Python 3.11.  The
+tests run with Python 3.9 here, as PyGObject, dbus-python and
+python-dbusmock are only packaged for 3.9; skip the Pty tests when
+termios lacks it.  They run again once the tests use a newer Python.
+
+--- localsearch-3.12.0/tests/functional-tests/fixtures.py.orig
++++ localsearch-3.12.0/tests/functional-tests/fixtures.py
+@@ -46,6 +46,7 @@
+ import unittest as ut
+ import dbusmock
+ import pty
++import termios
+ 
+ import trackertestutils.helpers
+ import configuration as cfg
+@@ -841,6 +842,8 @@
+         return result.stdout.decode("utf-8")
+ 
+ 
++@ut.skipUnless(hasattr(termios, "tcsetwinsize"),
++               "pty_helper.py needs termios.tcsetwinsize (Python 3.11)")
+ class TrackerPtyCommandLineTestCase(TrackerCommandLineTestCase):
+     def environment(self):
+         extra_env = super(TrackerPtyCommandLineTestCase, self).environment()
