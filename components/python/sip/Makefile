@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		sip
-HUMAN_VERSION =			6.17.4
+HUMAN_VERSION =			6.17.5
 COMPONENT_SUMMARY =		A Python bindings generator for C/C++ libraries
 COMPONENT_PROJECT_URL =		https://github.com/Python-SIP/sip
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a184c7d01adc6de0bccb50278b604e1ad45c22a6c0493f2b516d8e847e6732a9
+	sha256:e42d39775fd05784131ddf25d90da4aa327088ee7a202320337926357baa3753
 COMPONENT_LICENSE =		BSD-2-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
