@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Alien-Build
-HUMAN_VERSION =			2.88
+HUMAN_VERSION =			2.90
 COMPONENT_SUMMARY =		Build external dependencies for use in CPAN
 COMPONENT_CPAN_AUTHOR =		PLICEASE
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:c14346bace2b50cae62f1ee70a907f4c7383fabf90b034272ee52a5b1345fbba
+	sha256:23cf06993adbec46d3f5ba67168215ff30084d3dffd0c7f9dac1e77834f74be2
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
