@@ -44,5 +44,6 @@ REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += database/sqlite-3
 REQUIRED_PACKAGES += library/cjson
 REQUIRED_PACKAGES += library/libedit
+REQUIRED_PACKAGES += library/libmicrohttpd
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/math
