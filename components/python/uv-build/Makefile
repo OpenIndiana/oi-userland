@@ -20,12 +20,17 @@ CARGO_VENDOR = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		uv_build
-HUMAN_VERSION =			0.13.16
+HUMAN_VERSION =			0.14.0
 COMPONENT_SUMMARY =		The uv build backend
 COMPONENT_PROJECT_URL =		https://pypi.org/project/uv/
+COMPONENT_ARCHIVE_URL =		\
+	https://github.com/astral-sh/uv/releases/download/$(HUMAN_VERSION)/source.tar.gz
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:56cc7d3786396b4322e000492af2e6e20bdaca57fbb135f04161bb038891a2f9
+	sha256:19b0137ea0cd936d640eb62ea5c1666515bba457eb234f5777e6f5c86b05ca5a
 COMPONENT_LICENSE =		Apache-2.0 OR MIT
+
+COMPONENT_SRC =			uv-$(HUMAN_VERSION)
+COMPONENT_SUBDIR =		crates/uv-build
 
 # https://github.com/astral-sh/uv/issues/16849
 TEST_STYLE = custom
@@ -38,15 +43,6 @@ COMPONENT_TEST_ARGS += --release
 COMPONENT_TEST_ARGS += --offline
 COMPONENT_TEST_ARGS += -p uv-build-backend
 COMPONENT_TEST_TARGETS =
-
-# skip failing tests
-# see https://github.com/astral-sh/uv/issues/16849
-COMPONENT_TEST_ARGS += --
-COMPONENT_TEST_ARGS += --skip tests::built_by_uv_building
-COMPONENT_TEST_ARGS += --skip wheel::test::test_prepare_metadata
-# https://github.com/astral-sh/uv/issues/23885
-COMPONENT_TEST_ARGS += --skip tests::editable_wheel_compression::test_case_1_wheel
-COMPONENT_TEST_ARGS += --skip tests::editable_wheel_compression::test_case_2_editable
 
 # drop header
 COMPONENT_TEST_TRANSFORMS += "-e '0,/Finished/d'"
