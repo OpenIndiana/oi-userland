@@ -20,6 +20,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         x265
 COMPONENT_VERSION=	4.4
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=      High Efficiency Video Coding (HEVC)
 COMPONENT_PROJECT_URL=  https://x265.org/
 COMPONENT_SRC=          $(COMPONENT_NAME)_$(COMPONENT_VERSION)
@@ -43,6 +44,10 @@ CMAKE_OPTIONS += -DENABLE_PIC=ON
 CMAKE_OPTIONS += -DENABLE_TESTS=ON
 
 COMPONENT_TEST_CMD = test/TestBench
+
+ifeq ($(MACH),sparc)
+REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
+endif
 
 # Manually added build dependencies
 REQUIRED_PACKAGES += developer/assembler/nasm
