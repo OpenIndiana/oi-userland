@@ -20,6 +20,7 @@ include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		localsearch
 HUMAN_VERSION=		3.12.0
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	LocalSearch (Tracker 3 miners) - file system indexer and metadata extractor
 COMPONENT_ARCHIVE_HASH=	\
 	sha256:4bf45440ce7a899f2eca4d20343d31fc620fa2a3fe53bb929de244305330e930
@@ -95,6 +96,10 @@ COMPONENT_PRE_TEST_ACTION += \
 # The await timeout upstream CI uses; the FAM file monitor (gamin) reports
 # changes up to a second later than inotify
 COMPONENT_TEST_ENV +=	TRACKER_TESTS_AWAIT_TIMEOUT=60
+
+ifeq ($(MACH),sparc)
+REQUIRED_PACKAGES += system/library/math
+endif
 
 # Build time dependency (manual pages)
 REQUIRED_PACKAGES +=	text/asciidoc
