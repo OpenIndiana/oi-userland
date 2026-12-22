@@ -1,7 +1,10 @@
-diff --git a/capplets/about-me/mate-about-me-password.c b/capplets/about-me/mate-about-me-password.c
-index abac117..5a82566 100644
---- a/capplets/about-me/mate-about-me-password.c
-+++ b/capplets/about-me/mate-about-me-password.c
+Rework mate-about-me-password to drive /usr/bin/passwd through a pseudo-tty.
+illumos passwd(1) insists on a terminal and refuses to talk to a pipe, so the
+g_spawn_async_with_pipes() based upstream code cannot work here.  Open /dev/ptmx,
+grant and unlock its slave and hand that terminal to the child instead.
+
+--- mate-control-center-1.28.2/capplets/about-me/mate-about-me-password.c.orig
++++ mate-control-center-1.28.2/capplets/about-me/mate-about-me-password.c
 @@ -27,6 +27,14 @@
  #  include <config.h>
  #endif
@@ -32,11 +35,11 @@ index abac117..5a82566 100644
 +/* /dev/pts/N */
 +#define PTY_MAX_NAME 20
  
- #if __sun
+ #ifdef __sun
  #include <sys/types.h>
-@@ -85,6 +103,9 @@ typedef struct {
- /* Buffer size for backend output */
- #define BUFSIZE 64
+@@ -91,6 +109,9 @@
+ /* Buffer size for backend output (64 is too small to store message from libpwquality)*/
+ #define BUFSIZE 128
  
 +/* Bufffer size for backend error messages */
 +#define ERRBUFSIZE 1024
@@ -44,7 +47,7 @@ index abac117..5a82566 100644
  /*
   * Error handling {{
   */
-@@ -170,85 +191,178 @@ static gboolean
+@@ -176,55 +197,147 @@
  spawn_passwd (PasswordDialog *pdialog, GError **error)
  {
  	gchar	*argv[2];
@@ -58,30 +61,26 @@ index abac117..5a82566 100644
 +	argv[0] = PASSWD;	/* Is it safe to rely on a hard-coded path? */
  	argv[1] = NULL;
  
--	envp[0] = NULL;					/* If we pass an empty array as the environment,
--									 * will the childs environment be empty, and the
--									 * locales set to the C default? From the manual:
--									 * "If envp is NULL, the child inherits its
--									 * parent'senvironment."
--									 * If I'm wrong here, we somehow have to set
--									 * the locales here.
--									 */
+-	envp[0] = NULL;		/* If we pass an empty array as the environment,
+-				 * will the childs environment be empty, and the
+-				 * locales set to the C default? From the manual:
+-				 * "If envp is NULL, the child inherits its
+-				 * parent'senvironment."
+-				 * If I'm wrong here, we somehow have to set
+-				 * the locales here.
+-				 */
 -
--	if (!g_spawn_async_with_pipes (NULL,						/* Working directory */
--								   argv,						/* Argument vector */
--								   envp,						/* Environment */
--								   G_SPAWN_DO_NOT_REAP_CHILD,	/* Flags */
--								   NULL,						/* Child setup */
--								   NULL,						/* Data to child setup */
--								   &pdialog->backend_pid,		/* PID */
--								   &my_stdin,						/* Stdin */
--								   &my_stdout,						/* Stdout */
--								   &my_stderr,						/* Stderr */
--								   error)) {					/* GError */
--
--		/* An error occurred */
--		free_passwd_resources (pdialog);
--
+-	if (!g_spawn_async_with_pipes (NULL,				/* Working directory */
+-				       argv,				/* Argument vector */
+-				       envp,				/* Environment */
+-				       G_SPAWN_DO_NOT_REAP_CHILD,	/* Flags */
+-				       NULL,				/* Child setup */
+-				       NULL,				/* Data to child setup */
+-				       &pdialog->backend_pid,		/* PID */
+-				       &my_stdin,			/* Stdin */
+-				       &my_stdout,			/* Stdout */
+-				       &my_stderr,			/* Stderr */
+-				       error)) {			/* GError */
 +	pty_m = open(PTMX, O_RDWR|O_NOCTTY);
 +	if (pty_m > 0) {
 +		name = ptsname(pty_m);
@@ -100,40 +99,21 @@ index abac117..5a82566 100644
 +                	PASSDLG_ERROR,
 +			PASSDLG_ERROR_BACKEND,
 +			_("Couldn't open pseudo-tty"));
- 		return FALSE;
- 	}
- 
--	/* 2>&1 */
--	if (dup2 (my_stderr, my_stdout) == -1) {
--		/* Failed! */
++		return FALSE;
++	}
++
 +	if (grantpt(pty_m) < 0) {
- 		g_set_error (error,
--					 PASSDLG_ERROR,
--					 PASSDLG_ERROR_BACKEND,
--					 "%s",
--					 strerror (errno));
--
--		/* Clean up */
--		stop_passwd (pdialog);
--
++		g_set_error (error,
 +                	PASSDLG_ERROR,
 +			PASSDLG_ERROR_BACKEND,
 +			_("Couldn't set permission on slave device: %s"),
 +			strerror(errno));
 +		close(pty_m);
- 		return FALSE;
- 	}
++		return FALSE;
++	}
  
--	/* Open IO Channels */
--	pdialog->backend_stdin = g_io_channel_unix_new (my_stdin);
--	pdialog->backend_stdout = g_io_channel_unix_new (my_stdout);
--
--	/* Set raw encoding */
--	/* Set nonblocking mode */
--	if (g_io_channel_set_encoding (pdialog->backend_stdin, NULL, error) != G_IO_STATUS_NORMAL ||
--		g_io_channel_set_encoding (pdialog->backend_stdout, NULL, error) != G_IO_STATUS_NORMAL ||
--		g_io_channel_set_flags (pdialog->backend_stdin, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ||
--		g_io_channel_set_flags (pdialog->backend_stdout, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ) {
+-		/* An error occurred */
+-		free_passwd_resources (pdialog);
 +	if (unlockpt(pty_m) < 0) {
 +		g_set_error (error,
 +                	PASSDLG_ERROR,
@@ -144,8 +124,6 @@ index abac117..5a82566 100644
 +		return FALSE;
 +	}
  
--		/* Clean up */
--		stop_passwd (pdialog);
 +	if (pipe2(err_pipe, O_CLOEXEC) < 0) {
 +		g_set_error (error,
 +                	PASSDLG_ERROR,
@@ -170,16 +148,11 @@ index abac117..5a82566 100644
 +			exit(1);
 +		}
  
--	/* Turn off buffering */
--	g_io_channel_set_buffered (pdialog->backend_stdin, FALSE);
--	g_io_channel_set_buffered (pdialog->backend_stdout, FALSE);
+-	/* Initialize ext_msg with NULL */
+-	pdialog->ext_msg = NULL;
 +		/* Now we are a session leader, on System V first open tty will become controlling tty */
 +		pty_s = open(slave_name, O_RDWR);
- 
--	/* Add IO Channel watcher */
--	pdialog->backend_stdout_watch_id = g_io_add_watch (pdialog->backend_stdout,
--													   G_IO_IN | G_IO_PRI,
--													   (GIOFunc) io_watch_stdout, pdialog);
++
 +		if (pty_s < 0) {
 +			len = snprintf(buf, ERRBUFSIZE, _("Couldn't open slave terminal device: %s"), strerror(errno));
 +			write(err_pipe[1], buf, (len>ERRBUFSIZE) ? ERRBUFSIZE : len );
@@ -231,46 +204,50 @@ index abac117..5a82566 100644
 +			stop_passwd(pdialog);
 +			return FALSE;
 +		}	
-+
-+		/* Open IO Channels */
+ 
+ 	/* Open IO Channels */
+-	pdialog->backend_stdin = g_io_channel_unix_new (my_stdin);
+-	pdialog->backend_stdout = g_io_channel_unix_new (my_stdout);
+-	pdialog->backend_stderr = g_io_channel_unix_new (my_stderr);
 +		pdialog->backend_stdin = g_io_channel_unix_new (pty_m);
 +		/* g_io_channel_shutdown(pdialog->backend_stdin) will close associated file descriptor (pty_m),
 +		   but this will generate warning on g_io_channel_shutdown(pdialog->backend_stdout).
 +		   To avoid it, dup() file descriptor */
 +		pdialog->backend_stdout = g_io_channel_unix_new (dup(pty_m));
 +		pdialog->backend_pid = pid;
-+
-+		/* Set raw encoding */
-+		/* Set nonblocking mode */
-+		if (g_io_channel_set_encoding (pdialog->backend_stdin, NULL, error) != G_IO_STATUS_NORMAL ||
-+			g_io_channel_set_encoding (pdialog->backend_stdout, NULL, error) != G_IO_STATUS_NORMAL ||
-+			g_io_channel_set_flags (pdialog->backend_stdin, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ||
+ 	
+ 	/* Set raw encoding */
+ 	/* Set nonblocking mode */
+ 	if (g_io_channel_set_encoding (pdialog->backend_stdin, NULL, error) != G_IO_STATUS_NORMAL ||
+ 		g_io_channel_set_encoding (pdialog->backend_stdout, NULL, error) != G_IO_STATUS_NORMAL ||
+-		g_io_channel_set_encoding (pdialog->backend_stderr, NULL, error) != G_IO_STATUS_NORMAL ||
+ 		g_io_channel_set_flags (pdialog->backend_stdin, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ||
+-		g_io_channel_set_flags (pdialog->backend_stdout, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ||
+-		g_io_channel_set_flags (pdialog->backend_stderr, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL) {
 +			g_io_channel_set_flags (pdialog->backend_stdout, G_IO_FLAG_NONBLOCK, error) != G_IO_STATUS_NORMAL ) {
-+
-+			/* Clean up */
-+			stop_passwd (pdialog);
-+			return FALSE;
-+		}
  
--	/* Add child watcher */
--	pdialog->backend_child_watch_id = g_child_watch_add (pdialog->backend_pid, (GChildWatchFunc) child_watch_cb, pdialog);
-+		/* Turn off buffering */
-+		g_io_channel_set_buffered (pdialog->backend_stdin, FALSE);
-+		g_io_channel_set_buffered (pdialog->backend_stdout, FALSE);
+ 		/* Clean up */
+ 		stop_passwd (pdialog);
+@@ -234,15 +347,11 @@
+ 	/* Turn off buffering */
+ 	g_io_channel_set_buffered (pdialog->backend_stdin, FALSE);
+ 	g_io_channel_set_buffered (pdialog->backend_stdout, FALSE);
+-	g_io_channel_set_buffered (pdialog->backend_stderr, FALSE);
  
--	/* Success! */
-+		/* Add IO Channel watcher */
-+		pdialog->backend_stdout_watch_id = g_io_add_watch (pdialog->backend_stdout,
-+														   G_IO_IN | G_IO_PRI,
-+														   (GIOFunc) io_watch_stdout, pdialog);
-+		
-+		/* Add child watcher */
-+		pdialog->backend_child_watch_id = g_child_watch_add (pdialog->backend_pid, (GChildWatchFunc) child_watch_cb, pdialog);
+ 	/* Add IO Channel watcher */
+ 	pdialog->backend_stdout_watch_id = g_io_add_watch (pdialog->backend_stdout,
+ 							   G_IO_IN | G_IO_PRI,
+ 							   (GIOFunc) io_watch_stdout, pdialog);
+-	pdialog->backend_stderr_watch_id = g_io_add_watch (pdialog->backend_stderr,
+-							   G_IO_IN | G_IO_PRI,
+-							   (GIOFunc) io_watch_stdout, pdialog);
  
--	return TRUE;
-+		/* Success! */
-+
-+		return TRUE;
+ 	/* Add child watcher */
+ 	pdialog->backend_child_watch_id = g_child_watch_add (pdialog->backend_pid, (GChildWatchFunc) child_watch_cb, pdialog);
+@@ -250,6 +359,16 @@
+ 	/* Success! */
+ 
+ 	return TRUE;
 +	} else {
 +		/* Error */
 +		g_set_error(error,
@@ -284,7 +261,7 @@ index abac117..5a82566 100644
  }
  
  /* Stop passwd backend */
-@@ -822,7 +936,7 @@ passdlg_spawn_passwd (PasswordDialog *pdialog)
+@@ -860,7 +979,7 @@
  
  		/* translators: Unable to launch <program>: <error message> */
  		details = g_strdup_printf (_("Unable to launch %s: %s"),

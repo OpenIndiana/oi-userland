@@ -22,17 +22,21 @@ include ../../../../make-rules/shared-macros.mk
 include $(WS_MAKE_RULES)/mate.mk
 
 COMPONENT_NAME=		mate-control-center
-COMPONENT_MJR_VERSION=	1.26
-COMPONENT_MNR_VERSION=	0
-COMPONENT_REVISION=	3
+COMPONENT_MJR_VERSION=	1.28
+COMPONENT_MNR_VERSION=	2
 COMPONENT_SUMMARY=	MATE desktop wide preference configuration tools
-COMPONENT_ARCHIVE_HASH= sha256:286714ea778f6540fe74ef00aaf504c47141518d26ab224994f4a1af36b0134a
+COMPONENT_ARCHIVE_HASH= sha256:6ca6205e6f89502c76bd73c2355a8ef9e3f60e478895820b94be6dde739cc798
 COMPONENT_FMRI=			desktop/mate/control-center
 COMPONENT_CLASSIFICATION=	Applications/Configuration and Preferences
 COMPONENT_LICENSE=	GPLv2
 COMPONENT_LICENSE_FILE=	COPYING
 
 include $(WS_MAKE_RULES)/common.mk
+
+# systemd support is not available on illumos and the nested
+# PKG_CHECK_MODULES() in configure.ac fails hard when libsystemd is missing,
+# so turn the feature off explicitly.
+CONFIGURE_OPTIONS += --disable-systemd
 
 # Build dependencies
 REQUIRED_PACKAGES += library/desktop/desktop-file-utils
@@ -42,6 +46,7 @@ REQUIRED_PACKAGES += desktop/mate/mate-settings-daemon
 REQUIRED_PACKAGES += system/library/libdbus-glib
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES += desktop/library/libayatana-appindicator
 REQUIRED_PACKAGES += desktop/mate/marco
 REQUIRED_PACKAGES += gnome/accessibility/at-spi2-core
 REQUIRED_PACKAGES += gnome/config/dconf
@@ -55,7 +60,9 @@ REQUIRED_PACKAGES += library/desktop/mate/mate-menus
 REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/desktop/xdg/libcanberra
 REQUIRED_PACKAGES += library/glib2
+REQUIRED_PACKAGES += library/libgtop
 REQUIRED_PACKAGES += library/libxml2
+REQUIRED_PACKAGES += library/udisks2
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/fontconfig
 REQUIRED_PACKAGES += system/library/freetype-2
