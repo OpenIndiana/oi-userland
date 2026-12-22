@@ -17,6 +17,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME= chezmoi
 COMPONENT_VERSION= 2.75.0
+COMPONENT_REVISION= 1
 COMPONENT_SUMMARY= Manage your dotfiles across multiple diverse machines, securely.
 COMPONENT_PROJECT_URL= https://github.com/twpayne/chezmoi
 COMPONENT_SRC= $(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -32,7 +33,7 @@ TEST_TARGET= $(NO_TESTS)
 
 # golang downloads modules readonly
 clean::
-	$(CHMOD) -R +w $(BUILD_DIR)
+	$(CHMOD) -Rf +w $(BUILD_DIR)
 
 include $(WS_MAKE_RULES)/common.mk
 
