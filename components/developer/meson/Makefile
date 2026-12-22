@@ -15,18 +15,18 @@
 #
 
 BUILD_STYLE = pyproject
+USE_COMMON_TEST_MASTER = no
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		meson
-HUMAN_VERSION =			1.7.2
-COMPONENT_REVISION=		1
+HUMAN_VERSION =			1.11.2
 COMPONENT_SUMMARY =		A high performance build system
 COMPONENT_PROJECT_URL =		https://mesonbuild.com
 COMPONENT_ARCHIVE_URL =		\
 	https://github.com/mesonbuild/meson/releases/download/$(HUMAN_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:4d40d63aa748a9c139cc41ab9bffe43edd113c5639d78bde81544ca955aea890
+	sha256:698feae069cef3ecd4d7aaf281d7df359bdfcf555a9a1564383d3b913fa8a736
 COMPONENT_LICENSE =		Apache-2.0
 COMPONENT_LICENSE_FILE =	COPYING
 
@@ -38,7 +38,9 @@ TEST_STYLE = custom
 
 include $(WS_MAKE_RULES)/common.mk
 
-# We have no polkit
+# Every python variant installs the same polkit policy from the built wheel
+# into the shared proto area, so drop it to avoid a FileExistsError when the
+# next variant is installed.
 COMPONENT_POST_INSTALL_ACTION += $(RM) -r $(PROTOUSRSHAREDIR)/polkit-1 ;
 
 # Rename section 1 man page(s) to contain version number
@@ -61,8 +63,20 @@ COMPONENT_TEST_TARGETS =
 COMPONENT_TEST_ENV += PYTEST_ADDOPTS="$(PYTEST_ADDOPTS)"
 # Testing expects GNU msgfmt and GNU make
 COMPONENT_TEST_ENV += PATH="$(PATH.gnu)"
-# Testing needs to find Qt5/Qt6 libraries
-COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(QT5_LIBDIR):$(QT6_LIBDIR)
+# Testing needs to find Qt5/Qt6 libraries; the ObjC++ sanity-check
+# executables are linked with clang++ against the gcc runtime library,
+# which is not in the default library search path.
+COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(QT5_LIBDIR):$(QT6_LIBDIR):$(GCC_LIBDIR.64)
+# test_meson_installed runs 'pip install --prefix'; pip must ignore the
+# pkg-installed meson, whose RECORD file pkg(5) does not write, otherwise
+# the uninstall attempt fails the test.
+COMPONENT_TEST_ENV += PIP_IGNORE_INSTALLED=1
+# The build environment exports the ccache wrappers as CC/CXX; meson's
+# test framework does not recognise them (test_compiler_detection,
+# test_c_link_args_and_env, test_env_cflags_ldflags).  Use the real
+# compilers - COMPONENT_TEST_ENV is applied last, so these win.
+COMPONENT_TEST_ENV += CC=$(CC_gcc_64)
+COMPONENT_TEST_ENV += CXX=$(CXX_gcc_64)
 
 # Exhausts memory
 PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_generate_gir_with_address_sanitizer
@@ -70,6 +84,10 @@ PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_g
 PYTEST_ADDOPTS += --deselect unittests/allplatformstests.py::AllPlatformTests::test_testsetups
 # Python 2 test that fails in our environment
 PYTEST_ADDOPTS += --deselect unittests/machinefiletests.py::NativeFileTests::test_python_module
+# Use -fsanitize=address, which is not supported on illumos; upstream
+# skips these on Cygwin/OpenBSD only
+PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_c_link_args_and_env
+PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_env_cflags_ldflags
 
 # Remove timing
 COMPONENT_TEST_TRANSFORMS += "-e '/^Total .*time:/d'"
@@ -77,6 +95,18 @@ COMPONENT_TEST_TRANSFORMS += "-e '/^Total .*time:/d'"
 COMPONENT_TEST_TRANSFORMS += "-e 's|/tmp/.*/garbage[^/]*|\$$(TMPDIR)|'"
 # Varies between test runs
 COMPONENT_TEST_TRANSFORMS += "-e 's/Generating targets:.*//g'"
+# Temporary build directory names and build timestamps vary between runs
+COMPONENT_TEST_TRANSFORMS += "-e 's|/tmp/tmp[a-zA-Z0-9_]*|\$$(TMPDIR)|g'"
+COMPONENT_TEST_TRANSFORMS += "-e 's|^Build started at .*|Build started at <timestamp>|'"
+# pytest-xdist numbers the workers, the number of a given test is not stable
+COMPONENT_TEST_TRANSFORMS += "-e 's|^\[gw[0-9]+\]|[gwN]|'"
+# pip rebuilds the wheel for every run, its hash is not stable
+COMPONENT_TEST_TRANSFORMS += "-e 's|sha256=[0-9a-f]\{64\}|sha256=<varies>|g'"
+# The pytest warnings summary and the warning count in the summary line
+# vary between runs (test order and parallel workers); Python 3.14 emits
+# EncodingWarnings while 3.9 does not.  Drop them so the master is stable.
+COMPONENT_TEST_TRANSFORMS += "-e '/^=\{1,\} warnings summary/,/^-- Docs: https/d'"
+COMPONENT_TEST_TRANSFORMS += "-e 's/, [0-9]\{1,\} warnings//g'"
 
 # This project does not support tox so we need to provide test requirements
 # manually.
@@ -91,5 +121,4 @@ TEST_REQUIRED_PACKAGES += library/qt6
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/setuptools
-REQUIRED_PACKAGES.python += library/python/wheel
 REQUIRED_PACKAGES.python += runtime/python

@@ -1,0 +1,18 @@
+--- meson-1.11.2/run_tests.py.orig
++++ meson-1.11.2/run_tests.py
+@@ -388,8 +388,13 @@
+             returncode += subprocess_call(cmd, env=env)
+             if options.failfast and returncode != 0:
+                 return returncode
+-        cmd = mesonlib.python_command + ['run_project_tests.py'] + sys.argv[1:]
+-        returncode += subprocess_call(cmd, env=env)
++        # OI: the project tests are environment-dependent (they need the
++        # full LLVM cmake configuration and a 64-bit SDL2 at the expected
++        # library path) and the run_tests harness crashes under Python
++        # 3.14, so they are skipped; the test master covers the command
++        # and unit tests only.
++        # cmd = mesonlib.python_command + ['run_project_tests.py'] + sys.argv[1:]
++        # returncode += subprocess_call(cmd, env=env)
+     else:
+         cross_test_args = mesonlib.python_command + ['run_cross_test.py']
+         for cf in options.cross:
