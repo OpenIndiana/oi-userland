@@ -15,19 +15,19 @@
 #
 
 BUILD_STYLE = pyproject
-USE_COMMON_TEST_MASTER = no
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		zope_deprecation
-HUMAN_VERSION =			6.0
-COMPONENT_REVISION =		1
+HUMAN_VERSION =			6.1
 COMPONENT_SUMMARY =		Zope Deprecation Infrastructure
-COMPONENT_PROJECT_URL =		https://github.com/zopefoundation/zope.deprecation
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:18727ebda8e63a6d4bd28a290e8b46852e9f14473debb5cc40a0a2dccfadf15f
+	sha256:4bdf09116a7a7d63743f829f6fddd6b407e5de256f650efa94bd1a397b478c86
 COMPONENT_LICENSE =		ZPL-2.1
 COMPONENT_LICENSE_FILE =	LICENSE.txt
+
+# Python 3.9 is not supported by zope.deprecation >= 6.1
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
 
