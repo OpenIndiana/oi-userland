@@ -1,0 +1,53 @@
+nautilus_location_is_autofs_mountpoint() uses fstatfs() f_type and O_PATH,
+which are Linux only, so nautilus does not build on illumos.  Elsewhere,
+look the path up in the mount table instead; that does not trigger an
+automount either.
+
+The Linux-only check came with
+https://gitlab.gnome.org/GNOME/nautilus/-/merge_requests/1928
+
+--- nautilus-49.6/src/nautilus-file-utilities.c.orig
++++ nautilus-49.6/src/nautilus-file-utilities.c
+@@ -41,7 +41,11 @@
+ #include <gio/gio.h>
+ #include <unistd.h>
+ #include <stdlib.h>
++#ifdef __linux__
+ #include <sys/vfs.h>
++#else
++#include <gio/gunixmounts.h>
++#endif
+ 
+ #define NAUTILUS_USER_DIRECTORY_NAME "nautilus"
+ #define DEFAULT_NAUTILUS_DIRECTORY_MODE (0755)
+@@ -1101,14 +1105,24 @@
+     g_return_val_if_fail (G_IS_FILE (location), FALSE);
+ 
+     g_autofree char *path = g_file_get_path (location);
++#ifdef __linux__
+     struct statfs buf;
+     gint fd;
++#endif
+ 
+     if (path == NULL)
+     {
+         return FALSE;
+     }
+ 
++#ifndef __linux__
++    /* statfs() f_type and O_PATH are Linux only; the mount table tells
++     * without touching the mountpoint */
++    g_autoptr (GUnixMountEntry) entry = g_unix_mount_entry_at (path, NULL);
++
++    return entry != NULL &&
++           g_strcmp0 (g_unix_mount_entry_get_fs_type (entry), "autofs") == 0;
++#else
+     fd = g_open (path, O_PATH | O_NOFOLLOW, 0);
+     if (fd < 0)
+     {
+@@ -1124,4 +1138,5 @@
+     close (fd);
+ 
+     return (buf.f_type == AUTOFS_SUPER_MAGIC);
++#endif
+ }
