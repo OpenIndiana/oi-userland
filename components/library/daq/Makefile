@@ -24,14 +24,13 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         daq
-COMPONENT_VERSION=      2.0.6
-COMPONENT_REVISION=     2
+COMPONENT_VERSION=      3.0.29
 COMPONENT_SUMMARY=      Snort data acquisition library for packet I/O
-COMPONENT_PROJECT_URL=  https://www.snort.org/
-COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
+COMPONENT_PROJECT_URL=  https://github.com/snort3/libdaq
+COMPONENT_SRC=          libdaq-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:d41da5f7793e66044e6927dd868c0525e7ee4ec1a3515bf74ef9a30cd9273af0
-COMPONENT_ARCHIVE_URL=  https://snort.org/downloads/snort/$(COMPONENT_ARCHIVE)
+COMPONENT_ARCHIVE_HASH= sha256:136deba78d195163687eb71a6dc81b725c27fde7765b7ef70eb741c371e887a8
+COMPONENT_ARCHIVE_URL=  $(COMPONENT_PROJECT_URL)/archive/refs/tags/v$(COMPONENT_VERSION).tar.gz
 COMPONENT_FMRI=         system/library/libdaq
 COMPONENT_CLASSIFICATION=System/Libraries
 COMPONENT_LICENSE=      GPLv2
@@ -40,14 +39,18 @@ COMPONENT_LICENSE_FILE=	COPYING
 TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
 
-# error: tokdefs.h: No such file or directory
-COMPONENT_BUILD_ARGS=
+# The GitHub tag archive carries configure.ac only, so generate configure.
+COMPONENT_PREP_ACTION = (cd $(@D) && autoreconf -f -i)
 
 CONFIGURE_OPTIONS += --enable-static=no
+
+# The bundled fst module uses s6_addr16/s6_addr32, which illumos' <netinet/in.h>
+# defines only inside #ifdef _KERNEL, so it cannot be built in userland here.
+# It is not needed by snort, and the previous DAQ package did not ship it either.
+CONFIGURE_OPTIONS += --disable-fst-module
 
 ASLR_MODE= $(ASLR_ENABLE)
 
 # Auto-generated dependencies
-REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/libpcap

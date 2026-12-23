@@ -1,0 +1,15 @@
+illumos needs an explicit include for the address family constants used by
+the inline daq_napt_info_*_addr_family() helpers: upstream only pulls in
+<sys/socket.h> for FreeBSD and OpenBSD, and on Linux the constants arrive
+through another header.
+--- libdaq-3.0.29/api/daq.h.orig
++++ libdaq-3.0.29/api/daq.h
+@@ -26,7 +26,7 @@
+ extern "C" {
+ #endif
+ 
+-#if defined(__FreeBSD__) || defined(__OpenBSD__)
++#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__sun)
+ #include <sys/socket.h>     // Needed for AF_INET*
+ #endif
+ 
