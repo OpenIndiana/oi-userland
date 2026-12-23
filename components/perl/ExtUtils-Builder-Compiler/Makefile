@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		ExtUtils-Builder-Compiler
-HUMAN_VERSION =			0.038
+HUMAN_VERSION =			0.039
 COMPONENT_SUMMARY =		An interface around different compilers.
 COMPONENT_CPAN_AUTHOR =		LEONT
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:2bbb8375b8b28fba4a3fc38671f0d20b91190a48770350f4c368e9751875410d
+	sha256:39e9b020aed8b2e8b43b4fa83045e39e4b35e80e8135bc0bb3eeeb6b73bf579e
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
