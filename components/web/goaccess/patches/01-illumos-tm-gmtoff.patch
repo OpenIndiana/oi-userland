@@ -1,5 +1,6 @@
-The illumos struct tm provides neither tm_gmtoff nor tm_zone, and
-strptime(3C) consumes a %z conversion without storing the offset
+The illumos struct tm provides neither tm_gmtoff nor tm_zone
+(see https://www.illumos.org/issues/17380), and strptime(3C)
+consumes a %z conversion without storing the offset
 anywhere.  Hand the parsed offset to tm2time() through an argument
 instead, reusing the musl helper that already exists upstream.
 --- goaccess-1.13.1/src/util.c.orig
