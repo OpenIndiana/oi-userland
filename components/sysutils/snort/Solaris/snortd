@@ -27,12 +27,26 @@
 . /lib/svc/share/smf_include.sh
 
 # This script is being used for two purposes: as part of an SMF
-# start method, and as a snort(1M) application.
+# start method, and as a snort(1) application.
 #
 
 case $1 in 
 'start')
-	pfexec /usr/bin/snort -d -D -c /etc/snort.conf
+	[ -f /etc/snort/snort.lua ] || {
+		echo "$0: /etc/snort/snort.lua not found - the package ships it below /etc/snort together with the balanced, connectivity, inline, max_detect, sandbox and security variants." >&2
+		smf_error_ex SMF_svc_exit_core; }
+	# libdaq installs its modules below the 64 bit library directory
+	# (/usr/lib/64/daq), which snort does not search by default.  The capture interface comes from the service
+	# property: svccfg -s network/snort:default setprop snort/interface=e1000g0
+	iface=$(svcprop -p snort/interface ${SMF_FMRI:-network/snort} 2>/dev/null)
+	case "$iface" in
+	'')
+		echo "$0: snort/interface is not set - assign the capture link first," >&2
+		echo "$0: e.g. svccfg -s network/snort:default setprop snort/interface=e1000g0" >&2
+		smf_error_ex SMF_svc_exit_core; ;;
+	esac
+	pfexec /usr/bin/snort -D --daq-dir /usr/lib/64/daq -i "$iface" \
+		-c /etc/snort/snort.lua
 	;;
 
 *)

@@ -95,6 +95,12 @@
 		exec=':kill -9'
 		timeout_seconds='60' />
 
+	<property_group name='snort' type='application'>
+		<!-- capture interface; adjust it to the link the sensor watches,
+		     e.g. svccfg -s network/snort:default setprop snort/interface=i40e0 -->
+		<propval name='interface' type='astring' value='e1000g0' />
+	</property_group>
+
 	<property_group name='startd'
 		type='framework'>
 		<!-- sub-process core dumps shouldn't restart session -->
@@ -118,9 +124,6 @@
 			Snort daemon 
 			</loctext>
 		</common_name>
-		<documentation>
-			<manpage title='snort' section='1M' manpath='/usr/share/man' />
-		</documentation>
 	</template>
 
 </service>

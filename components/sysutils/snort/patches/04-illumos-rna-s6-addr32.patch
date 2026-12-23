@@ -1,0 +1,19 @@
+The s6_addr32 fallback in this file assumes the BSD/Darwin struct in6_addr
+layout.  illumos names the member _S6_un._S6_u32 and defines the s6_addr32
+shortcut only inside #ifdef _KERNEL, so provide the illumos spelling.
+--- snort3-3.13.3.0/src/network_inspectors/rna/rna_logger.cc.orig
++++ snort3-3.13.3.0/src/network_inspectors/rna/rna_logger.cc
+@@ -40,7 +40,13 @@
+ #endif
+ 
+ // FIXIT-M workaround for OS X, logger should be using sfip anyway
++#if defined(__sun)
++/* illumos keeps the in6_addr members below _S6_un and exposes the s6_addr*
++ * names to the kernel only. */
+ #ifndef s6_addr32
++#define s6_addr32 _S6_un._S6_u32
++#endif
++#elif !defined(s6_addr32)
+ #define s6_addr32 __u6_addr.__u6_addr32
+ #endif
+ 

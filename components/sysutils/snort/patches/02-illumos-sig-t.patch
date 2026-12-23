@@ -1,0 +1,22 @@
+illumos does not provide the BSD/glibc sig_t typedef at all, so the
+add_signal() declarations and their callers fail with
+"'sig_t' has not been declared" here.  Provide the signal handler type
+ourselves.  Reported upstream: https://github.com/snort3/snort3/issues/509
+--- snort3-3.13.3.0/src/main/process.cc.orig
++++ snort3-3.13.3.0/src/main/process.cc
+@@ -18,6 +18,15 @@
+ 
+ #ifdef HAVE_CONFIG_H
+ #include "config.h"
++
++#if defined(__sun)
++/* illumos does not provide the BSD/glibc sig_t typedef at all, so the
++ * declarations and callers below fail with "'sig_t' has not been
++ * declared".  Provide the signal handler type ourselves.
++ * Reported upstream: https://github.com/snort3/snort3/issues/509 */
++typedef void (*sig_t)(int);
++#endif
++
+ #endif
+ 
+ #include "process.h"

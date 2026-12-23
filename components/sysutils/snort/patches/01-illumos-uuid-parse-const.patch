@@ -1,0 +1,24 @@
+illumos declares uuid_parse(3UUID) with a non-const char* first argument
+(see https://www.illumos.org/issues/19013), while the Linux header uses
+const char*, so passing the Value string straight through is rejected here.
+Cast away the const; a char* binds to the const parameter on the other platforms unchanged.
+--- snort3-3.13.3.0/src/main/modules.cc.orig
++++ snort3-3.13.3.0/src/main/modules.cc
+@@ -1216,7 +1216,7 @@
+ #ifdef HAVE_UUID
+     else if ( v.is("uuid") )
+     {
+-        if(uuid_parse(v.get_string(), p->uuid) != 0)
++        if(uuid_parse(const_cast<char*>(v.get_string()), p->uuid) != 0)
+         {
+             ParseError("Invalid Inspection UUID: %s", v.get_string());
+             uuid_clear(p->uuid);
+@@ -1439,7 +1439,7 @@
+ #ifdef HAVE_UUID
+     else if ( v.is("uuid") )
+     {
+-        if(uuid_parse(v.get_string(), p->uuid) != 0)
++        if(uuid_parse(const_cast<char*>(v.get_string()), p->uuid) != 0)
+         {
+             ParseError("Invalid IPS UUID: %s", v.get_string());
+             uuid_clear(p->uuid);
