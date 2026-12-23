@@ -1,6 +1,6 @@
---- FreeImage/Source/FreeImage/PSDParser.cpp	Thu Feb 11 04:18:02 2016
-+++ FreeImage/Source/FreeImage/PSDParser_.cpp	Tue May 24 10:55:22 2022
-@@ -133,8 +133,8 @@
+--- FreeImage-3.19.33/Source/FreeImage/PSDParser.cpp.orig
++++ FreeImage-3.19.33/Source/FreeImage/PSDParser.cpp
+@@ -135,8 +135,8 @@
  template <>
  class PSDGetValue<8> {
  public:
@@ -11,7 +11,7 @@
  #ifndef FREEIMAGE_BIGENDIAN
  		SwapInt64(&v);
  #endif
-@@ -147,7 +147,7 @@
+@@ -149,7 +149,7 @@
  
  // --------------------------------------------------------------------------
  
@@ -20,7 +20,7 @@
  psdReadSize(FreeImageIO *io, fi_handle handle, const psdHeaderInfo& header) {
  	if(header._Version == 1) {
  		BYTE Length[4];
-@@ -199,11 +199,11 @@
+@@ -201,11 +201,11 @@
  template <>
  class PSDSetValue<8> {
  public:
@@ -34,7 +34,7 @@
  	}
  };
  
-@@ -213,7 +213,7 @@
+@@ -215,7 +215,7 @@
  // --------------------------------------------------------------------------
  
  static inline bool
@@ -43,7 +43,7 @@
  	if(header._Version == 1) {
  		BYTE Length[4];
  		psdSetLongValue(Length, sizeof(Length), (DWORD)v);
-@@ -1063,10 +1063,10 @@
+@@ -1095,10 +1095,10 @@
  bool psdParser::ReadLayerAndMaskInfoSection(FreeImageIO *io, fi_handle handle)	{
  	bool bSuccess = true;
  
@@ -56,7 +56,7 @@
  		const long offset = 0x10000000;
  		while (nTotalBytes > offset) {
  			if (io->seek_proc(handle, offset, SEEK_CUR) != 0) {
-@@ -1672,7 +1672,7 @@
+@@ -1751,7 +1751,7 @@
  	// Short section with no layers.
  	BYTE IntValue[4];
  
