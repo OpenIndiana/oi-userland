@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Class-XSAccessor
-HUMAN_VERSION =			1.20
+HUMAN_VERSION =			1.22
 COMPONENT_SUMMARY =		Generate fast XS accessors without runtime compilation
 COMPONENT_CPAN_AUTHOR =		SMUELLER
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:86b09af4799f2ceb6301dd6bd88ddca37e5ff804c1f635aa439f1df5e015ea3a
+	sha256:cac32e9819f605f1918728a1bc443794a11f4d07022582ec7267da4f6b557e28
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
