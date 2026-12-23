@@ -1,8 +1,11 @@
---- FreeImage/Makefile.fip	Tue Mar 10 09:03:56 2015
-+++ FreeImage/Makefile_.fip	Tue May 24 00:33:23 2022
-@@ -17,20 +17,22 @@
+--- FreeImage-3.19.33/Makefile.fip.orig
++++ FreeImage-3.19.33/Makefile.fip
+@@ -17,24 +17,26 @@
  MODULES := $(MODULES:.cpp=.o)
- CFLAGS ?= -O3 -fPIC -fexceptions -fvisibility=hidden
+ 
+ # C flags
+-CFLAGS ?= -std=c99 -O3 -fPIC -fexceptions -fvisibility=hidden
++override CFLAGS += -std=c99 -O3 -fPIC -fexceptions -fvisibility=hidden
  # OpenJPEG
 -CFLAGS += -DOPJ_STATIC
 +override CFLAGS += -DOPJ_STATIC
@@ -14,7 +17,10 @@
 -CFLAGS += $(INCLUDE)
 +override CFLAGS += -DDISABLE_PERF_MEASUREMENT -D__ANSI__
 +override CFLAGS += $(INCLUDE)
- CXXFLAGS ?= -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
+ 
+ # C++ flags
+-CXXFLAGS ?= -std=c++0x -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
++override CXXFLAGS += -std=c++0x -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
  # LibJXR
 -CXXFLAGS += -D__ANSI__
 -CXXFLAGS += $(INCLUDE)
@@ -31,7 +37,7 @@
  endif
  
  TARGET  = freeimageplus
-@@ -68,7 +70,7 @@
+@@ -75,7 +77,7 @@
  	$(AR) r $@ $(MODULES)
  
  $(SHAREDLIB): $(MODULES)

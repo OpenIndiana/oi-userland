@@ -1,6 +1,6 @@
---- FreeImage/Makefile.gnu	Tue Mar 10 09:04:00 2015
-+++ FreeImage/Makefile_.gnu	Tue May 24 02:22:10 2022
-@@ -6,7 +6,8 @@
+--- FreeImage-3.19.33/Makefile.gnu.orig
++++ FreeImage-3.19.33/Makefile.gnu
+@@ -11,7 +11,8 @@
  # General configuration variables:
  DESTDIR ?= /
  INCDIR ?= $(DESTDIR)/usr/include
@@ -10,10 +10,10 @@
  
  # Converts cr/lf to just lf
  DOS2UNIX = dos2unix
-@@ -16,21 +17,13 @@
- MODULES = $(SRCS:.c=.o)
- MODULES := $(MODULES:.cpp=.o)
- CFLAGS ?= -O3 -fPIC -fexceptions -fvisibility=hidden
+@@ -28,13 +29,7 @@
+ # ZLib: needed for gzlib.c/gzread.c/gzwrite.c to see read()/write()/lseek()
+ # via zconf.h's Z_HAVE_UNISTD_H gate (normally set by zlib's own ./configure)
+ CFLAGS += -DHAVE_UNISTD_H
 -# OpenJPEG
 -CFLAGS += -DOPJ_STATIC
 -# LibRaw
@@ -21,13 +21,30 @@
 -# LibJXR
 -CFLAGS += -DDISABLE_PERF_MEASUREMENT -D__ANSI__
 -CFLAGS += $(INCLUDE)
--CXXFLAGS ?= -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
++override CFLAGS += $(INCLUDE) -D__ANSI__$(shell pkg-config --cflags OpenEXR libopenjp2 libjpeg libjxr libraw libpng libtiff-4 libwebp libwebpmux zlib)
+ 
+ # C++ flags
+ # OpenEXR's IlmImf (ImfMultiPartInputFile.cpp) uses std::any, which needs
+@@ -42,15 +37,14 @@
+ CXXFLAGS ?= -std=c++17 -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
+ # See the CFLAGS comment above - -std=c++17 also implies __STRICT_ANSI__.
+ CXXFLAGS += -D_GNU_SOURCE
 -# LibJXR
 -CXXFLAGS += -D__ANSI__
+ # OpenEXR, LibRaw, and WebP sources are unconditionally in SRCS, so tell
+ # PluginEXR.cpp/PluginRAW.cpp/PluginWebP.cpp to compile their real
+ # implementations instead of the disabled-build stub (see #38) - LibJXR is
+ # deliberately left out here since its sources are excluded above (Windows-
+ # only headers), so PluginJXR.cpp compiles its stub instead.
+ CXXFLAGS += -DINCLUDE_LIB_OPENEXR -DINCLUDE_LIB_RAW -DINCLUDE_LIB_WEBP
 -CXXFLAGS += $(INCLUDE)
-+override CFLAGS += $(INCLUDE) -D__ANSI__ -I/usr/include/jxrlib $(shell pkg-config --cflags OpenEXR libopenjp2 libjpeg libjxr libraw libpng libtiff-4 libwebp libwebpmux zlib)
-+override CXXFLAGS += $(INCLUDE) -D__ANSI__ -I/usr/include/jxrlib $(shell pkg-config --cflags OpenEXR libopenjp2 libjpeg libjxr libraw libpng libtiff-4 libwebp libwebpmux zlib)
++override CXXFLAGS += $(INCLUDE) -D__ANSI__$(shell pkg-config --cflags OpenEXR libopenjp2 libjpeg libjxr libraw libpng libtiff-4 libwebp libwebpmux zlib)
 +override LDFLAGS += $(shell pkg-config --libs OpenEXR libopenjp2 libjpeg libjxr libraw libpng libtiff-4 libwebp libwebpmux zlib)
+ 
+ # Probe and compile OpenJPH SIMD for the actual compiler target.
+ OPENJPH_SIMD_CXX = $(CXX)
+@@ -61,8 +55,8 @@
+ MODULES := $(MODULES:.cpp=.o)
  
  ifeq ($(shell sh -c 'uname -m 2>/dev/null || echo not'),x86_64)
 -	CFLAGS += -fPIC
@@ -37,7 +54,7 @@
  endif
  
  TARGET  = freeimage
-@@ -67,13 +60,13 @@
+@@ -102,13 +96,13 @@
  	$(AR) r $@ $(MODULES)
  
  $(SHAREDLIB): $(MODULES)

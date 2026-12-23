@@ -1,6 +1,6 @@
 --- FreeImage/gensrclist.sh	Tue May 24 10:15:04 2022
 +++ FreeImage/gensrclist_.sh	Tue May 24 10:15:23 2022
-@@ -1,6 +1,6 @@
+@@ -1,17 +1,17 @@
 -#!/bin/sh
 +#!/bin/bash
  
@@ -8,4 +8,23 @@
 +DIRLIST=". Source Source/Metadata Source/FreeImageToolkit Dist"
  
  echo "VER_MAJOR = 3" > Makefile.srcs
- echo "VER_MINOR = 18.0" >> Makefile.srcs
+-echo "VER_MINOR = 19.0" >> Makefile.srcs
++echo "VER_MINOR = 19.33" >> Makefile.srcs
+ 
++# The Visual Studio project files this used to scrape are gone in the fork,
++# so list the sources recursively instead.  COMPONENT_COPY_ACTION has already
++# removed the bundled Source/Lib*, Source/ZLib and Source/OpenEXR trees at
++# this point, which leaves exactly the sources that build against the system
++# codecs.
+ echo -n "SRCS = " >> Makefile.srcs
+-for DIR in $DIRLIST; do
+-	VCPRJS=`echo $DIR/*.2017.vcxproj`
+-	if [ "$VCPRJS" != "$DIR/*.2017.vcxproj" ]; then
+-		egrep 'ClCompile Include=.*\.(c|cpp)' $DIR/*.2017.vcxproj | cut -d'"' -f2 | tr '\\' '/' | awk '{print "'$DIR'/"$0}' | tr '\r\n' '  ' | tr -s ' ' >> Makefile.srcs
+-	fi
+-done
++find Source -type f \( -name '*.c' -o -name '*.cpp' \) | sort | tr '\n' ' ' >> Makefile.srcs
+ echo >> Makefile.srcs
+ 
+ echo -n "INCLS = " >> Makefile.srcs
+

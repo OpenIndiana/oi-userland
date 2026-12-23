@@ -1,14 +1,15 @@
---- FreeImage/Source/FreeImage/PluginTIFF.cpp	Sun Jul 29 00:24:44 2018
-+++ FreeImage/Source/FreeImage/PluginTIFF_.cpp	Tue May 24 01:20:01 2022
-@@ -37,9 +37,9 @@
- 
- #include "FreeImage.h"
- #include "Utilities.h"
--#include "../LibTIFF4/tiffiop.h"
-+#include "tiffio.h"
+# The bundled OpenEXR tree is removed by COMPONENT_COPY_ACTION, and the fork
+# still includes its private Half header here (LogLuv support).  Point that
+# one include at the installed Imath header; the former tiffiop.h rewrite is
+# gone because the fork selects <tiffio.h> via FREEIMAGE_SYSTEM_LIBTIFF.
+--- FreeImage-3.19.33/Source/FreeImage/PluginTIFF.cpp.orig
++++ FreeImage-3.19.33/Source/FreeImage/PluginTIFF.cpp
+@@ -44,7 +44,7 @@
+ #include <memory>
+ #include <limits.h>
  #include "../Metadata/FreeImageTag.h"
 -#include "../OpenEXR/Half/half.h"
-+#include "half.h"
++#include <Imath/half.h>
  
  #include "FreeImageIO.h"
  #include "PSDParser.h"
