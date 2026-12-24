@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		python_discovery
-HUMAN_VERSION =			1.9.15
+HUMAN_VERSION =			1.9.16
 COMPONENT_SUMMARY =		Python interpreter discovery
 COMPONENT_PROJECT_URL =		https://github.com/tox-dev/python-discovery
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:8d15f34d9132be6d6c9aa3293f46a793341172c5f12aeefd591daa3adcc61d12
+	sha256:e47994a5ee081f7e59bd697f239a786720db74728989c6c5c42ffa17d145712f
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -37,9 +37,6 @@ PYTHON_TEST_BOOTSTRAP = yes
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
-
-# https://github.com/tox-dev/python-discovery/issues/329
-PYTEST_IMPORTMODE = --import-mode=importlib
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/filelock

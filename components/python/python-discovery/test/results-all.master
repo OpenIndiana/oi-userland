@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
-collecting ... collected 923 items
+collecting ... collected 945 items
 
 tests/python_discovery/_windows/test_cancel_io.py::test_cancel_io_imports_without_windows_api PASSED
 tests/python_discovery/_windows/test_cancel_io.py::test_stop_query_reader_times_out_without_io SKIPPED
@@ -74,6 +74,9 @@ tests/python_discovery/test_cache.py::test_disk_cache_py_info_clear_empty PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_py_info_clear_skips_non_json PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_skips_writable_directory[root] PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_skips_writable_directory[entry-dir] PASSED
+tests/python_discovery/test_cache.py::test_disk_cache_trusts_directories_it_creates[group-writable] PASSED
+tests/python_discovery/test_cache.py::test_disk_cache_trusts_directories_it_creates[world-writable] PASSED
+tests/python_discovery/test_cache.py::test_disk_cache_trusts_directories_it_creates[private] PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_skips_linked_directory PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_skips_writable_ancestor PASSED
 tests/python_discovery/test_cache.py::test_disk_cache_skips_file_as_root PASSED
@@ -241,6 +244,9 @@ tests/python_discovery/test_discovery.py::test_get_paths_skips_empty_entries[lea
 tests/python_discovery/test_discovery.py::test_get_paths_skips_empty_entries[doubled] PASSED
 tests/python_discovery/test_discovery.py::test_get_paths_empty_entry_does_not_yield_cwd PASSED
 tests/python_discovery/test_discovery.py::test_lazy_path_dump_debug PASSED
+tests/python_discovery/test_discovery.py::test_lazy_path_dump_windows_pathext[lowercase] PASSED
+tests/python_discovery/test_discovery.py::test_lazy_path_dump_windows_pathext[trailing-semicolon] PASSED
+tests/python_discovery/test_discovery.py::test_lazy_path_dump_windows_pathext[empty] PASSED
 tests/python_discovery/test_discovery.py::test_discovery_via_version_specifier PASSED
 tests/python_discovery/test_discovery.py::test_discovery_via_cpython_specifier PASSED
 tests/python_discovery/test_discovery.py::test_shim_resolved_to_real_binary[pyenv] PASSED
@@ -535,13 +541,21 @@ tests/python_discovery/test_py_info.py::test_discover_exe_maps_root_prefix PASSE
 tests/python_discovery/test_specifier.py::test_version_parse[basic] PASSED
 tests/python_discovery/test_specifier.py::test_version_parse[alpha] PASSED
 tests/python_discovery/test_specifier.py::test_version_parse[beta] PASSED
+tests/python_discovery/test_specifier.py::test_version_parse[uppercase-rc] PASSED
 tests/python_discovery/test_specifier.py::test_version_parse[rc] PASSED
 tests/python_discovery/test_specifier.py::test_version_parse[major-only] PASSED
 tests/python_discovery/test_specifier.py::test_version_parse[major-minor] PASSED
 tests/python_discovery/test_specifier.py::test_version_invalid_raises PASSED
 tests/python_discovery/test_specifier.py::test_version_eq_same PASSED
 tests/python_discovery/test_specifier.py::test_version_eq_different PASSED
-tests/python_discovery/test_specifier.py::test_version_eq_not_implemented PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_not_implemented[__eq__] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_not_implemented[__lt__] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_not_implemented[__le__] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_not_implemented[__gt__] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_not_implemented[__ge__] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_type_error[le] PASSED
+tests/python_discovery/test_specifier.py::test_version_comparison_type_error[ge] PASSED
+tests/python_discovery/test_specifier.py::test_version_reflected_comparison PASSED
 tests/python_discovery/test_specifier.py::test_version_hash PASSED
 tests/python_discovery/test_specifier.py::test_version_lt[release] PASSED
 tests/python_discovery/test_specifier.py::test_version_lt[prerelease-vs-final] PASSED
@@ -550,10 +564,8 @@ tests/python_discovery/test_specifier.py::test_version_lt[equal] PASSED
 tests/python_discovery/test_specifier.py::test_version_lt[alpha-lt-beta] PASSED
 tests/python_discovery/test_specifier.py::test_version_lt[beta-lt-rc] PASSED
 tests/python_discovery/test_specifier.py::test_version_lt[same-type-ordering] PASSED
-tests/python_discovery/test_specifier.py::test_version_lt_not_implemented PASSED
 tests/python_discovery/test_specifier.py::test_version_le PASSED
 tests/python_discovery/test_specifier.py::test_version_gt PASSED
-tests/python_discovery/test_specifier.py::test_version_gt_not_implemented PASSED
 tests/python_discovery/test_specifier.py::test_version_ge PASSED
 tests/python_discovery/test_specifier.py::test_version_str PASSED
 tests/python_discovery/test_specifier.py::test_version_repr PASSED
@@ -584,6 +596,8 @@ tests/python_discovery/test_specifier.py::test_specifier_contains[eq-match] PASS
 tests/python_discovery/test_specifier.py::test_specifier_contains[eq-no-match] PASSED
 tests/python_discovery/test_specifier.py::test_specifier_contains[ne-match] PASSED
 tests/python_discovery/test_specifier.py::test_specifier_contains[ne-no-match] PASSED
+tests/python_discovery/test_specifier.py::test_specifier_contains[uppercase-bound] PASSED
+tests/python_discovery/test_specifier.py::test_specifier_contains[exact-case-mismatch] PASSED
 tests/python_discovery/test_specifier.py::test_specifier_contains[exact-match] PASSED
 tests/python_discovery/test_specifier.py::test_specifier_contains[exact-no-match] PASSED
 tests/python_discovery/test_specifier.py::test_specifier_contains[compatible-above] PASSED
@@ -730,12 +744,20 @@ tests/test_py_info_collect.py::test_tcl_tk_libs_none_when_the_child_fails[failed
 tests/test_py_info_collect.py::test_tcl_tk_libs_none_when_the_child_fails[missing-script] PASSED
 tests/test_py_info_collect.py::test_system_stdlib_empty_when_scheme_lacks_path PASSED
 tests/test_py_spec.py::test_bad_py_spec[python2.3.4.5] PASSED
+tests/test_py_spec.py::test_bad_py_spec[python3..12] PASSED
+tests/test_py_spec.py::test_bad_py_spec[python3.12.] PASSED
+tests/test_py_spec.py::test_bad_py_spec[.3.12] PASSED
 tests/test_py_spec.py::test_bad_py_spec[.] PASSED
 tests/test_py_spec.py::test_bad_py_spec[..] PASSED
 tests/test_py_spec.py::test_bad_py_spec[...] PASSED
 tests/test_py_spec.py::test_bad_py_spec[python.] PASSED
 tests/test_py_spec.py::test_bad_py_spec[cpython..] PASSED
 tests/test_py_spec.py::test_bad_py_spec[pypy...] PASSED
+tests/test_py_spec.py::test_satisfies_debug_requirement[debug] PASSED
+tests/test_py_spec.py::test_satisfies_debug_requirement[requires-debug] PASSED
+tests/test_py_spec.py::test_satisfies_debug_requirement[requires-release] PASSED
+tests/test_py_spec.py::test_satisfies_debug_requirement[unknown-candidate] PASSED
+tests/test_py_spec.py::test_satisfies_debug_requirement[unconstrained] PASSED
 tests/test_py_spec.py::test_invalid_specifier_raises[non-numeric-version] PASSED
 tests/test_py_spec.py::test_invalid_specifier_raises[trailing-dot] PASSED
 tests/test_py_spec.py::test_invalid_specifier_raises[post-release] PASSED
@@ -931,6 +953,6 @@ tests/test_py_spec_extra.py::test_version_specifier_compared_at_written_precisio
 tests/test_py_spec_extra.py::test_version_specifier_compared_at_written_precision[earlier-release-still-filtered] PASSED
 
 - generated xml file: $(@D)/.tox/junit.py$(PYV).xml -
-======== 909 passed, 14 skipped ========
+======== 931 passed, 14 skipped ========
   py$(PYV): OK
   congratulations :)
