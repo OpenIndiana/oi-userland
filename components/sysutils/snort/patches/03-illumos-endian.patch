@@ -1,0 +1,17 @@
+illumos already provides htonll()/ntohll() through <sys/byteorder.h>, which
+<netinet/in.h> pulls in, while bswap_64() is a glibc extension from
+<byteswap.h>.  Skip the local definitions on illumos, the way Apple is
+already skipped.
+
+Reported upstream: https://github.com/snort3/snort3/issues/508
+--- snort3-3.13.3.0/src/utils/endian.h.orig
++++ snort3-3.13.3.0/src/utils/endian.h
+@@ -37,7 +37,7 @@
+ # include <byteswap.h>
+ #endif
+ 
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__sun)
+ # define htonll(a) ( 1 == htonl(1) ? (a) : bswap_64(a) )
+ # define ntohll(a) ( 1 == ntohl(1) ? (a) : bswap_64(a) )
+ #endif
