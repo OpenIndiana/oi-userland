@@ -1,0 +1,29 @@
+g++ on illumos predefines __STDC_VERSION__ (201112L) even in C++ mode, so
+the C99/C11 branches of the bundled munit header were taken when building
+the C++ examplestest unit:  munit_bool became _Bool and MUNIT_NO_RETURN
+became _Noreturn, both invalid in C++ ("_Noreturn does not name a type",
+"ISO C++ forbids declaration of _Bool with no type").  Prefer the C++
+spelling and keep _Noreturn/_Bool for C translation units only.
+--- ngtcp2-1.27.0/tests/munit/munit.h.orig
++++ ngtcp2-1.27.0/tests/munit/munit.h
+@@ -110,7 +110,9 @@
+ #endif
+ 
+ #if !defined(munit_bool)
+-#  if defined(bool)
++#  if defined(__cplusplus)
++#    define munit_bool bool
++#  elif defined(bool)
+ #    define munit_bool bool
+ #  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+ #    define munit_bool _Bool
+@@ -147,7 +149,8 @@
+ #  define MUNIT_SHORT_MODIFIER ""
+ #endif
+ 
+-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
++#if defined(__STDC_VERSION__) && !defined(__cplusplus) && \
++    __STDC_VERSION__ >= 201112L
+ #  define MUNIT_NO_RETURN _Noreturn
+ #elif defined(__GNUC__)
+ #  define MUNIT_NO_RETURN __attribute__((__noreturn__))
