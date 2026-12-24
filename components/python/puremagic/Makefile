@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		puremagic
-HUMAN_VERSION =			2.3.0
+HUMAN_VERSION =			2.3.1
 COMPONENT_SUMMARY =		Pure python implementation of magic file detection
 COMPONENT_PROJECT_URL =		https://github.com/cdgriffith/puremagic
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:b54e4a69dd37c50bacc879380f132382ab4e9a935529628c8975abcc73e10640
+	sha256:9952f4aaba65e90f6fda5c99badc0c4c20dce475591ba2c7eefea616cc950915
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -33,6 +33,9 @@ TEST_STYLE = pytest
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
+
+# https://github.com/cdgriffith/puremagic/issues/179
+PYTEST_IMPORTMODE = --import-mode=importlib
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/setuptools
