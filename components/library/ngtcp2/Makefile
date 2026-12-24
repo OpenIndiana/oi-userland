@@ -13,20 +13,25 @@
 # Copyright 2023 Friedrich Kink
 #
 USE_DEFAULT_TEST_TRANSFORMS= yes
+# The bundled munit C++ helpers (tests/munit/munitxx.h) format ranges with
+# std::format, which libstdc++ only supports from gcc 15 onwards.
+GCC_VERSION= 15
+
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		ngtcp2
-COMPONENT_VERSION=	1.26.0
+COMPONENT_VERSION=	1.27.0
 COMPONENT_SUMMARY=	ngtcp2 project is an effort to implement RFC9000 QUIC protocol
 COMPONENT_PROJECT_URL=	https://ngtcp2.org/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:7804aa0fa1c39942ba322a90805824c37231f7675b08d0c3cc4332858a7b085e
+COMPONENT_ARCHIVE_HASH= sha256:47a45831928b84f6829834326820b25ecc5728a4971dd1b0cbd7dd4aed99c4d7
 COMPONENT_ARCHIVE_URL=	https://github.com/ngtcp2/ngtcp2/releases/download/v$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		library/ngtcp2
 COMPONENT_CLASSIFICATION= System/Libraries
 COMPONENT_LICENSE=	MIT
 COMPONENT_LICENSE_FILE=	COPYING
+COMPONENT_ANITYA_ID=	370247
 
 include $(WS_MAKE_RULES)/common.mk
 
