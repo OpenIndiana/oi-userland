@@ -1,0 +1,13 @@
+Do not descend into example/ and test/: both are not packaged, and the
+daqtest example uses s6_addr16/s6_addr32, which illumos defines only for
+the kernel, so they would break the build without adding any content.
+--- libdaq-3.0.29/Makefile.am.orig
++++ libdaq-3.0.29/Makefile.am
+@@ -7,6 +7,6 @@
+ if BUILD_MODULES
+     MODULES_DIR = modules
+ endif
+-SUBDIRS = api $(MODULES_DIR) example test
++SUBDIRS = api $(MODULES_DIR)
+ 
+ ACLOCAL_AMFLAGS = -I m4
