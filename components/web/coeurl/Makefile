@@ -17,6 +17,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         coeurl
 COMPONENT_VERSION=      0.3.2
+COMPONENT_REVISION=   1
 COMPONENT_SUMMARY=      A simple async wrapper around CURL for C++
 COMPONENT_PROJECT_URL=  https://nheko.im/nheko-reborn/coeurl
 COMPONENT_FMRI=         web/coeurl
@@ -27,6 +28,7 @@ COMPONENT_ARCHIVE_URL=	https://nheko.im/nheko-reborn/$(COMPONENT_NAME)/-/archive
 COMPONENT_CLASSIFICATION=       System/Libraries
 COMPONENT_LICENSE=      MIT
 COMPONENT_LICENSE_FILE= LICENSE
+COMPONENT_ANITYA_ID=    237772
 
 # Tests need doctest which we don't have yet.
 TEST_TARGET= $(NO_TESTS)
@@ -36,6 +38,7 @@ include $(WS_MAKE_RULES)/common.mk
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
 REQUIRED_PACKAGES += library/c++/spdlog
+REQUIRED_PACKAGES += library/c++/spdlog-117
 REQUIRED_PACKAGES += library/libevent2
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += web/curl
