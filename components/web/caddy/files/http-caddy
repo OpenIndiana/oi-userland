@@ -1,0 +1,77 @@
+#!/sbin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Till Wegmueller
+#
+
+. /lib/svc/share/smf_include.sh
+
+CADDY=/usr/bin/caddy
+
+# Certificates and state are kept below $HOME
+HOME=/var/caddy
+export HOME
+
+if [ "$1" = "stop" ]; then
+	# SIGTERM lets running requests finish, by default without a time limit.
+	# A long download must not make this method time out, as that would put
+	# the service into maintenance.
+	smf_kill_contract "$2" TERM 1 30
+	if [ $? -eq 2 ]; then
+		echo "Requests are still running, closing their connections."
+		smf_kill_contract "$2" KILL 1 10
+	fi
+	exit $SMF_EXIT_OK
+fi
+
+config=$(/usr/bin/svcprop -p httpd/config_file "$SMF_FMRI")
+if [ -z "$config" -o "$config" = '""' ]; then
+	echo "The property httpd/config_file is not set."
+	exit $SMF_EXIT_ERR_CONFIG
+fi
+
+# Anything but JSON is a Caddyfile, whatever its name is
+case "$config" in
+*.json)	adapter= ;;
+*)	adapter="--adapter caddyfile" ;;
+esac
+
+case "$1" in
+start)
+	if [ ! -r "$config" ]; then
+		echo "$config does not exist or is not readable by the service user."
+		echo "See /etc/caddy/Caddyfile.sample for an example."
+		exit $SMF_EXIT_ERR_CONFIG
+	fi
+
+	# Every connection needs a file descriptor
+	ulimit -n 65535 || echo "Could not raise the file descriptor limit."
+
+	# This returns once the server is running, or if it failed to start
+	$CADDY start --config "$config" $adapter || exit $SMF_EXIT_ERR_FATAL
+	;;
+
+refresh)
+	# Caddy ignores SIGHUP.  If the new configuration is invalid, the server
+	# continues with the old one, so don't let the service fail.
+	$CADDY reload --config "$config" $adapter ||
+	    echo "Reload failed, still running with the previous configuration."
+	;;
+
+*)
+	echo "Usage: $0 { start | stop <contract> | refresh }"
+	exit $SMF_EXIT_ERR_CONFIG
+	;;
+esac
+
+exit $SMF_EXIT_OK

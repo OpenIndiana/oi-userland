@@ -1,0 +1,63 @@
+Prevent the fragmentation of outgoing QUIC (HTTP/3) packets.  By default, illumos
+fragments all IPv6 packets larger than 1280 bytes that are sent on unconnected
+UDP sockets.  Together with this quic-go version that makes HTTP/3 over IPv6
+very slow.  Not yet sent upstream (https://github.com/quic-go/quic-go).
+
+--- a/vendor/github.com/quic-go/quic-go/sys_conn_df.go
++++ b/vendor/github.com/quic-go/quic-go/sys_conn_df.go
+@@ -1,4 +1,4 @@
+-//go:build !linux && !windows && !darwin
++//go:build !linux && !windows && !darwin && !illumos
+ 
+ package quic
+ 
+--- a/vendor/github.com/quic-go/quic-go/sys_conn_df_illumos.go
++++ b/vendor/github.com/quic-go/quic-go/sys_conn_df_illumos.go
+@@ -0,0 +1,47 @@
++//go:build illumos
++
++package quic
++
++import (
++	"errors"
++	"fmt"
++	"syscall"
++
++	"golang.org/x/sys/unix"
++)
++
++// setDF prevents fragmentation of outgoing packets.
++// By default, illumos fragments all IPv6 packets larger than 1280 bytes
++// (including the IPv6 and UDP headers) that are sent on unconnected UDP sockets,
++// independent of the MTU of the interface.
++func setDF(rawConn syscall.RawConn) (bool, error) {
++	var controlErr error
++	if err := rawConn.Control(func(fd uintptr) {
++		addr, err := unix.Getsockname(int(fd))
++		if err != nil {
++			controlErr = fmt.Errorf("getsockname: %w", err)
++			return
++		}
++
++		switch addr.(type) {
++		case *unix.SockaddrInet4:
++			controlErr = unix.SetsockoptInt(int(fd), unix.IPPROTO_IP, unix.IP_DONTFRAG, 1)
++		case *unix.SockaddrInet6:
++			// On dual-stack sockets, this also sets the DF bit on IPv4 packets.
++			// Setting IP_DONTFRAG on an IPv6 socket fails with EINVAL.
++			controlErr = unix.SetsockoptInt(int(fd), unix.IPPROTO_IPV6, unix.IPV6_DONTFRAG, 1)
++		default:
++			controlErr = fmt.Errorf("unknown address type: %T", addr)
++		}
++	}); err != nil {
++		return false, err
++	}
++	if controlErr != nil {
++		return false, controlErr
++	}
++	return true, nil
++}
++
++func isSendMsgSizeErr(err error) bool { return errors.Is(err, unix.EMSGSIZE) }
++
++func isRecvMsgSizeErr(error) bool { return false }
