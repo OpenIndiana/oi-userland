@@ -11,23 +11,25 @@
 #
 # Copyright 2012, Jon Tibble
 # Copyright 2017, Adam Stevko 
-# Copyright 2022, Andreas Wacknitz
+# Copyright 2022, 2026, Andreas Wacknitz
 #
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		mtr
-COMPONENT_VERSION=	0.96
+COMPONENT_VERSION=	0.97
 COMPONENT_SUMMARY=	MTR - My Traceroute.  Diagnostic tool combining ping and traceroute.
 COMPONENT_PROJECT_URL=	https://www.bitwizard.nl/mtr/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:73e6aef3fb6c8b482acb5b5e2b8fa7794045c4f2420276f035ce76c5beae632d
+COMPONENT_ARCHIVE_HASH=	sha256:ac613e53c982300f3c6c1111be0e07e27271a7fec8a15d37f1c32a7a8c365d75
 COMPONENT_ARCHIVE_URL=	https://github.com/traviscross/mtr/archive/refs/tags/v$(COMPONENT_VERSION).tar.gz
 COMPONENT_FMRI=		diagnostic/mtr
 COMPONENT_CLASSIFICATION=	Applications/System Utilities
 COMPONENT_LICENSE=	GPLv2
 COMPONENT_LICENSE_FILE=	COPYING
+
+COMPONENT_ANITYA_ID=	2029
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -38,7 +40,7 @@ COMPONENT_PREP_ACTION= ( cd $(@D); ./bootstrap.sh )
 CONFIGURE_OPTIONS += --disable-dependency-tracking
 CONFIGURE_OPTIONS += --without-gtk
 
-# The provided tests all fail (propably because of missing privileges).
+# Most tests all fail because of missing privileges.
 # Filter out noise:
 COMPONENT_TEST_TRANSFORMS += \
 	'-e "/^make/d" ' \
