@@ -19,7 +19,7 @@ USE_DEFAULT_TEST_TRANSFORMS = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			AppStream
-COMPONENT_VERSION=		1.2.3
+COMPONENT_VERSION=		1.2.4
 COMPONENT_SUMMARY=		Cross-distribution effort for enhancing the way we interact with the software repositories provided by distributions by standardizing software component metadata
 COMPONENT_PROJECT_URL=		https://www.freedesktop.org/wiki/Distributions/AppStream/
 COMPONENT_FMRI=			desktop/appstream
@@ -27,9 +27,10 @@ COMPONENT_CLASSIFICATION=	System/Packaging
 COMPONENT_SRC=			$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=		$(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_URL=		https://www.freedesktop.org/software/appstream/releases/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH=		sha256:8daa01a4d66c73f036aa92af9bf76abfe8408eaa76fcda6ca54fa8ef5b93ed17
+COMPONENT_ARCHIVE_HASH=		sha256:2c47e781e9c51962bb4b37e5f016aa975f39be016d880878c5778215a737e551
 COMPONENT_LICENSE=		LGPL-2.1-only
 COMPONENT_LICENSE_FILE=		COPYING
+COMPONENT_ANITYA_ID=		10385
 
 include $(WS_MAKE_RULES)/common.mk
 
