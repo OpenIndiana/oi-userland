@@ -19,6 +19,7 @@ include ../../../make-rules/shared-macros.mk
 COMPONENT_NAME= seaweedfs
 COMPONENT_VERSION= 4.0.7
 HUMAN_VERSION= 4.07
+COMPONENT_REVISION= 1
 COMPONENT_SUMMARY= SeaweedFS is a fast distributed storage system for blobs, objects, files
 COMPONENT_PROJECT_URL= https://github.com/seaweedfs/seaweedfs
 COMPONENT_SRC= $(COMPONENT_NAME)-$(HUMAN_VERSION)
@@ -29,6 +30,11 @@ COMPONENT_FMRI= network/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION= Web Services/Application and Web Servers
 
 TEST_TARGET= $(NO_TESTS)
+
+# golang downloads modules readonly
+clean::
+	$(CHMOD) -Rf +w $(BUILD_DIR)
+
 include $(WS_MAKE_RULES)/common.mk
 
 CLONEY_MODE=copy
@@ -43,13 +49,14 @@ COMPONENT_BUILD_ENV += GOOS="illumos"
 COMPONENT_BUILD_ENV += GOPATH="$(BUILD_DIR)/$(MACH64)/gopath"
 COMPONENT_BUILD_ENV += PATH="$(BUILD_DIR)/$(MACH64)/gopath/bin:$(PATH)"
 COMPONENT_BUILD_ENV += PREFIX=/usr
-COMPONENT_BUILD_ENV += HOME=/tmp
+# Keep the go caches out of the shared /tmp
+COMPONENT_BUILD_ENV += HOME="$(@D)"
 
 COMPONENT_INSTALL_ENV += GOOS="illumos"
 COMPONENT_INSTALL_ENV += GOPATH="$(BUILD_DIR)/$(MACH64)/gopath"
 COMPONENT_INSTALL_ENV += PATH="$(BUILD_DIR)/$(MACH64)/gopath/bin:$(PATH)"
 COMPONENT_INSTALL_ENV += PREFIX=/usr
-COMPONENT_INSTALL_ENV += HOME=/tmp
+COMPONENT_INSTALL_ENV += HOME="$(@D)"
 
 COMPONENT_POST_INSTALL_ACTION = $(INSTALL) -D $(BUILD_DIR)/$(MACH64)/gopath/bin/weed $(PROTOUSRBINDIR)/weed
 
