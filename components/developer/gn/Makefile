@@ -21,14 +21,27 @@ COMPONENT_NAME=		gn
 COMPONENT_VERSION=	0.2672
 COMPONENT_SUMMARY=	GN - a meta-build system that generates build files for Ninja
 COMPONENT_PROJECT_URL=	https://gn.googlesource.com/gn/
-GIT_REPO=		https://gn.googlesource.com/gn
 GIT_COMMIT_ID=		b81108519d9a556ae5a36f055214470d8cc7af11
-GIT_HASH=		sha256:9ca59220aac6ff699b813d04dd40fd8970a29c380e27e6fa5ad848409edbb8d6
-# Fetch the pinned commit as a plain archive instead of cloning the moving
-# "main" branch
+COMPONENT_ARCHIVE_HASH=	sha256:9ca59220aac6ff699b813d04dd40fd8970a29c380e27e6fa5ad848409edbb8d6
+# The source is a plain archive of the pinned commit above.  The SCM fetch
+# macros are deliberately not used: the incremental build server selects
+# every component that carries them for a rebuild on every run (see the
+# "build them every run" rule in tools/bass-o-matic), and make-rules/
+# prep-git.mk would rewrite this Makefile with the digest of whatever
+# archive it managed to obtain.
+#
+# The archive comes from the OpenIndiana download cache because
+# googlesource serves the +archive of a commit with a fresh gzip container
+# on every request - the archive digest is not stable even though the
+# extracted tree is byte-identical (verified with two downloads on
+# 2026-12-25) - and userland-fetch refuses downloads without a hash.  The
+# cached file is the git-archive-format archive of the pinned commit.  A
+# version bump therefore needs the git-archive-format file of the new
+# commit in the cache first; that format is deterministic (git 2.56.1
+# reproduces the digest of the current commit).
 COMPONENT_SRC=	$(COMPONENT_NAME)-$(COMPONENT_VERSION)-$(GIT_COMMIT_ID)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_URL=	$(GIT_REPO)/+archive/$(GIT_COMMIT_ID).tar.gz
+COMPONENT_ARCHIVE_URL=	https://dlc.openindiana.org/oi-userland/source-archives/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		developer/build/gn
 COMPONENT_CLASSIFICATION=Development/Distribution Tools
 COMPONENT_LICENSE=	BSD-3-Clause
