@@ -50,9 +50,7 @@ testVerboseOption (test_apis.TestCliOptionParsing.testVerboseOption) ... ok
 testBooleansParsing (test_apis.TestConfigParsing.testBooleansParsing) ... ok
 testInvalidBooleansParsing (test_apis.TestConfigParsing.testInvalidBooleansParsing) ... ok
 testPreserveNone (test_apis.TestConfigParsing.testPreserveNone) ... ok
-testFileNames (test_apis.TestConvertFile.testFileNames) ... $(PROTO_DIR)$(PYTHON_DIR)/vendor-packages/markdown/core.py:466: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
-  output_file = codecs.open(output, "w",
-ok
+testFileNames (test_apis.TestConvertFile.testFileNames) ... ok
 testFileObjects (test_apis.TestConvertFile.testFileObjects) ... ok
 testStdinStdout (test_apis.TestConvertFile.testStdinStdout) ... ok
 testBadOutputFormat (test_apis.TestErrors.testBadOutputFormat)
@@ -147,6 +145,8 @@ testSetConfig (test_extensions.TestExtensionClass.testSetConfig) ... ok
 testSetConfigWithBadKey (test_extensions.TestExtensionClass.testSetConfigWithBadKey) ... ok
 testBasicMetaData (test_extensions.TestMetaData.testBasicMetaData)
 Test basic metadata. ... ok
+testManyMetaDataLines (test_extensions.TestMetaData.testManyMetaDataLines)
+Test a header of many meta-data lines. ... ok
 testMetaDataReset (test_extensions.TestMetaData.testMetaDataReset)
 Test that reset call remove Meta entirely ... ok
 testMetaDataWithoutNewline (test_extensions.TestMetaData.testMetaDataWithoutNewline)
@@ -447,8 +447,12 @@ test_inline_script_tags (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test
 test_invalid_comment_end (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_invalid_comment_end) ... ok
 test_issue_1590 (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_issue_1590)
 Test case with comments in table for issue #1590. ... ok
+test_many_comments_in_many_unclosed_inline_tags (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_many_comments_in_many_unclosed_inline_tags)
+Test that each comment in open inline tags does not rescan the rest of the paragraph for every tag. ... ok
 test_many_unclosed_comments (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_many_unclosed_comments)
 Test that each unclosed comment does not rescan the rest of the document. ... ok
+test_many_unclosed_start_tags (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_many_unclosed_start_tags)
+Test that each unclosed start tag does not rescan the rest of the document. ... ok
 test_multiline_attributes (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_multiline_attributes) ... ok
 test_multiline_markdown_with_code_span (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_multiline_markdown_with_code_span) ... ok
 test_multiline_raw (test_syntax.blocks.test_html_blocks.TestHTMLBlocks.test_multiline_raw) ... ok
@@ -602,6 +606,8 @@ test_reference_definitions_title_on_own_line (test_syntax.blocks.test_reference_
 test_reference_link (test_syntax.blocks.test_reference_links.TestReferenceLinks.test_reference_link) ... ok
 test_reference_link_split_across_lines (test_syntax.blocks.test_reference_links.TestReferenceLinks.test_reference_link_split_across_lines) ... ok
 test_reference_link_title_on_own_line (test_syntax.blocks.test_reference_links.TestReferenceLinks.test_reference_link_title_on_own_line) ... ok
+test_reference_link_with_caret_id (test_syntax.blocks.test_reference_links.TestReferenceLinks.test_reference_link_with_caret_id)
+A `^`-leading id is still a link reference without extensions. ... ok
 test_reference_link_with_title (test_syntax.blocks.test_reference_links.TestReferenceLinks.test_reference_link_with_title) ... ok
 test_header_and_paragraph_no_blank_line_loose_list (test_syntax.blocks.test_ul.TestUnorderedLists.test_header_and_paragraph_no_blank_line_loose_list) ... ok
 test_header_and_paragraph_no_blank_line_loose_list_no_indent (test_syntax.blocks.test_ul.TestUnorderedLists.test_header_and_paragraph_no_blank_line_loose_list_no_indent) ... ok
@@ -637,6 +643,7 @@ test_abbr_partial_word (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_part
 test_abbr_reset (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_reset) ... ok
 test_abbr_single_quoted (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_single_quoted) ... ok
 test_abbr_superset_vs_subset (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_superset_vs_subset) ... ok
+test_abbr_that_begins_or_ends_with_a_symbol (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_that_begins_or_ends_with_a_symbol) ... ok
 test_abbr_unused (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_unused) ... ok
 test_abbr_upper (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_upper) ... ok
 test_abbr_with_attr_list (test_syntax.extensions.test_abbr.TestAbbr.test_abbr_with_attr_list) ... ok
@@ -662,6 +669,8 @@ test_unclosed_curly_with_long_run_of_spaces (test_syntax.extensions.test_attr_li
 An unclosed attribute list followed by a long run of spaces should be ... ok
 test_unclosed_quote_ignored (test_syntax.extensions.test_attr_list.TestAttrList.test_unclosed_quote_ignored) ... ok
 test_bad_syntax_header_with_valueless_attribute (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_bad_syntax_header_with_valueless_attribute) ... ok
+test_colon_cannot_start_an_attribute_name (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_colon_cannot_start_an_attribute_name) ... ok
+test_empty_list_with_colon (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_empty_list_with_colon) ... ok
 test_explicit_value_equal_to_name_preserved (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_explicit_value_equal_to_name_preserved) ... ok
 test_fenced_code_valueless_word (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_fenced_code_valueless_word) ... ok
 test_generic_valueless_attribute (test_syntax.extensions.test_attr_list.TestAttrListValuelessAttributes.test_generic_valueless_attribute) ... ok
@@ -697,6 +706,7 @@ test_codehilite_linenostart (test_syntax.extensions.test_code_hilite.TestCodeHil
 test_codehilite_linenums_true (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_linenums_true) ... skipped 'Pygments== is required'
 test_codehilite_set_css_class (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_set_css_class) ... skipped 'Pygments== is required'
 test_codehilite_set_cssclass (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_set_cssclass) ... skipped 'Pygments== is required'
+test_codehilite_set_cssclass_escaped (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_set_cssclass_escaped) ... skipped 'Pygments== is required'
 test_codehilite_set_lang (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_set_lang) ... skipped 'Pygments== is required'
 test_codehilite_startinline (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_startinline) ... skipped 'Pygments== is required'
 test_codehilite_use_pygments_false (test_syntax.extensions.test_code_hilite.TestCodeHiliteClass.test_codehilite_use_pygments_false) ... skipped 'Pygments== is required'
@@ -732,9 +742,18 @@ testAdjacentFencedBlocks (test_syntax.extensions.test_fenced_code.TestFencedCode
 testBasicFence (test_syntax.extensions.test_fenced_code.TestFencedCode.testBasicFence) ... ok
 testFencedBlockAtEndWithoutNewline (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedBlockAtEndWithoutNewline) ... ok
 testFencedCodeAttrNameSanitizedNoCodehiliteWithAttrList (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeAttrNameSanitizedNoCodehiliteWithAttrList) ... ok
+testFencedCodeBooleanAndStringAttrsMixed (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixed) ... ok
+testFencedCodeBooleanAndStringAttrsMixedHtmlOutput (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAndStringAttrsMixedHtmlOutput) ... ok
+testFencedCodeBooleanAttrsHtmlOutput (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsHtmlOutput) ... ok
+testFencedCodeBooleanAttrsWithoutCodehilite (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsWithoutCodehilite) ... ok
+testFencedCodeBooleanAttrsXhtmlOutput (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeBooleanAttrsXhtmlOutput) ... ok
 testFencedCodeCurlyInAttrs (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeCurlyInAttrs) ... ok
 testFencedCodeEscapedAttrs (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeEscapedAttrs) ... ok
+testFencedCodeFalseBooleanAttrHtmlOutput (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrHtmlOutput) ... ok
+testFencedCodeFalseBooleanAttrWithoutCodehilite (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeFalseBooleanAttrWithoutCodehilite) ... ok
 testFencedCodeMismatchedCurlyInAttrs (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeMismatchedCurlyInAttrs) ... ok
+testFencedCodeValuelessAttrHtmlOutput (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeValuelessAttrHtmlOutput) ... ok
+testFencedCodeValuelessAttrWithoutCodehilite (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedCodeValuelessAttrWithoutCodehilite) ... ok
 testFencedIdAndLangAndClassInAttr (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedIdAndLangAndClassInAttr) ... ok
 testFencedIdAndLangInAttr (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedIdAndLangInAttr) ... ok
 testFencedIdInAttr (test_syntax.extensions.test_fenced_code.TestFencedCode.testFencedIdInAttr) ... ok
@@ -756,6 +775,7 @@ testNestedFence (test_syntax.extensions.test_fenced_code.TestFencedCode.testNest
 test_fenced_code_in_raw_html (test_syntax.extensions.test_fenced_code.TestFencedCode.test_fenced_code_in_raw_html) ... ok
 testCustomPygmentsFormatter (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testCustomPygmentsFormatter) ... skipped 'Pygments== is required'
 testFencedAmps (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testFencedAmps) ... skipped 'Pygments== is required'
+testFencedClassesEscaped (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testFencedClassesEscaped) ... skipped 'Pygments== is required'
 testFencedCodeWithHighlightLines (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testFencedCodeWithHighlightLines) ... skipped 'Pygments== is required'
 testFencedCodeWithHighlightLinesInAttr (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testFencedCodeWithHighlightLinesInAttr) ... skipped 'Pygments== is required'
 testFencedLanguageAndHighlightLines (test_syntax.extensions.test_fenced_code.TestFencedCodeWithCodehilite.testFencedLanguageAndHighlightLines) ... skipped 'Pygments== is required'
@@ -818,6 +838,8 @@ test_footnote_references_within_loose_list (test_syntax.extensions.test_footnote
 Test footnote references within loose list items. ... ok
 test_footnote_separator (test_syntax.extensions.test_footnotes.TestFootnotes.test_footnote_separator)
 Test separator configuration. ... ok
+test_indented_footnote_definition_within_footnote_definition (test_syntax.extensions.test_footnotes.TestFootnotes.test_indented_footnote_definition_within_footnote_definition)
+Test an indented footnote definition within a footnote definition. ... ok
 test_many_duplicate_footnote_references (test_syntax.extensions.test_footnotes.TestFootnotes.test_many_duplicate_footnote_references)
 Test that many references to one footnote get sequential ids. ... ok
 test_many_footnote_definitions (test_syntax.extensions.test_footnotes.TestFootnotes.test_many_footnote_definitions)
@@ -825,9 +847,12 @@ Consecutive footnote definitions should be consumed together rather ... ok
 test_multiple_footnotes (test_syntax.extensions.test_footnotes.TestFootnotes.test_multiple_footnotes) ... ok
 test_multiple_footnotes_multiline (test_syntax.extensions.test_footnotes.TestFootnotes.test_multiple_footnotes_multiline) ... ok
 test_paragraph_before_consecutive_footnotes (test_syntax.extensions.test_footnotes.TestFootnotes.test_paragraph_before_consecutive_footnotes) ... ok
+test_referenced_indented_footnote_definition_within_footnote_definition (test_syntax.extensions.test_footnotes.TestFootnotes.test_referenced_indented_footnote_definition_within_footnote_definition)
+Test a reference to an indented definition nested in a footnote. ... ok
 test_superscript_text (test_syntax.extensions.test_footnotes.TestFootnotes.test_superscript_text)
 Test superscript text configuration. ... ok
 testLegacyAttrs (test_syntax.extensions.test_legacy_attrs.TestLegacyAtrributes.testLegacyAttrs) ... ok
+testLegacyAttrsManyUnclosed (test_syntax.extensions.test_legacy_attrs.TestLegacyAtrributes.testLegacyAttrsManyUnclosed) ... ok
 testLegacyAttrsSanitizesName (test_syntax.extensions.test_legacy_attrs.TestLegacyAtrributes.testLegacyAttrsSanitizesName) ... ok
 test_complex_emphasis_underscore (test_syntax.extensions.test_legacy_em.TestLegacyEm.test_complex_emphasis_underscore) ... ok
 test_complex_emphasis_underscore_mid_word (test_syntax.extensions.test_legacy_em.TestLegacyEm.test_complex_emphasis_underscore_mid_word) ... ok
@@ -871,8 +896,12 @@ test_inline_script_tags (test_syntax.extensions.test_md_in_html.TestDefaultwMdIn
 test_invalid_comment_end (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_invalid_comment_end) ... ok
 test_issue_1590 (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_issue_1590)
 Test case with comments in table for issue #1590. ... ok
+test_many_comments_in_many_unclosed_inline_tags (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_many_comments_in_many_unclosed_inline_tags)
+Test that each comment in open inline tags does not rescan the rest of the paragraph for every tag. ... ok
 test_many_unclosed_comments (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_many_unclosed_comments)
 Test that each unclosed comment does not rescan the rest of the document. ... ok
+test_many_unclosed_start_tags (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_many_unclosed_start_tags)
+Test that each unclosed start tag does not rescan the rest of the document. ... ok
 test_multiline_attributes (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_multiline_attributes) ... ok
 test_multiline_markdown_with_code_span (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_multiline_markdown_with_code_span) ... ok
 test_multiline_raw (test_syntax.extensions.test_md_in_html.TestDefaultwMdInHTML.test_multiline_raw) ... ok
@@ -1057,11 +1086,14 @@ test_registered_custom_element_markdown_attr (test_syntax.extensions.test_md_in_
 test_trailing_content_after_tag_in_md_block (test_syntax.extensions.test_md_in_html.TestMdInHTML.test_trailing_content_after_tag_in_md_block) ... ok
 test_stash_to_string (test_syntax.extensions.test_md_in_html.TestMarkdownInHTMLPostProcessor.test_stash_to_string) ... ok
 test_basic (test_syntax.extensions.test_smarty.TestSmarty.test_basic) ... ok
+test_closing_quote_after_element (test_syntax.extensions.test_smarty.TestSmarty.test_closing_quote_after_element) ... ok
 test_code_blocks (test_syntax.extensions.test_smarty.TestSmarty.test_code_blocks) ... ok
 test_code_spans (test_syntax.extensions.test_smarty.TestSmarty.test_code_spans) ... ok
 test_escaped (test_syntax.extensions.test_smarty.TestSmarty.test_escaped) ... ok
 test_escaped_attr (test_syntax.extensions.test_smarty.TestSmarty.test_escaped_attr) ... ok
 test_horizontal_rule (test_syntax.extensions.test_smarty.TestSmarty.test_horizontal_rule) ... ok
+test_many_code_spans (test_syntax.extensions.test_smarty.TestSmarty.test_many_code_spans)
+The tail of each child is placed without searching its parent. ... ok
 test_wrapping_line (test_syntax.extensions.test_smarty.TestSmarty.test_wrapping_line) ... ok
 test_years (test_syntax.extensions.test_smarty.TestSmarty.test_years) ... ok
 test_smarty_and_toc (test_syntax.extensions.test_smarty.TestSmartyAndToc.test_smarty_and_toc) ... ok
@@ -1096,6 +1128,7 @@ testAnchorLinkWithCustomClass (test_syntax.extensions.test_toc.TestTOC.testAncho
 testAnchorLinkWithCustomClasses (test_syntax.extensions.test_toc.TestTOC.testAnchorLinkWithCustomClasses) ... ok
 testAnchorLinkWithDoubleInlineCode (test_syntax.extensions.test_toc.TestTOC.testAnchorLinkWithDoubleInlineCode) ... ok
 testAnchorLinkWithSingleInlineCode (test_syntax.extensions.test_toc.TestTOC.testAnchorLinkWithSingleInlineCode) ... ok
+testAttributeValueWithEscapedAngleBracket (test_syntax.extensions.test_toc.TestTOC.testAttributeValueWithEscapedAngleBracket) ... ok
 testAutoLinkEmail (test_syntax.extensions.test_toc.TestTOC.testAutoLinkEmail) ... ok
 testCustomLabelAttributeWithAngleBracket (test_syntax.extensions.test_toc.TestTOC.testCustomLabelAttributeWithAngleBracket) ... ok
 testDisabledTOCMarker (test_syntax.extensions.test_toc.TestTOC.testDisabledTOCMarker) ... ok
@@ -1125,11 +1158,17 @@ testPermalinkWithExtendedLatinInID (test_syntax.extensions.test_toc.TestTOC.test
 testPermalinkWithSingleInlineCode (test_syntax.extensions.test_toc.TestTOC.testPermalinkWithSingleInlineCode) ... ok
 testPermalinkWithUnicodeInID (test_syntax.extensions.test_toc.TestTOC.testPermalinkWithUnicodeInID) ... ok
 testPermalinkWithUnicodeTitle (test_syntax.extensions.test_toc.TestTOC.testPermalinkWithUnicodeTitle) ... ok
+testRawHTMLAroundInlineTagInHeading (test_syntax.extensions.test_toc.TestTOC.testRawHTMLAroundInlineTagInHeading) ... ok
 testRawHtmlInTOC (test_syntax.extensions.test_toc.TestTOC.testRawHtmlInTOC) ... ok
+testSeparator (test_syntax.extensions.test_toc.TestTOC.testSeparator) ... ok
+testSeparatorWithBackslash (test_syntax.extensions.test_toc.TestTOC.testSeparatorWithBackslash) ... ok
+testSeparatorWithRegexSpecialChar (test_syntax.extensions.test_toc.TestTOC.testSeparatorWithRegexSpecialChar) ... ok
 testTOCBaseLevel (test_syntax.extensions.test_toc.TestTOC.testTOCBaseLevel) ... ok
 testTOCInlineMarkupPermalink (test_syntax.extensions.test_toc.TestTOC.testTOCInlineMarkupPermalink) ... ok
 testTOCInlineMarkupPermalinkLeading (test_syntax.extensions.test_toc.TestTOC.testTOCInlineMarkupPermalinkLeading) ... ok
 testTOCMarker (test_syntax.extensions.test_toc.TestTOC.testTOCMarker) ... ok
+testTOCNestManyTokens (test_syntax.extensions.test_toc.TestTOC.testTOCNestManyTokens)
+Each token is taken off the front of the list without moving the ones ... ok
 testTOCPermalink (test_syntax.extensions.test_toc.TestTOC.testTOCPermalink) ... ok
 testTOCPermalinkLeading (test_syntax.extensions.test_toc.TestTOC.testTOCPermalinkLeading) ... ok
 testTOCReset (test_syntax.extensions.test_toc.TestTOC.testTOCReset) ... ok
@@ -1170,6 +1209,7 @@ test_invalid_email_address_domain (test_syntax.inline.test_autolinks.TestAutomat
 test_invalid_email_address_local_part (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_invalid_email_address_local_part) ... ok
 test_invalid_url_schemes (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_invalid_url_schemes) ... ok
 test_mailto_email_address (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_mailto_email_address) ... ok
+test_mailto_email_address_in_any_case (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_mailto_email_address_in_any_case) ... ok
 test_url_scheme_in_code_span (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_url_scheme_in_code_span) ... ok
 test_url_scheme_with_query (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_url_scheme_with_query) ... ok
 test_url_scheme_without_closing_bracket (test_syntax.inline.test_autolinks.TestAutomaticLinks.test_url_scheme_without_closing_bracket) ... ok
@@ -1178,8 +1218,13 @@ test_url_schemes_with_userinfo (test_syntax.inline.test_autolinks.TestAutomaticL
 test_bigger_end (test_syntax.inline.test_code.TestCode.test_bigger_end) ... ok
 test_code_comments (test_syntax.inline.test_code.TestCode.test_code_comments) ... ok
 test_code_html (test_syntax.inline.test_code.TestCode.test_code_html) ... ok
+test_end_in_earlier_text_is_ignored (test_syntax.inline.test_code.TestCode.test_end_in_earlier_text_is_ignored) ... ok
+test_many_unmatched_openings (test_syntax.inline.test_code.TestCode.test_many_unmatched_openings)
+Test that each unmatched opening does not rescan the rest of the text. ... ok
 test_noname_tag (test_syntax.inline.test_code.TestCode.test_noname_tag) ... ok
 test_smaller_end (test_syntax.inline.test_code.TestCode.test_smaller_end) ... ok
+test_smaller_end_before_and_after_bigger_end (test_syntax.inline.test_code.TestCode.test_smaller_end_before_and_after_bigger_end) ... ok
+test_unmatched_opening_before_span (test_syntax.inline.test_code.TestCode.test_unmatched_opening_before_span) ... ok
 test_commonmark (test_syntax.inline.test_emphasis.TestCommonMark.test_commonmark)
 Test CommonMark. ... ok
 test_advanced_nesting (test_syntax.inline.test_emphasis.TestEmphasis.test_advanced_nesting) ... ok
@@ -1208,6 +1253,10 @@ test_ambiguous_closer_skips_rejected_opener_asterisk (test_syntax.inline.test_em
 Test the rule of 3 with asterisks. ... ok
 test_attribute_list_like_content (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_attribute_list_like_content)
 Test the rule of 3 with a link followed by attribute list like content. ... ok
+test_line_break_is_white_space (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_line_break_is_white_space)
+Test that a hard line break next to a delimiter counts as white space. ... ok
+test_nested_tails (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_nested_tails)
+Test text after several spans that close together ends up in the right span. ... ok
 test_placeholder_treated_as_punctuation (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_placeholder_treated_as_punctuation)
 Test that a placeholder from a different delimiter is still treated as punctuation. ... ok
 test_rejected_opener_is_original_run_length (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_rejected_opener_is_original_run_length)
@@ -1216,6 +1265,8 @@ test_remainder_classified_by_original_context (test_syntax.inline.test_emphasis.
 Test that the unused part of a closing run is classified by what preceded the run. ... ok
 test_remainder_classified_by_original_context_three (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_remainder_classified_by_original_context_three)
 Test the unused part of a longer closing run. ... ok
+test_rule_of_3_ambiguous_opener (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_rule_of_3_ambiguous_opener)
+Test that the rule of 3 applies when the opener can both open and close. ... ok
 test_rule_of_3_many_unclosed_openers (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_rule_of_3_many_unclosed_openers)
 Test that unclosed openers rejected by the rule of 3 are not searched again for every closer. ... ok
 test_rule_of_3_skipped_opener_removed (test_syntax.inline.test_emphasis.TestEmphasisRuleOfThree.test_rule_of_3_skipped_opener_removed)
@@ -1274,6 +1325,7 @@ test_amp_in_url (test_syntax.inline.test_links.TestInlineLinks.test_amp_in_url)
 Test amp in URLs. ... ok
 test_angle_with_mixed_title_quotes (test_syntax.inline.test_links.TestInlineLinks.test_angle_with_mixed_title_quotes) ... ok
 test_angles_and_nonsense_url (test_syntax.inline.test_links.TestInlineLinks.test_angles_and_nonsense_url) ... ok
+test_many_links (test_syntax.inline.test_links.TestInlineLinks.test_many_links) ... ok
 test_many_unclosed_square_brackets (test_syntax.inline.test_links.TestInlineLinks.test_many_unclosed_square_brackets) ... ok
 test_mixed_title_quotes1 (test_syntax.inline.test_links.TestInlineLinks.test_mixed_title_quotes1) ... ok
 test_mixed_title_quotes2 (test_syntax.inline.test_links.TestInlineLinks.test_mixed_title_quotes2) ... ok
@@ -1322,8 +1374,8 @@ test_markdown_nested_in_inline_comment (test_syntax.inline.test_raw_html.TestRaw
 test_noname_tag (test_syntax.inline.test_raw_html.TestRawHtml.test_noname_tag) ... ok
 
 ----------------------------------------------------------------------
-Ran 1184 tests
+Ran 1224 tests
 
-OK (skipped=65)
+OK (skipped=67)
   py$(PYV): OK
   congratulations :)
