@@ -1,0 +1,28 @@
+# Copy this file to /etc/caddy/Caddyfile and adapt it.
+#
+#   caddy validate --config /etc/caddy/Caddyfile    check the configuration
+#   svcadm enable network/http:caddy                start the server
+#   svcadm refresh network/http:caddy               reload the configuration
+#
+# The server runs as the user webservd, which must be able to read this file
+# and everything it serves.  Certificates are kept in /var/caddy.  Messages go
+# to the SMF log, see "svcs -L network/http:caddy".
+#
+# The reload uses the admin API on localhost:2019, so don't turn that off.
+#
+# Documentation: https://caddyserver.com/docs/caddyfile
+
+:80 {
+	respond "Caddy is running"
+}
+
+# Use a public host name to get a certificate and HTTPS automatically:
+#
+# www.example.org {
+# 	root * /var/www/example
+# 	file_server
+# }
+#
+# app.example.org {
+# 	reverse_proxy 127.0.0.1:8080
+# }
