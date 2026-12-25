@@ -13,20 +13,16 @@
 # Copyright 2013 Alexander Pyhalov.  All rights reserved.
 #
 
-set name=pkg.fmri value=pkg:/metapackages/amp@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
 set name=pkg.human-version value=$(HUMAN_VERSION)
 set name=pkg.summary value="$(COMPONENT_SUMMARY)"
-set name=description value="$(COMPONENT_SUMMARY)"
-set name=info.classification value="org.opensolaris.category.2008:Meta Packages/Group Packages"
+set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
 set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
 
-depend fmri=database/mariadb-106 type=require
-
-depend fmri=web/php-81 \
-    predicate=web/server/apache-24/module/apache-php81 \
-    type=conditional
-
-depend fmri=web/server/apache-24 type=require
-depend fmri=web/server/apache-24/module/apache-dtrace type=require
-depend fmri=web/server/apache-24/module/apache-fcgid type=require
-depend fmri=web/server/apache-24/module/apache-perl type=require
+depend type=require fmri=$(MYSQL_BASEPKG)
+depend type=require fmri=web/php-85
+depend type=require fmri=web/server/apache-24
+depend type=require fmri=web/server/apache-24/module/apache-dtrace
+depend type=require fmri=web/server/apache-24/module/apache-fcgid
+depend type=require fmri=web/server/apache-24/module/apache-perl
+depend type=require fmri=web/server/apache-24/module/apache-php85
