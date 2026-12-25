@@ -1,0 +1,205 @@
+adjusts paths for Omnios omni-extra directory layout
+
+diff --git a/src/lib389/lib389/cli_ctl/instance.py b/src/lib389/lib389/cli_ctl/instance.py
+index 36c4731b5..ccfa63cdc 100644
+--- a/src/lib389/lib389/cli_ctl/instance.py
++++ b/src/lib389/lib389/cli_ctl/instance.py
+@@ -214,7 +214,16 @@ def prepare_ds_root(inst, log, args):
+     args.root_dir = os.path.normpath(args.root_dir)
+     os.makedirs(args.root_dir, 0o700, True)
+     # Copy subtrees
+-    for dir in ['/usr/share/dirsrv/', '/etc/dirsrv/config',  '/etc/dirsrv/schema', ]:
++    dstdirs = ['/usr/share/dirsrv/', '/etc/dirsrv/config',  '/etc/dirsrv/schema', ]
++    defaultspath = '/usr/share/dirsrv/inf/defaults.inf'
++    libsubpath='lib64'
++    if platform.version().startswith('omnios'):
++        dstdirs = ['/opt/ooce/share/dirsrv/', '/etc/opt/ooce/dirsrv/config',  '/etc/opt/ooce/dirsrv/schema', ]
++        defaultspath = '/opt/ooce/share/dirsrv/inf/defaults.inf'
++        libsubpath='lib/amd64'
++    elif platform.version().startswith('illumos'):
++        libsubpath='lib/amd64'
++    for dir in dstdirs:
+         destdir = get_dest(dir)
+         log.debug(f'Copying {dir} into {destdir}')
+         os.makedirs(destdir, 0o755, True)
+@@ -234,7 +243,7 @@ def prepare_ds_root(inst, log, args):
+     # Use PO and PF to escape { } in formatted strings
+     PO = '{'
+     PF = '}'
+-    copy_and_substitute('/usr/share/dirsrv/inf/defaults.inf', (
++    copy_and_substitute(defaultspath, (
+             ('WORD', ' /', f' {os.path.abspath(args.root_dir)}/'),
+             ('LINE', 'with_selinux', 'no'),
+             ('LINE', 'with_systemd', '0'),
+@@ -243,10 +252,10 @@ def prepare_ds_root(inst, log, args):
+             ('LINE', 'prefix', args.root_dir),
+             ('LINE', 'bin_dir', '/usr/bin'),
+             ('LINE', 'sbin_dir', '/usr/sbin'),
+-            ('LINE', 'lib_dir', '/usr/lib64'),
++            ('LINE', 'lib_dir', f'/usr/{libsubpath}'),
+             ('LINE', 'data_dir', f'{args.root_dir}/share'),
+-            ('LINE', 'inst_dir', f'{args.root_dir}/lib64/slapd-{PO}instance_name{PF}'),
+-            ('LINE', 'plugin_dir', '/usr/lib64/dirsrv/plugins'),
++            ('LINE', 'inst_dir', f'{args.root_dir}/{libsubpath}/slapd-{PO}instance_name{PF}'),
++            ('LINE', 'plugin_dir', f'/usr/{libsubpath}/dirsrv/plugins'),
+             ('LINE', 'system_schema_dir', f'{args.root_dir}/share/dirsrv/schema'),
+        ))
+ 
+diff --git a/src/lib389/lib389/cli_idm/client_config.py b/src/lib389/lib389/cli_idm/client_config.py
+index d0af8ed8e..660d2b972 100644
+--- a/src/lib389/lib389/cli_idm/client_config.py
++++ b/src/lib389/lib389/cli_idm/client_config.py
+@@ -144,24 +144,27 @@ DEREF   never
+ # /usr/bin/openssl rehash /etc/openldap/certs
+ # or (for older versions of openssl)
+ # /usr/bin/c_rehash /etc/openldap/certs
+-TLS_CACERTDIR /etc/openldap/certs
++TLS_CACERTDIR /etc/{oesubdir}openldap/certs
+ # TLS_CACERT /etc/openldap/certs/ca.crt
+ 
+ """
+ 
+ def ldap_conf(inst, basedn, log, args):
+     # Print a customised ldap.conf or ldaprc
++    oesubdir = ''
++    if platform.version().startswith('omnios'):
++        oesubdir = 'opt/ooce/'
+     print(LDAP_CONF_TEMPLATE.format(
+         basedn=basedn,
+         ldap_uri=inst.ldapuri,
+-        ldap_dns_uri=basedn_to_ldap_dns_uri(basedn),
++        ldap_dns_uri=basedn_to_ldap_dns_uri(basedn), oesubdir = oesubdir,
+     ))
+ 
+     # Print a customised ldap.conf to log for test purpose
+     log.debug(LDAP_CONF_TEMPLATE.format(
+         basedn=basedn,
+         ldap_uri=inst.ldapuri,
+-        ldap_dns_uri=basedn_to_ldap_dns_uri(basedn),
++        ldap_dns_uri=basedn_to_ldap_dns_uri(basedn), oesubdir = oesubdir,
+     ))
+ 
+ DISPLAY_TEMPLATE = """
+@@ -190,12 +193,12 @@ ldap_uri = {ldap_dns_uri}
+ ; ca_cert
+ ; To correctly use TLS, you require the valid CA cert that issued your LDAP TLS
+ ; certificates. Sometimes a copy of this may be in your server instance as
+-ca_cert = /etc/dirsrv/slapd-<instance>/ca.crt
++ca_cert = /etc/{oesubdir}dirsrv/slapd-<instance>/ca.crt
+ ; However that's not guaranteed. You can show the certs from the LDAP server
+ ; by sshing to the server and running:
+-certutil -L -d /etc/dirsrv/slapd-<instance>/
++certutil -L -d /etc/{oesubdir}dirsrv/slapd-<instance>/
+ ; If you can identify the CA certificate name, you can then view it with:
+-certutil -L -n <ca cert name> -a -d /etc/dirsrv/slapd-<instance>/
++certutil -L -n <ca cert name> -a -d /etc/{oesubdir}dirsrv/slapd-<instance>/
+ ; This should be a pem file you can use in your application's CA.
+ ; Some applications don't require a ca certificate parameter, and will use the
+ ; ca certificate from /etc/openldap/ldap.conf. You should configure ldap.conf
+@@ -290,6 +293,7 @@ def display(inst, basedn, log, args):
+         user_rdn=users._filterattrs[0],
+         group_rdn=groups._filterattrs[0],
+         group_member='member',
++        oesubdir=oesubdir,
+     ))
+ 
+     # Print required information to log for test purpose
+@@ -308,6 +312,7 @@ def display(inst, basedn, log, args):
+         user_rdn=users._filterattrs[0],
+         group_rdn=groups._filterattrs[0],
+         group_member='member',
++        oesubdir=oesubdir,
+     ))
+ 
+ def create_parser(subparsers):
+diff --git a/src/lib389/lib389/dseldif.py b/src/lib389/lib389/dseldif.py
+index e67835bbf..98b46b3c3 100644
+--- a/src/lib389/lib389/dseldif.py
++++ b/src/lib389/lib389/dseldif.py
+@@ -15,6 +15,7 @@ import fnmatch
+ from struct import pack, unpack
+ from datetime import timedelta
+ from stat import ST_MODE
++import platform
+ # from lib389.utils import print_nice_time
+ from lib389.paths import Paths
+ from lib389.utils import ensure_str
+@@ -47,7 +48,10 @@ class DSEldif(DSLint):
+             prefix = os.environ.get('PREFIX', ""),
+             if serverid.startswith("slapd-"):
+                 serverid = serverid.replace("slapd-", "", 1)
+-            self.path = "{}/etc/dirsrv/slapd-{}/dse.ldif".format(prefix[0], serverid)
++            if platform.version().startswith('omnios'):
++                self.path = "/etc/opt/ooce/dirsrv/slapd-{}/dse.ldif".format(serverid)
++            else:
++                self.path = "{}/etc/dirsrv/slapd-{}/dse.ldif".format(prefix[0], serverid)
+         else:
+             ds_paths = Paths(self._instance.serverid, self._instance)
+             self.path = os.path.join(ds_paths.config_dir, 'dse.ldif')
+diff --git a/src/lib389/lib389/instance/setup.py b/src/lib389/lib389/instance/setup.py
+index a2733973f..638f890da 100644
+--- a/src/lib389/lib389/instance/setup.py
++++ b/src/lib389/lib389/instance/setup.py
+@@ -18,6 +18,7 @@ import socket
+ import subprocess
+ import getpass
+ import configparser
++import platform
+ from lib389 import DirSrv
+ from lib389._constants import *
+ from lib389.properties import *
+@@ -266,10 +267,15 @@ class SetupDs(object):
+         :return True - if the server id is already in use
+                 False - if the server id is available
+         """
++        oesubdir = ''
++        if platform.version().startswith('omnios'):
++            oesubdir = 'opt/ooce/'
++
+         if prefix != "/usr":
+-            inst_dir = prefix + "/etc/dirsrv/slapd-" + serverid
++            inst_dir = prefix + f"/etc/{oesubdir}dirsrv/slapd-{serverid}"
++
+         else:
+-            inst_dir = "/etc/dirsrv/slapd-" + serverid
++            inst_dir = f"/etc/{oesubdir}dirsrv/slapd-{serverid}"
+ 
+         return os.path.isdir(inst_dir)
+ 
+diff --git a/src/lib389/lib389/paths.py b/src/lib389/lib389/paths.py
+index 26998ca9c..8c5d190f1 100644
+--- a/src/lib389/lib389/paths.py
++++ b/src/lib389/lib389/paths.py
+@@ -10,6 +10,7 @@ import ldap
+ import ldif
+ import sys
+ import os
++import platform
+ from lib389._constants import DIRSRV_STATE_ONLINE, DSRC_CONTAINER
+ 
+ MAJOR, MINOR, _, _, _ = sys.version_info
+@@ -29,6 +30,7 @@ DEFAULTS_PATH = [
+     '/usr/share/dirsrv/inf/defaults.inf',
+     '/usr/local/share/dirsrv/inf/defaults.inf',
+     '/opt/dirsrv/share/dirsrv/inf/defaults.inf',
++    '/opt/ooce/share/dirsrv/inf/defaults.inf',
+     '/opt/local/share/dirsrv/inf/defaults.inf',
+     '/opt/share/dirsrv/inf/defaults.inf',
+ ]
+@@ -165,12 +167,15 @@ class Paths(object):
+         self._defaults_cached = True
+ 
+         # Now check the dse.ldif (if present) to see if custom paths were set
++        oesubdir = ''
++        if platform.version().startswith('omnios'):
++            oesubdir = 'opt/ooce/'
+         if self._serverid:
+             # Get the dse.ldif from the instance name
+             prefix = os.environ.get('PREFIX', ""),
+             if self._serverid.startswith("slapd-"):
+                 self._serverid = self._serverid.replace("slapd-", "", 1)
+-            dsepath = "{}/etc/dirsrv/slapd-{}/dse.ldif".format(prefix[0], self._serverid)
++            dsepath = "{}/etc/{}dirsrv/slapd-{}/dse.ldif".format(prefix[0], oesubdir, self._serverid)
+         elif self._instance is not None:
+             ds_paths = Paths(self._instance.serverid, None)
+             dsepath = os.path.join(ds_paths.config_dir, 'dse.ldif')

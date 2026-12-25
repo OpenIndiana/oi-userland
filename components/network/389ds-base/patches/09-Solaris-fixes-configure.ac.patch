@@ -1,0 +1,64 @@
+use ggrep for regexp grep
+build with gcc, do not link SunStudio libraries
+illumos have no pkg_config file for Kerberos
+
+diff --git a/configure.ac b/configure.ac
+index a15c0f7..b19a4f4 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -12,7 +12,7 @@ AC_MSG_NOTICE(This is configure for $PACKAGE_TARNAME $PACKAGE_VERSION)
+ AC_MSG_CHECKING([lib389 version sync])
+ lib389_pyproject="$srcdir/src/lib389/pyproject.toml"
+ if test -f "$lib389_pyproject"; then
+-    lib389_version=$(grep -E '^version\s*=' "$lib389_pyproject" | sed 's/.*"\(.*\)".*/\1/')
++    lib389_version=$(ggrep -E '^version\s*=' "$lib389_pyproject" | sed 's/.*"\(.*\)".*/\1/')
+     if test "x$lib389_version" != "x$RPM_VERSION"; then
+         AC_MSG_RESULT([MISMATCH])
+         AC_MSG_ERROR([
+@@ -784,23 +784,21 @@ case $host in
+     AC_DEFINE([sunos5], [1], [SunOS5])
+     AC_DEFINE([OSVERSION], [509], [OS version])
+     AC_DEFINE([_REENTRANT], [1], [_REENTRANT])
+-    AC_DEFINE([NO_DOMAINNAME], [1], [no getdomainname])
+-dnl socket nsl and dl are required to link several programs and libdb
++    AC_DEFINE([ATOMIC_64BIT_OPERATIONS], [1], [enabling atomic counter])
++    AC_DEFINE([HAVE_64BIT_ATOMIC_CAS_FUNC], [1], [have 64-bit atomic bool compare and swap function provided by gcc])
++    AC_DEFINE([HAVE_64BIT_ATOMIC_OP_FUNCS], [1], [have 64-bit atomic operation functions provided by gcc])
++    AC_DEFINE([USE_POSIX_RWLOCKS], [1], [POSIX rwlocks])
++dnl socket, nsl and dl are required to link several programs and libdb
+     LIBSOCKET=-lsocket
+     AC_SUBST([LIBSOCKET], [$LIBSOCKET])
+     LIBNSL=-lnsl
+     AC_SUBST([LIBNSL], [$LIBNSL])
+     LIBDL=-ldl
+     AC_SUBST([LIBDL], [$LIBDL])
+-dnl Cstd and Crun are required to link any C++ related code
+-    LIBCSTD=-lCstd
+-    AC_SUBST([LIBCSTD], [$LIBCSTD])
+-    LIBCRUN=-lCrun
+-    AC_SUBST([LIBCRUN], [$LIBCRUN])
+     platform="solaris"
+     initdir='$(sysconfdir)/init.d'
+     case $host in
+-      i?86-*-solaris2.1[[0-9]]*)
++      x86_64-*-solaris2.1[[0-9]]*)
+         dnl I dont know why i386 need this explicit
+         AC_DEFINE([HAVE_GETPEERUCRED], [1], [have getpeerucred])
+         ;;
+@@ -916,16 +914,6 @@ PKG_CHECK_MODULES([ICU], [icu-i18n >= 60.2 icu-uc >= 60.2])
+ 
+ m4_include(m4/netsnmp.m4)
+ 
+-PKG_CHECK_MODULES([KERBEROS], [krb5])
+-krb5_vendor=`$PKG_CONFIG --variable=vendor krb5`
+-if test "$krb5_vendor" = "MIT"; then
+-    AC_DEFINE(HAVE_KRB5, 1, [Define if you have Kerberos V])
+-    save_LIBS="$LIBS"
+-    LIBS="$KERBEROS_LIBS"
+-    AC_CHECK_FUNCS([krb5_cc_new_unique])
+-    LIBS="$save_LIBS"
+-fi
+-
+ PKG_CHECK_MODULES(
+     [PCRE],
+     [libpcre2-8],

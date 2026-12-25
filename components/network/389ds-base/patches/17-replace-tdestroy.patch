@@ -1,0 +1,32 @@
+diff --git a/ldap/servers/slapd/back-ldbm/db-mdb/mdb_instance.c b/ldap/servers/slapd/back-ldbm/db-mdb/mdb_instance.c
+index f72a578..832daca 100644
+--- a/ldap/servers/slapd/back-ldbm/db-mdb/mdb_instance.c
++++ b/ldap/servers/slapd/back-ldbm/db-mdb/mdb_instance.c
+@@ -13,6 +13,7 @@
+ #include "mdb_layer.h"
+ #include <search.h>
+ #include <dlfcn.h>
++#include <strings.h>
+ #include "mdb_dbicmp.h"
+ 
+ 
+@@ -241,6 +229,19 @@ int cmp_dbi_names(const void *i1, const void *i2)
+     return strcasecmp(e1->dbname, e2->dbname);
+ }
+ 
++#if defined(__illumos__)
++static void
++tdestroy(dbmdb_ctx_t *ctx, void (*free_dbi_node)(void *))
++{
++    /* replace tdestroy(ctx->dbis_treeroot, free_dbi_node) */
++    while (ctx->dbis_treeroot != NULL) {
++	void *key = *(void **)ctx->dbis_treeroot;
++        tdelete(key, &ctx->dbis_treeroot, cmp_dbi_names);
++        free_dbi_node(key);
++    }
++}
++#endif
++
+ int dbmdb_update_dbi_cmp_fn(dbmdb_ctx_t *ctx, dbmdb_dbi_t *dbi, value_compare_fn_type cmp_fn, MDB_txn *txn)
+ {
+     MDB_cmp_func *cmp_fn2 = dbmdb_get_dbicmp(dbi->dbi);
