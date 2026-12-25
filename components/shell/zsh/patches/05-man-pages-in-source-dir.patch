@@ -2,9 +2,9 @@ Revert https://sourceforge.net/p/zsh/code/ci/76a16498d5c76aa3fee0805b8241263249d
 
 http://www.zsh.org/mla/workers/2019/msg00081.html
 
---- zsh-5.7.1/ChangeLog	2019-02-03 20:31:25.000000000 +0000
-+++ zsh-5.7.1/ChangeLog.new	2019-02-05 19:56:46.995462078 +0000
-@@ -381,11 +381,6 @@
+--- zsh-5.9.3/ChangeLog.orig
++++ zsh-5.9.3/ChangeLog
+@@ -7113,11 +7113,6 @@
  
  	* 43698: Completion/Unix/Command/_git: update options for 2.19
  
@@ -16,9 +16,9 @@ http://www.zsh.org/mla/workers/2019/msg00081.html
  2018-10-15  dana  <dana@dana.is>
  
  	* 43672: Doc/Zsh/redirect.yo: Document result of redirecting
---- zsh-5.7.1/Doc/Makefile.in.orig	2019-02-01 01:37:34.000000000 +0000
-+++ zsh-5.7.1/Doc/Makefile.in	2019-02-05 19:48:53.154938553 +0000
-@@ -143,7 +143,7 @@ zsh.info: $(sdir)/zsh.texi
+--- zsh-5.9.3/Doc/Makefile.in.orig
++++ zsh-5.9.3/Doc/Makefile.in
+@@ -150,7 +150,7 @@
  .yo.1:
  	@case $@ in \
  	  */*) target=$@ ;; \
@@ -27,7 +27,7 @@ http://www.zsh.org/mla/workers/2019/msg00081.html
  	esac; \
  	case '$(YODL)' in :*) touch $$target ;; *) \
  	    echo $(YODL) -o $$target -I$(sdir):. -w zman.yo version.yo $< ; \
-@@ -177,9 +177,9 @@ zsh_toc.html: $(sdir)/zsh.texi texi2html
+@@ -184,9 +184,9 @@
  	             --init-file texi2html.conf $(sdir)/zsh.texi
  
  zshall.1: zsh.yo
@@ -39,7 +39,7 @@ http://www.zsh.org/mla/workers/2019/msg00081.html
  	esac; \
  	case '$(YODL)' in :*) touch $$target ;; *) \
  	    echo $(YODL) -o $$target -I$(sdir) -DZSHALL -w zman.yo version.yo zsh.yo; \
-@@ -204,7 +204,7 @@ runhelp: help.txt
+@@ -211,7 +211,7 @@
  help.txt: zshbuiltins.1
  	@-rm -f $@ help/*
  	perl $(sdir_top)/Util/helpfiles \
@@ -48,7 +48,7 @@ http://www.zsh.org/mla/workers/2019/msg00081.html
  	    || rm -f help.txt help/*
  
  $(MAN): zmacros.yo zman.yo
-@@ -329,8 +329,8 @@ uninstall: uninstall.man uninstall.runhe
+@@ -336,8 +336,8 @@
  install.man: man
  	${SHELL} $(sdir_top)/mkinstalldirs $(DESTDIR)$(mandir)/man1
  	for file in $(MAN); do \
