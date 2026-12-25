@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		railroad_diagrams
-HUMAN_VERSION =			4.0.0
+HUMAN_VERSION =			4.0.2
 COMPONENT_SUMMARY =		Generate SVG and Unicode/ASCII text railroad syntax diagrams, like on JSON.org.
 COMPONENT_PROJECT_URL =		https://github.com/tabatkins/railroad-diagrams
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:5c7790b5e86f4cc3d128558cdf061576758b3c1478bbef597f3742a334026400
+	sha256:28b6621a5a800254044088fdfd6ab80daddf5c6b90103064b9b04a21ec08d67f
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -36,5 +36,5 @@ include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/kdl-py
-REQUIRED_PACKAGES.python += library/python/setuptools
+REQUIRED_PACKAGES.python += library/python/uv-build
 REQUIRED_PACKAGES.python += runtime/python
