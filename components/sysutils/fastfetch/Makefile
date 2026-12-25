@@ -17,17 +17,18 @@ BUILD_STYLE= cmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=           fastfetch
-COMPONENT_VERSION=        2.73.0
+COMPONENT_VERSION=        2.73.1
 COMPONENT_SUMMARY=        An actively maintained, feature-rich and performance oriented, neofetch like system information tool
 COMPONENT_PROJECT_URL=    https://github.com/fastfetch-cli/fastfetch
 COMPONENT_SRC=            $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=        $(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_URL=    https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/$(COMPONENT_VERSION).tar.gz
-COMPONENT_ARCHIVE_HASH=   sha256:26c1ad3fd414ee645ac5a32daca853bca26d14148c65609c68d7b227a0c1864c
+COMPONENT_ARCHIVE_HASH=   sha256:56c00419319b5d5ea33c927da7977c08fcbf52e4a330d83cbd146d653482d71e
 COMPONENT_FMRI=           application/fastfetch
 COMPONENT_CLASSIFICATION= Applications/System Utilities
 COMPONENT_LICENSE=        MIT
 COMPONENT_LICENSE_FILE=   LICENSE
+COMPONENT_ANITYA_ID=      279670
 
 include $(WS_MAKE_RULES)/common.mk
 
