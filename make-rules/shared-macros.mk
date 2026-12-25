@@ -1028,19 +1028,22 @@ PKG_MACROS +=   PG_BASEPKG=$(PG_BASEPKG)
 # +-----------------+----------------+
 # | MariaDB version | Obsolete after |
 # +-----------------+----------------+
-# |      10.6       |   2026-07      |
+# |      10.6       |   2026-07-06   |
+# |      11.4       |   2029-05-29   |
+# |      12.3       |   2029-06-12   |
 # +-----------------+----------------+
 #
 # See https://mariadb.org/about/#maintenance-policy
 #
 
-# Config magic for MySQL/MariaDB/Percona/...
+# Config magic for MySQL/MariaDB/...
 # Default DB version should be the newest one we do have so we detect any
 # incompatibilities as soon as possible.  Components could override this when
 # they are not ready yet to compile with so new version.
 # NOTE: At this time the gate does not provide a recipe for actual "mysql"
-# The "/usr/mysql/*" trees are mediated to preferred MariaDB or Percona variant
-MYSQL_VERSION ?=   10.6
+# The "/usr/mysql/*" trees are mediated to preferred MariaDB version.
+MYSQL_DEFAULT =		12.3
+MYSQL_VERSION ?=	$(MYSQL_DEFAULT)
 MYSQL_IMPLEM ?=    mariadb
 MYSQL_VERNUM =     $(subst .,,$(MYSQL_VERSION))
 # For dependencies, including REQUIRED_PACKAGES if needed
