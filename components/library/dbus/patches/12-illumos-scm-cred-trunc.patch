@@ -1,0 +1,37 @@
+sysdeps: do not fail on MSG_CTRUNC when no SCM_RIGHTS was received
+
+On illumos _dbus_read_credentials_socket() calls
+_dbus_socket_unpack_or_close_scm_rights() with msg_control == NULL, because
+HAVE_CMSGCRED is undefined there (there is no struct cmsgcred; illumos uses
+SCM_UCRED/getpeerucred instead).  The kernel nonetheless sets MSG_CTRUNC on
+the credentials-byte recvmsg, because it wants to deliver the peer's ucred
+and has nowhere to put it.
+
+1.16.6 introduced that call and made MSG_CTRUNC unconditionally fatal, so
+every connection was closed with "Credentials byte should not have had
+attached file descriptors".  libdbus clients survive that, but GDBus clients
+(polkit, upower, everything using libgio) cannot complete the handshake at
+all, which on OpenIndiana puts svc:/system/polkit and svc:/system/upower
+into maintenance after a reboot.
+
+Only treat the truncation as an error when a real SCM_RIGHTS control message
+was present, which is what the check is meant to protect against; the
+CVE-2020-12049 handling of already received descriptors is unaffected.
+
+--- dbus-1.16.6/dbus/dbus-sysdeps-unix.c
++++ dbus-1.16.6/dbus/dbus-sysdeps-unix.c
+@@ -484,7 +484,13 @@
+   if (!found)
+     *n_fds = 0;
+ 
+-  if (m->msg_flags & MSG_CTRUNC)
++  /* On illumos/Solaris _dbus_read_credentials_socket() calls this with
++   * msg_control == NULL (HAVE_CMSGCRED is undefined there), yet the kernel
++   * still sets MSG_CTRUNC because it wants to deliver the peer's ucred and
++   * has nowhere to put it.  No file descriptor was attached in that case, so
++   * there is nothing to reject; only fail when a real SCM_RIGHTS message was
++   * present and could not be fully received. */
++  if ((m->msg_flags & MSG_CTRUNC) && found)
+     {
+       unsigned int i;
+ 
