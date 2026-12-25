@@ -12,27 +12,16 @@
 # Copyright 2011 EveryCity Ltd. All rights reserved.
 #
 
+BUILD_STYLE = pkg
+
 include ../../../make-rules/shared-macros.mk
 
-COMPONENT_NAME=		amp
-COMPONENT_VERSION=	0.5.11
-COMPONENT_REVISION=	6
-COMPONENT_SUMMARY=	Cluster containing an AMP (Apache, MySQL, PHP) deployment kit
+COMPONENT_NAME =		amp
+COMPONENT_VERSION =		1
+COMPONENT_SUMMARY =		Cluster containing an AMP (Apache, MySQL, PHP) deployment kit
+COMPONENT_CLASSIFICATION =	Meta Packages/Group Packages
+COMPONENT_FMRI =		metapackages/amp
 
-include ../../../make-rules/ips.mk
-
-#PKGLINT=/bin/true
-
-download:
-
-prep:
-
-build:
-
-install:
-	[ -d $(PROTO_DIR) ] || mkdir -p $(PROTO_DIR)
-
-clean:
-	$(RM) -r $(BUILD_DIR) $(PROTO_DIR)
+include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
