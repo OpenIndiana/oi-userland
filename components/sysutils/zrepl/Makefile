@@ -17,6 +17,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		zrepl
 COMPONENT_VERSION=	0.6.1
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	A one-stop, integrated solution for ZFS replication
 COMPONENT_PROJECT_URL=	https://zrepl.github.io/
 COMPONENT_FMRI=		backup/$(COMPONENT_NAME)
@@ -52,6 +53,12 @@ COMPONENT_INSTALL_ENV += PREFIX=/usr
 COMPONENT_INSTALL_ENV += VERSION="v$(COMPONENT_VERSION)"
 COMPONENT_INSTALL_ENV += DATE="'$(DATE)'"
 COMPONENT_INSTALL_ENV += BUILT_BY="oi-userland"
+
+# The first go in PATH is gccgo, which is unable to build zrepl
+COMPONENT_BUILD_ARGS += GO=/usr/bin/go
+COMPONENT_INSTALL_ARGS += GO=/usr/bin/go
+COMPONENT_BUILD_ENV += GOCACHE="$(@D)/.gocache"
+COMPONENT_INSTALL_ENV += GOCACHE="$(@D)/.gocache"
 
 # All installed files go to the artifact directory
 COMPONENT_INSTALL_ARGS += ARTIFACTDIR=$(PROTO_DIR)
