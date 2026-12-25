@@ -26,8 +26,8 @@
 
 # Transform file paths for ruby version without creating version specific
 # packages
-PKG_MACROS += RUBY_VERSION=$(RUBY_VERSION)
-PKG_MACROS += RUBY_LIB_VERSION=$(RUBY_LIB_VERSION)
+PKG_VARS += RUBY_VERSION
+PKG_VARS += RUBY_LIB_VERSION
 PKG_MACROS += RUBYV=$(subst .,,$(RUBY_VERSION))
 VENDOR_RUBY = /usr/ruby/$(RUBY_VERSION)/lib/ruby/vendor_ruby/$(RUBY_LIB_VERSION)
 VENDOR_RUBY_ARCH = /usr/ruby/$(RUBY_VERSION)/lib/ruby/vendor_ruby/$(RUBY_LIB_VERSION)/$(MACH64)-solaris$(SOLARIS_VERSION)

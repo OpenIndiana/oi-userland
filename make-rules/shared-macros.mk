@@ -958,8 +958,8 @@ PERL_ARCH_FUNC=	$(shell $(1) -e 'use Config; print $$Config{archname}')
 # PERL options which depend on C options should be placed here
 PERL_OPTIMIZE =	$(shell $(PERL) -e 'use Config; print $$Config{optimize}')
 
-PKG_MACROS +=   PERL_ARCH=$(PERL_ARCH)
-PKG_MACROS +=   PERL_VERSION=$(PERL_VERSION)
+PKG_VARS += PERL_ARCH
+PKG_VARS += PERL_VERSION
 
 #
 # Upstream supports major PostgreSQL versions for 5 years after its initial
@@ -1015,9 +1015,9 @@ PG_CONFIG.64 =  $(PG_BINDIR.64)/pg_config
 PG_CONFIG =     $(PG_CONFIG.$(BITS))
 PATH.prepend +=	$(PG_BINDIR)
 
-PKG_MACROS +=   PG_VERSION=$(PG_VERSION)
-PKG_MACROS +=   PG_VERNUM=$(PG_VERNUM)
-PKG_MACROS +=   PG_BASEPKG=$(PG_BASEPKG)
+PKG_VARS += PG_VERSION
+PKG_VARS += PG_VERNUM
+PKG_VARS += PG_BASEPKG
 
 #
 # Upstream maintains long-term MariaDB releases for at least 5 years and
@@ -1073,9 +1073,9 @@ MYSQL_PKG_CONFIG_PATH =	$(MYSQL_LIBDIR)/pkgconfig
 PATH.prepend +=		$(MYSQL_BINDIR)
 PKG_CONFIG_PATH.prepend +=	$(MYSQL_PKG_CONFIG_PATH)
 
-PKG_MACROS +=   MYSQL_VERSION=$(MYSQL_VERSION)
-PKG_MACROS +=   MYSQL_VERNUM=$(MYSQL_VERNUM)
-PKG_MACROS +=   MYSQL_BASEPKG=$(MYSQL_BASEPKG)
+PKG_VARS += MYSQL_VERSION
+PKG_VARS += MYSQL_VERNUM
+PKG_VARS += MYSQL_BASEPKG
 
 # Default libjpeg implementation layout
 JPEG_DEFAULT =		8
