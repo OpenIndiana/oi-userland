@@ -19,6 +19,7 @@ include ../../../make-rules/shared-macros.mk
 COMPONENT_NAME= seaweedfs
 COMPONENT_VERSION= 4.0.7
 HUMAN_VERSION= 4.07
+COMPONENT_REVISION= 1
 COMPONENT_SUMMARY= SeaweedFS is a fast distributed storage system for blobs, objects, files
 COMPONENT_PROJECT_URL= https://github.com/seaweedfs/seaweedfs
 COMPONENT_SRC= $(COMPONENT_NAME)-$(HUMAN_VERSION)
