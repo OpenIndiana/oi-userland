@@ -29,15 +29,16 @@ include ../../../make-rules/shared-macros.mk
 include $(WS_MAKE_RULES)/shared-targets.mk
 
 COMPONENT_NAME=         zsh
-COMPONENT_VERSION=      5.9.2
+COMPONENT_VERSION=      5.9.3
 COMPONENT_PROJECT_URL=  https://www.zsh.org/
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_URL=  https://downloads.sourceforge.net/project/zsh/zsh/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH= sha256:36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
+COMPONENT_ARCHIVE_HASH= sha256:460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26
 COMPONENT_SIG_URL=	$(COMPONENT_ARCHIVE_URL).asc
 COMPONENT_CLASSIFICATION=	System/Shells
 COMPONENT_FMRI=         shell/zsh
+COMPONENT_ANITYA_ID=      5307
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -97,13 +98,16 @@ COMPONENT_POST_INSTALL_ACTION = find $(PROTO_DIR) -name '*.~1~' -exec rm {} \;
 PKG_HARDLINKS += usr/bin/zsh-$(COMPONENT_VERSION)
 
 COMPONENT_TEST_ENV += PATH=$(PATH.gnu)
+# coreutils 9.12 quotes the values printed by env/printenv (QUOTING_STYLE
+# defaults to shell-escape); parts of the zsh test suite expect raw output
+# there.  literal restores that on 9.12 and is a no-op on other versions
+# (coreutils 9.13 quotes only when writing to a terminal again).
+COMPONENT_TEST_ENV += QUOTING_STYLE=literal
 
 # common targets
 build:		$(BUILD_64) $(COMPOVERRIDES:%=$(COMPONENT_SRC)/%)
 
 install:	build $(INSTALL_64) $(PROTOETCDIR)/zprofile $(PROTOETCDIR)/zshrc license
-
-# build does this always
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += library/ncurses

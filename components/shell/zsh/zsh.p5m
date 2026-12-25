@@ -32,7 +32,11 @@ license license license="Zsh License"
 # We deliver 64-bit objects under usr/lib/zsh, pkglint dislikes this
 <transform file path=.* -> default pkg.linted.userland.action001.2 true >
 
-link path=etc/zprofile target=profile pkg.linted.userland.action002.0=true
+# The transforms/symlinks transform emits a dependency on the target of
+# every relative symlink.  /etc/profile is provided by SUNWcs, not by
+# this package, so let this link stay dangling from the package point of
+# view.
+link path=etc/zprofile target=profile pkg.linted.userland.action002.0=true pkg.tmp.allow-dangling=true
 file path=etc/zshrc mode=0644 overlay=allow preserve=true
 
 hardlink path=usr/bin/zsh target=zsh-$(HUMAN_VERSION)
@@ -272,7 +276,6 @@ file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_otool
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_pbcopy
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_plutil
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_qtplay
-file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_retrieve_mac_apps
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_say
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_sc_usage
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Darwin/_scselect
@@ -531,7 +534,6 @@ file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_ctags_tags
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_curl
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_cut
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_cvs
-file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_darcs
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_date
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_date_formats
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_dates
@@ -593,6 +595,7 @@ file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_fold
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_fortune
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_fsh
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_fuser
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_gameoftrees
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_gcc
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_gcore
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Completion/Unix/_gdb
@@ -1134,13 +1137,18 @@ file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/regexp-replace
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/relative
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-btrfs
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-docker
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-git
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-ip
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-openssl
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-p4
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-perf
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-podman
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-ssh
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-sudo
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-svk
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-svn
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/run-help-svnadmin
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/sticky-note
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/tetris
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Misc/tetriscurses
@@ -1171,6 +1179,7 @@ file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_pws_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_redhat_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_restore_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_special_chars
+file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_sprint2_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_suse_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_walters_setup
 file path=usr/share/zsh/$(HUMAN_VERSION)/functions/Prompts/prompt_zefram_setup
