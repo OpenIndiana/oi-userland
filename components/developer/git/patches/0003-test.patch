@@ -4,9 +4,9 @@ up automatically after running the tests, and we can emit those results to
 the master file.  This might be interesting to upstream, but is really
 specific to running the tests in an external framework.
 
---- git-2.50.0/t/Makefile.orig
-+++ git-2.50.0/t/Makefile
-@@ -73,6 +73,9 @@
+--- git-2.98.0/t/Makefile.orig
++++ git-2.98.0/t/Makefile
+@@ -77,6 +77,9 @@
  		sed -n 's/\.counts$$/.sh/p') && \
  	test -z "$$failed" || $(MAKE) $$failed
  
@@ -16,9 +16,9 @@ specific to running the tests in an external framework.
  prove: pre-clean $(TEST_LINT)
  	@echo "*** prove (shell & unit tests) ***"
  	@$(CHAINLINTSUPPRESS) TEST_OPTIONS='$(GIT_TEST_OPTS)' TEST_SHELL_PATH='$(TEST_SHELL_PATH_SQ)' $(PROVE) --exec ./run-test.sh $(GIT_PROVE_OPTS) $(T) $(UNIT_TESTS)
-@@ -161,6 +164,8 @@
- test-lint-shell-syntax:
- 	@'$(PERL_PATH_SQ)' check-non-portable-shell.pl $(T) $(THELPERS) $(TPERF)
+@@ -178,6 +181,8 @@
+ test-greplint:
+ 	@'$(PERL_PATH_SQ)' greplint.pl $(T) $(THELPERS) $(TPERF)
  
 +T: $(T)
 +
