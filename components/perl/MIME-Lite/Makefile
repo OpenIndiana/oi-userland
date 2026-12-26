@@ -19,17 +19,18 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		MIME-Lite
-HUMAN_VERSION =			3.038
+HUMAN_VERSION =			3.039
 COMPONENT_SUMMARY =		low-calorie MIME generator
 COMPONENT_CPAN_AUTHOR =		RJBS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:06eb47db74d594d2256cf4794f2c259e9f3f54b9f61b900544e6e1d879e244f5
+	sha256:8ec21653e8af09c2432535ab4bb02f3ffe1e46bf745103e1b5ee530fe243b5dd
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
 include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES.perl += library/perl-5/crypt-sysrandom
 REQUIRED_PACKAGES.perl += library/perl-5/email-date-format
 REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
 REQUIRED_PACKAGES.perl += library/perl-5/libnet
