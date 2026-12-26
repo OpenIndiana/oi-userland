@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		libnet
-HUMAN_VERSION =			3.18
+HUMAN_VERSION =			3.19
 COMPONENT_SUMMARY =		Collection of network protocol modules
 COMPONENT_CPAN_AUTHOR =		SHAY
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:404a46cebff31dc2bb8859e88640c65dd3b8a234e6634f845ebb01fa04b557d8
+	sha256:be16ea9e53b280dcdcc539260edf03b63daf6297ed295cee6265c805a7149ce2
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
