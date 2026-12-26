@@ -1,11 +1,12 @@
---- open-vm-tools-stable-10.1.15/vmhgfs-fuse/config.c.orig	2017-12-06 09:38:47.632555186 +0000
-+++ open-vm-tools-stable-10.1.15/vmhgfs-fuse/config.c	2017-12-06 09:40:15.229651388 +0000
-@@ -496,7 +496,7 @@
+diff -ur open-vm-tools-stable-13.1.10.orig/vmhgfs-fuse/config.c open-vm-tools-stable-13.1.10/vmhgfs-fuse/config.c
+--- open-vm-tools-stable-13.1.10.orig/vmhgfs-fuse/config.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/vmhgfs-fuse/config.c	2026-12-22 00:31:30.805936346 -0600
+@@ -514,7 +514,7 @@
  #ifdef VMX86_DEVEL
     config.logLevel = LOGLEVEL_THRESHOLD;
  #endif
--#ifdef __APPLE__
-+#if defined(__APPLE__) || defined(__sun)
-    /* osxfuse does not have option 'big_writes'. */
+-#if defined(__APPLE__) || FUSE_MAJOR_VERSION == 3
++#if defined(__APPLE__) || FUSE_MAJOR_VERSION == 3 || defined(__sun)
+    /* osxfuse and fuse3 does not have option 'big_writes'. */
     config.addBigWrites = FALSE;
  #else

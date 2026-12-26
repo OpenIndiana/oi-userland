@@ -19,8 +19,7 @@ BUILD_BITS=		64
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		open-vm-tools
-COMPONENT_VERSION=	11.0.5
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	13.1.10
 COMPONENT_SUMMARY=	open-vm-tools is a set of services and modules that enable several features in VMware products for better management of, and seamless user interactions with, guests.
 COMPONENT_PROJECT_URL=	https://github.com/vmware/open-vm-tools
 COMPONENT_FMRI=		system/virtualization/open-vm-tools
@@ -28,7 +27,7 @@ COMPONENT_CLASSIFICATION= Applications/System Utilities
 COMPONENT_SRC=		$(COMPONENT_NAME)-stable-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_NAME)-$(COMPONENT_VERSION).tar.gz
 COMPONENT_ARCHIVE_URL=	https://github.com/vmware/$(COMPONENT_NAME)/archive/stable-$(COMPONENT_VERSION).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:f4300d8ccf665a3ff435476bc372a3f189a98c2b830730608d4286226802bd97
+COMPONENT_ARCHIVE_HASH=	sha256:ef76663e811f92c5b9dd18f3bc2a7a87f9fa3e7c1285101142a02dba9f9ce27d
 COMPONENT_LICENSE=	LGPLv2.1
 COMPONENT_LICENSE_FILE=	$(COMPONENT_NAME).license
 
@@ -38,7 +37,8 @@ include $(WS_MAKE_RULES)/common.mk
 
 COMPONENT_POST_UNPACK_ACTION = \
 	($(MV) $(SOURCE_DIR)/open-vm-tools/* $(SOURCE_DIR) && \
-	$(RM) -r $(SOURCE_DIR)/open-vm-tools) 
+	$(RM) -r $(SOURCE_DIR)/open-vm-tools) ; \
+	$(CP) $(COMPONENT_DIR)/files/vmblockmounter.c $(SOURCE_DIR)/vmblockmounter/
 
 COMPONENT_PREP_ACTION = ( cd $(@D) && autoreconf -v -i -f )	
 
@@ -67,6 +67,7 @@ LDFLAGS += -lnsl
 
 CONFIGURE_OPTIONS += --disable-multimon
 CONFIGURE_OPTIONS += --disable-static
+CONFIGURE_OPTIONS += --disable-docs
 CONFIGURE_OPTIONS += --disable-tests
 CONFIGURE_OPTIONS += --enable-deploypkg=no
 CONFIGURE_OPTIONS += --with-gtk3
@@ -75,6 +76,7 @@ CONFIGURE_OPTIONS += --without-icu
 CONFIGURE_OPTIONS += --without-kernel-modules
 CONFIGURE_OPTIONS += --without-xerces
 CONFIGURE_OPTIONS += --sysconfdir=/etc
+CONFIGURE_OPTIONS += --disable-dependency-tracking
 
 # Need C++ compatible xdr headers
 CONFIGURE_OPTIONS += RPCGENFLAGS="-C"
@@ -82,11 +84,10 @@ CONFIGURE_OPTIONS += RPCGENFLAGS="-C"
 # Build dependencies
 REQUIRED_PACKAGES += developer/documentation-tool/doxygen
 
-# Not found automatically
+# Auto-generated dependencies
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
-
-# Auto-generated dependencies
+REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += library/c++/glibmm
 REQUIRED_PACKAGES += library/c++/sigcpp
 REQUIRED_PACKAGES += library/desktop/c++/atkmm
@@ -95,7 +96,7 @@ REQUIRED_PACKAGES += library/desktop/c++/gtkmm3
 REQUIRED_PACKAGES += library/desktop/gtk3
 REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/libfuse
-REQUIRED_PACKAGES += SUNWcs
+REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/libdnet
 REQUIRED_PACKAGES += x11/library/libice
