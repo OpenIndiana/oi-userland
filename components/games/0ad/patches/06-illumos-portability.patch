@@ -1,0 +1,73 @@
+Portability fixes that illumos needs:
+- HWDetect.cpp: say "struct utsname"; <sys/utsname.h> on illumos also
+  declares a global variable named utsname, which hides the type name in
+  C++.
+- tinygettext iconv.cpp: call the tinygettext:: iconv wrappers explicitly.
+  Where iconv_t is a pointer to a struct in the global namespace (illumos),
+  argument-dependent lookup also finds ::iconv() and ::iconv_close(), and
+  the unqualified calls are ambiguous.
+
+Not submitted upstream yet.
+--- 0ad-0.28.0/source/ps/GameSetup/HWDetect.cpp.orig
++++ 0ad-0.28.0/source/ps/GameSetup/HWDetect.cpp
+@@ -233,7 +233,7 @@
+ 	Script::SetProperty(rq, settings, "libraries", librariesSettings);
+ }
+ 
+-void WriteSystemInfo(Renderer::Backend::IDevice* device, const utsname& un)
++void WriteSystemInfo(Renderer::Backend::IDevice* device, const struct utsname& un)
+ {
+ 	PROFILE2("WriteSystemInfo");
+ 
+@@ -323,7 +323,7 @@
+ 
+ void RunHardwareDetection(bool writeSystemInfoBeforeDetection, Renderer::Backend::IDevice* device)
+ {
+-	utsname un;
++	struct utsname un;
+ 	uname(&un);
+ 
+ 	if (writeSystemInfoBeforeDetection)
+--- 0ad-0.28.0/source/third_party/tinygettext/src/iconv.cpp.orig
++++ 0ad-0.28.0/source/third_party/tinygettext/src/iconv.cpp
+@@ -49,14 +49,14 @@
+ IConv::~IConv()
+ {
+   if (cd)
+-    iconv_close(cd);
++    tinygettext::iconv_close(cd);
+ }
+ 
+ void
+ IConv::set_charsets(const std::string& from_charset_, const std::string& to_charset_)
+ {
+   if (cd)
+-    iconv_close(cd);
++    tinygettext::iconv_close(cd);
+ 
+   from_charset = from_charset_;
+   to_charset   = to_charset_;
+@@ -73,7 +73,7 @@
+   }
+   else
+   {
+-    cd = iconv_open(to_charset.c_str(), from_charset.c_str());
++    cd = tinygettext::iconv_open(to_charset.c_str(), from_charset.c_str());
+     if (cd == reinterpret_cast<iconv_t>(-1))
+     {
+       if(errno == EINVAL)
+@@ -113,12 +113,12 @@
+     char* outbuf = &result[0];
+ 
+     // Try to convert the text.
+-    size_t ret = iconv(cd, &inbuf, &inbytesleft, &outbuf, &outbytesleft);
++    size_t ret = tinygettext::iconv(cd, &inbuf, &inbytesleft, &outbuf, &outbytesleft);
+     if (ret == static_cast<size_t>(-1))
+     {
+       if (errno == EILSEQ || errno == EINVAL)
+       { // invalid multibyte sequence
+-        iconv(cd, nullptr, nullptr, nullptr, nullptr); // reset state
++        tinygettext::iconv(cd, nullptr, nullptr, nullptr, nullptr); // reset state
+ 
+         // FIXME: Could try to skip the invalid byte and continue
+         log_error << "error: tinygettext:iconv: invalid multibyte sequence in:  \"" << text << "\"" << std::endl;
