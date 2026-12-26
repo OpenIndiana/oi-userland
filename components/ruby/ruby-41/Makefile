@@ -47,9 +47,6 @@ PATH= $(PATH.gnu)
 
 CFLAGS += $(XPG7MODE)
 
-# avoid problem: fatal: $HOME not set
-ENV += HOME=$(HOME)
-
 # COMPONENT_VERSION <major>.<minor>.<teeny>
 # is transformed into <major>.<minor> for RUBY_VER.
 # First change the separator '.' to ' ', so we can use "word" to pull the
@@ -69,12 +66,12 @@ endif
 
 PROTO_RBCONFIG_FILE= $(PROTORUBYDIR)/lib/ruby/$(RUBY_LIB_VER)/$(RUBY_CPU)-solaris2.11/rbconfig.rb
 
-# these macros are used in the package manifest
-PKG_MACROS += RUBY_VER=$(RUBY_VER)
-PKG_MACROS += RUBY_LIB_VER=$(RUBY_LIB_VER)
-PKG_MACROS += RUBY_CPU=$(RUBY_CPU)
+# these variables are used in the package manifest
+PKG_VARS += RUBY_VER
+PKG_VARS += RUBY_LIB_VER
+PKG_VARS += RUBY_CPU
 
-GENERATE_EXTRA_CMD += | $(GSED) -e 's|x86_64|$$(RUBY_CPU)|g'
+GENERATE_EXTRA_SED += -e 's|x86_64|$$(RUBY_CPU)|g'
 
 # Apply some of the edits here--including to the sed scripts themselves.
 # These modifications of ruby.1 must occur after ruby
@@ -82,8 +79,6 @@ GENERATE_EXTRA_CMD += | $(GSED) -e 's|x86_64|$$(RUBY_CPU)|g'
 # to ruby.1 that occur before, the ruby installation does some
 # formatting of ruby.1 that won't occur if the below changes
 # are applied.
-# Fix generated rbconfig.rb using /usr/bin/sed; gsed doesn't
-# work for some of the commands in rbconfig.sedscript.
 COMPONENT_POST_INSTALL_ACTION += \
 	gunzip $(PROTORUBYDIR)/share/man/man1/ruby.1.gz $(PROTORUBYDIR)/share/man/man1/erb.1.gz ; \
 	$(GSED) -e "s/RUBY_VER/$(RUBY_VER)/" \
@@ -100,22 +95,22 @@ COMPONENT_POST_INSTALL_ACTION += \
 	    > Solaris/rbconfig.sedscript.mod ; \
 	$(GSED) -i -f Solaris/ruby.1.sedscript.mod \
 	    $(PROTORUBYDIR)/share/man/man1/ruby.1 ; \
-	/usr/bin/sed -f Solaris/rbconfig.sedscript.mod \
+	$(GSED) -f Solaris/rbconfig.sedscript.mod \
 	$(PROTO_RBCONFIG_FILE) > rbconfig.rb.mod ; \
 	$(MV) rbconfig.rb.mod $(PROTO_RBCONFIG_FILE) ; \
-	$(MW) $(PROTO_DIR)/usr/include $(PROTORUBYDIR) ;
+	$(MW) $(PROTOUSRINCDIR) $(PROTORUBYDIR) ;
 
 COMPONENT_POST_INSTALL_ACTION += \
 	encdir="$(PROTORUBYDIR)/lib/ruby/$(RUBY_LIB_VER)/$(RUBY_CPU)-solaris2.11/enc"; \
-	filelist=`ls -1I trans $$encdir`; \
+	filelist=$(ls -1I trans $$encdir); \
 	subdirlist=`ls -1 $$encdir/trans`; \
         for f in $$filelist; \
 	do \
-          /usr/bin/elfedit -e 'dyn:runpath "$(USRDIR)/$(COMPONENT_NAME)/$(RUBY_VER)/lib/$(MACH64)"' $$encdir/$$f; \
+          $(ELFEDIT) -e 'dyn:runpath "$(USRDIR)/$(COMPONENT_NAME)/$(RUBY_VER)/lib/$(MACH64)"' $$encdir/$$f; \
 	done; \
         for f in $$subdirlist; \
 	do \
-          /usr/bin/elfedit -e 'dyn:runpath "$(USRDIR)/$(COMPONENT_NAME)/$(RUBY_VER)/lib/$(MACH64)"' $$encdir/trans/$$f; \
+          $(ELFEDIT) -e 'dyn:runpath "$(USRDIR)/$(COMPONENT_NAME)/$(RUBY_VER)/lib/$(MACH64)"' $$encdir/trans/$$f; \
 	done;
 
 # Set the locale to generate documentation correctly
@@ -141,7 +136,6 @@ CONFIGURE_OPTIONS +=    --enable-year2038
 CONFIGURE_OPTIONS +=	--disable-install-capi
 CONFIGURE_OPTIONS +=	--disable-option-checking
 CONFIGURE_OPTIONS +=	--with-openssl-dir=$(OPENSSL_PREFIX)
-CONFIGURE_OPTIONS +=	CFLAGS="$(CFLAGS)"
 
 CLEAN_PATHS +=	Solaris/gem.1 Solaris/rbconfig.sedscript.mod \
 				Solaris/ruby.1.sedscript.mod
