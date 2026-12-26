@@ -1,9 +1,9 @@
-py$(PYV): commands[0]> python -m pytest tests
 ============================= test session starts ==============================
-platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
-cachedir: .tox/py$(PYV)/.pytest_cache
+platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
+cachedir: .pytest_cache
 rootdir: $(@D)
-collecting ... collected 1997 items / 10 deselected / 1987 selected
+configfile: pyproject.toml
+collecting ... collected 2210 items / 16 deselected / 2194 selected
 
 tests/storage/test_file_stats.py::TestFileStats::test_file_exists_false PASSED
 tests/storage/test_local_file_manager.py::TestLocalFileManager::test_file_exists_false PASSED
@@ -69,6 +69,12 @@ tests/test_backup.py::TestBackup::test_backup_cache_remove PASSED
 tests/test_backup.py::TestBackup::test_get_backup PASSED
 tests/test_backup.py::TestBackup::test_check_redundancy PASSED
 tests/test_backup.py::TestBackup::test_get_latest_archived_wals_info PASSED
+tests/test_backup.py::TestBackup::test_check_backup_cross_timeline_marks_failed PASSED
+tests/test_backup.py::TestBackup::test_check_backup_return_value[STARTED-000000010000000000000001-None-False] PASSED
+tests/test_backup.py::TestBackup::test_check_backup_return_value[WAITING_FOR_WALS-000000010000000000000001-000000020000000000000005-True] PASSED
+tests/test_backup.py::TestBackup::test_check_backup_return_value[WAITING_FOR_WALS-000000010000000000000001-000000010000000000000005-True] PASSED
+tests/test_backup.py::TestBackup::test_check_backup_required_wals[archived_wals0-DONE-None-expected_checked_wals0] PASSED
+tests/test_backup.py::TestBackup::test_check_backup_required_wals[archived_wals1-FAILED-At least one WAL file is missing. The first missing WAL file is 000000010000000000000002-expected_checked_wals1] PASSED
 tests/test_backup.py::TestBackup::test_backup_manager_has_keep_manager_capability PASSED
 tests/test_backup.py::TestBackup::test_cron_retention_only_deletes_OBSOLETE_backups PASSED
 tests/test_backup.py::TestBackup::test_cron_retention_skip_OBSOLETE_backups_if_lock PASSED
@@ -97,9 +103,12 @@ tests/test_backup.py::TestBackup::test_get_last_backup_id_from_target_tli[None] 
 tests/test_backup.py::TestBackup::test_get_backup_id_from_name PASSED
 tests/test_backup.py::TestBackup::test_encrypt_backup PASSED
 tests/test_backup.py::TestBackup::test_encrypt_tar_backup PASSED
+tests/test_backup.py::TestBackup::test_recover_calls_archive_wal_by_default PASSED
+tests/test_backup.py::TestBackup::test_recover_skips_archive_wal_when_flag_set PASSED
 tests/test_backup.py::TestBackup::test_recover_check_pgdata_directory_is_empty PASSED
 tests/test_backup.py::TestBackup::test_recover_check_tablespace_directory_is_empty PASSED
 tests/test_backup.py::TestBackup::test_recover_with_delta_restore_recovery_option PASSED
+tests/test_backup.py::TestBackup::test_recover_snapshot_backup_skips_empty_destination_check PASSED
 tests/test_backup.py::TestWalCleanup::test_delete_no_wal_cleanup_if_not_oldest_backup PASSED
 tests/test_backup.py::TestWalCleanup::test_delete_wal_cleanup PASSED
 tests/test_backup.py::TestWalCleanup::test_delete_wal_cleanup_last_backup PASSED
@@ -115,6 +124,15 @@ tests/test_backup.py::TestVerifyBackup::test_verify_backup_nominal PASSED
 tests/test_backup.py::TestVerifyBackup::test_verify_backup_exec_not_found PASSED
 tests/test_backup.py::TestVerifyBackup::test_verify_backup_failed_cmd PASSED
 tests/test_backup.py::TestVerifyBackup::test_verify_backup_not_supported_with_cloud PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_pg18[none] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_pg18[gzip] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_pg18[lz4] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_pg18[zstd] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_requires_pg18[none] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_requires_pg18[gzip] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_requires_pg18[lz4] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_tar_format_requires_pg18[zstd] PASSED
+tests/test_backup.py::TestVerifyBackup::test_verify_backup_refuses_encrypted PASSED
 tests/test_backup.py::TestCloudBackup::test_cloud_backup_method PASSED
 tests/test_backup.py::TestCloudBackup::test_cloud_wal_archive_success PASSED
 tests/test_backup.py::TestCloudBackup::test_cloud_wal_archive_with_parallel PASSED
@@ -248,6 +266,7 @@ tests/test_barman_cloud_backup.py::TestCloudBackup::test_uses_postgres_backup_up
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_uses_postgres_backup_uploader[barman_cloud_args3-10737418240-52428800-None] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_uses_postgres_backup_uploader[barman_cloud_args4-107374182400-None-83886080] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_uses_postgres_backup_uploader[barman_cloud_args5-10737418240-52428800-83886080] PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_multiprocessing_tempdir_created_outside_tempdir PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_name_option_success PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_name_option_validation_failure[latest-reserved word] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_name_option_validation_failure[last-reserved word] PASSED
@@ -263,12 +282,18 @@ tests/test_barman_cloud_backup.py::TestCloudBackup::test_unsupported_snapshot_ar
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_unsupported_snapshot_args[snapshot_args5---azure-subscription-id option must be set for snapshot backups when cloud provider is azure-blob-storage] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_unsupported_snapshot_args[snapshot_args6-Incomplete options for snapshot backup - missing: azure_resource_group] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_uses_snapshot_backup_uploader PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_forwarded_to_snapshot_uploader[cli_args0-60] PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_forwarded_to_snapshot_uploader[cli_args1-30] PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_forwarded_to_snapshot_uploader[cli_args2-0] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_aws_encryption_args[aws_cli_args0-expected_cloud_interface_kwargs0] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_aws_encryption_args[aws_cli_args1-expected_cloud_interface_kwargs1] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_gcp_encryption_args[gcp_cli_args0-expected_cloud_interface_kwargs0] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_gcp_encryption_args[gcp_cli_args1-expected_cloud_interface_kwargs1] SKIPPED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test__validate_config PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackup::test_tag_and_tags_are_mutually_exclusive PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_cli_arg[cli_args0-60] PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_cli_arg[cli_args1-30] PASSED
+tests/test_barman_cloud_backup.py::TestCloudBackup::test_keepalive_interval_cli_arg[cli_args2-0] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackupHookScript::test_uses_barman_backup_uploader_when_running_as_hook[barman_cloud_args0-107374182400-None-None] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackupHookScript::test_uses_barman_backup_uploader_when_running_as_hook[barman_cloud_args1-10737418240-None-None] PASSED
 tests/test_barman_cloud_backup.py::TestCloudBackupHookScript::test_uses_barman_backup_uploader_when_running_as_hook[barman_cloud_args2-107374182400-52428800-None] PASSED
@@ -294,10 +319,6 @@ tests/test_barman_cloud_backup_keep.py::TestCloudBackupKeep::test_barman_keep_fa
 tests/test_barman_cloud_backup_keep.py::TestCloudBackupKeep::test_barman_keep_release PASSED
 tests/test_barman_cloud_backup_keep.py::TestCloudBackupKeep::test_barman_keep_status PASSED
 tests/test_barman_cloud_backup_keep.py::TestCloudBackupKeep::test_barman_keep_status_nokeep PASSED
-tests/test_barman_cloud_backup_list.py::TestCloudBackupList::test_cloud_backup_list PASSED
-tests/test_barman_cloud_backup_list.py::TestCloudBackupList::test_started_backup_visible_in_listing PASSED
-tests/test_barman_cloud_backup_list.py::TestCloudBackupList::test_done_backup_not_affected_by_started_backup PASSED
-tests/test_barman_cloud_backup_list.py::TestCloudBackupList::test_started_backup_appears_in_json_output PASSED
 tests/test_barman_cloud_check_wal_archive.py::TestCloudCheckWalArchive::test_exits_on_connectivity_test PASSED
 tests/test_barman_cloud_check_wal_archive.py::TestCloudCheckWalArchive::test_check_wal_archive_no_args PASSED
 tests/test_barman_cloud_check_wal_archive.py::TestCloudCheckWalArchive::test_check_wal_archive_missing_bucket PASSED
@@ -331,6 +352,10 @@ tests/test_barman_cloud_restore.py::TestCloudRestore::test_restore_with_backup_i
 tests/test_barman_cloud_restore.py::TestCloudRestore::test_restore_mutually_exclusive_targets PASSED
 tests/test_barman_cloud_restore.py::TestAutoRestoreExcludesStartedBackups::test_started_backup_excluded_from_available_backups PASSED
 tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup PASSED
+tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup_links_tablespaces[None-None-relocation0-/fake/location] PASSED
+tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup_links_tablespaces[None-None-relocation1-/relocated/tbs1] PASSED
+tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup_links_tablespaces[3-70000-relocation2-/fake/location/3] PASSED
+tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup_links_tablespaces[3-70000-relocation3-/relocated/tbs1/3] PASSED
 tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderObjectStore::test_download_backup_recovery_dir_exists PASSED
 tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderSnapshot::test_download_backup PASSED
 tests/test_barman_cloud_restore.py::TestCloudBackupDownloaderSnapshot::test_download_backup_preconditions_failed[None-None-None-None-The following snapshots are not attached to recovery instance {recovery_instance}: {snapshot_name}] PASSED
@@ -343,15 +368,31 @@ tests/test_barman_cloud_wal_restore.py::TestMain::test_fails_if_wal_is_found_par
 tests/test_barman_cloud_wal_restore.py::TestMain::test_fails_if_wal_not_found PASSED
 tests/test_barman_cloud_wal_restore.py::TestMain::test_fails_on_invalid_wal_name PASSED
 tests/test_barman_cloud_wal_restore.py::TestMain::test_fails_on_download_exception PASSED
+tests/test_barman_cloud_wal_restore.py::TestMain::test_fails_on_network_error_during_download PASSED
 tests/test_barman_wal_archive.py::TestMain::test_ok[sha256-SHA256SUMS-] PASSED
 tests/test_barman_wal_archive.py::TestMain::test_ok[md5-MD5SUMS---md5] PASSED
 tests/test_barman_wal_archive.py::TestMain::test_ssh_port PASSED
+tests/test_barman_wal_archive.py::TestMain::test_cache_hit_exits_success PASSED
+tests/test_barman_wal_archive.py::TestMain::test_default_prefetch_cache_dir PASSED
+tests/test_barman_wal_archive.py::TestMain::test_default_prefetch_cache_dir_differs_per_destination PASSED
+tests/test_barman_wal_archive.py::TestMain::test_custom_prefetch_cache_dir PASSED
 tests/test_barman_wal_archive.py::TestMain::test_error_dir PASSED
 tests/test_barman_wal_archive.py::TestMain::test_error_io PASSED
 tests/test_barman_wal_archive.py::TestMain::test_error_ssh PASSED
 tests/test_barman_wal_archive.py::TestMain::test_error_barman PASSED
 tests/test_barman_wal_archive.py::TestMain::test_connectivity_test_returns_subprocess_output PASSED
 tests/test_barman_wal_archive.py::TestMain::test_connectivity_test_error PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_init_sets_attributes PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_is_already_archived_tracks_found_in_cache[True] PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_is_already_archived_tracks_found_in_cache[False] PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_creates_remote_put_wal PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_returns_wal_file_info[None] PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_returns_wal_file_info[gzip] PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_raises_on_failure PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_tracks_main_wal_returncode PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_archive_single_wal_does_not_track_prefetch_wal PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_returncode_returns_main_process_returncode PASSED
+tests/test_barman_wal_archive.py::TestRemoteWalArchiver::test_returncode_returns_none_when_no_main_process PASSED
 tests/test_barman_wal_archive.py::TestRemotePutWal::test_str_source_file[md5-MD5SUMS-True] PASSED
 tests/test_barman_wal_archive.py::TestRemotePutWal::test_str_source_file[sha256-SHA256SUMS-False] PASSED
 tests/test_barman_wal_archive.py::TestRemotePutWal::test_compression[gzip] PASSED
@@ -381,6 +422,10 @@ tests/test_barman_wal_archive.py::TestChecksumTarFile::test_hashCopyfileobj[md5-
 tests/test_barman_wal_archive.py::TestChecksumTarFile::test_hashCopyfileobj[md5-32767--1] PASSED
 tests/test_barman_wal_archive.py::TestChecksumTarFile::test_hashCopyfileobj[md5-32767-0] PASSED
 tests/test_barman_wal_archive.py::TestChecksumTarFile::test_hashCopyfileobj[md5-32767-1] PASSED
+tests/test_barman_wal_archive.py::TestRemoteBarmanPath::test_build_ssh_command[extra_args0-barman] PASSED
+tests/test_barman_wal_archive.py::TestRemoteBarmanPath::test_build_ssh_command[extra_args1-/opt/barman/bin/barman] PASSED
+tests/test_barman_wal_archive.py::TestRemoteBarmanPath::test_build_ssh_command[extra_args2-/opt/barman/bin/barman] PASSED
+tests/test_barman_wal_archive.py::TestRemoteBarmanPath::test_build_ssh_command[extra_args3-'/opt/my barman/bin/barman'] PASSED
 tests/test_barman_wal_restore.py::TestRemoteGetWal::test_string_dest_file PASSED
 tests/test_barman_wal_restore.py::TestRemoteGetWal::test_connectivity_test_ok PASSED
 tests/test_barman_wal_restore.py::TestRemoteGetWal::test_connectivity_test_error PASSED
@@ -408,6 +453,10 @@ tests/test_barman_wal_restore.py::test_build_ssh_command[config4-000000010000000
 tests/test_barman_wal_restore.py::test_execute_peek PASSED
 tests/test_barman_wal_restore.py::test_execute_peek_failed PASSED
 tests/test_barman_wal_restore.py::test_try_deliver_from_spool PASSED
+tests/test_barman_wal_restore.py::test_build_ssh_command_remote_barman_path[extra_args0-barman] PASSED
+tests/test_barman_wal_restore.py::test_build_ssh_command_remote_barman_path[extra_args1-/opt/barman/bin/barman] PASSED
+tests/test_barman_wal_restore.py::test_build_ssh_command_remote_barman_path[extra_args2-/opt/barman/bin/barman] PASSED
+tests/test_barman_wal_restore.py::test_build_ssh_command_remote_barman_path[extra_args3-'/opt/my barman/bin/barman'] PASSED
 tests/test_cli.py::TestCli::test_get_server PASSED
 tests/test_cli.py::TestCli::test_get_server_with_conflicts PASSED
 tests/test_cli.py::TestCli::test_get_server_inactive PASSED
@@ -506,13 +555,18 @@ tests/test_cli.py::TestCli::test_receive_wal_inactive_server[create_slot-create_
 tests/test_cli.py::TestCli::test_receive_wal_inactive_server[drop_slot-drop_repslot] PASSED
 tests/test_cli.py::TestCli::test_receive_wal_inactive_server[reset-receive_wal] PASSED
 tests/test_cli.py::TestCli::test_receive_wal_inactive_server[stop-kill] PASSED
+tests/test_cli.py::TestCli::test_receive_wal_stop_emits_deprecation_warning PASSED
+tests/test_cli.py::TestCli::test_cron_passes_inactive_servers_to_server_cron PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[latest-20221110T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[last-20221110T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[oldest-20221106T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[first-20221106T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[last-failed-20221108T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[named backup-20221107T120000] PASSED
+tests/test_cli.py::TestCli::test_parse_backup_id[failed backup-20221108T120000] PASSED
+tests/test_cli.py::TestCli::test_parse_backup_id[started backup-20221105T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id[20221109T120000-20221109T120000] PASSED
+tests/test_cli.py::TestCli::test_parse_backup_id_name_shared_by_backups_in_different_status PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id_no_match[backup_infos0-20221109T120000] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id_no_match[backup_infos1-no-matching name] PASSED
 tests/test_cli.py::TestCli::test_parse_backup_id_no_match[backup_infos2-] PASSED
@@ -532,7 +586,18 @@ tests/test_cli.py::TestCli::test_replication_status_source[backup-host-False] PA
 tests/test_cli.py::TestCli::test_replication_status_source[wal-host-True] PASSED
 tests/test_cli.py::TestCli::test_list_processes_empty PASSED
 tests/test_cli.py::TestCli::test_list_processes_non_empty PASSED
+tests/test_cli.py::TestCli::test_list_processes_inactive_server PASSED
 tests/test_cli.py::TestCli::test_terminate_process PASSED
+tests/test_cli.py::TestCli::test_terminate_process_inactive_server PASSED
+tests/test_cli.py::TestCli::test_sync_info_inactive_server PASSED
+tests/test_cli.py::TestCli::test_catalog_commands_skip_inactive_server[check_backup-command_args0] PASSED
+tests/test_cli.py::TestCli::test_catalog_commands_skip_inactive_server[keep-command_args1] PASSED
+tests/test_cli.py::TestCli::test_catalog_commands_skip_inactive_server[delete-command_args2] PASSED
+tests/test_cli.py::TestCli::test_check_backup_exit_code[DONE-True-False] PASSED
+tests/test_cli.py::TestCli::test_check_backup_exit_code[FAILED-True-False] PASSED
+tests/test_cli.py::TestCli::test_check_backup_exit_code[WAITING_FOR_WALS-True-True] PASSED
+tests/test_cli.py::TestCli::test_check_backup_exit_code[WAITING_FOR_WALS-False-True] PASSED
+tests/test_cli.py::TestCli::test_check_backup_exit_code[DONE-False-True] PASSED
 tests/test_cli.py::TestCli::test_backup_check_timeout_cli_arg_overrides_config_option[None-None-30] PASSED
 tests/test_cli.py::TestCli::test_backup_check_timeout_cli_arg_overrides_config_option[None-300-300] PASSED
 tests/test_cli.py::TestCli::test_backup_check_timeout_cli_arg_overrides_config_option[600-300-600] PASSED
@@ -549,9 +614,9 @@ tests/test_cli.py::TestKeepCli::test_barman_keep_status PASSED
 tests/test_cli.py::TestKeepCli::test_barman_keep_status_nokeep PASSED
 tests/test_cli.py::TestKeepCli::test_barman_keep_incremental_backup PASSED
 tests/test_cli.py::TestKeepCli::test_barman_keep_full_backup PASSED
-tests/test_cli.py::TestCliHelp::test_help_output PASSED
 tests/test_cli.py::TestCheckWalArchiveCli::test_barman_check_wal_archive_no_args PASSED
 tests/test_cli.py::TestCheckWalArchiveCli::test_barman_check_wal_archive_args PASSED
+tests/test_cli.py::TestCheckWalArchiveCli::test_check_wal_archive_inactive_server PASSED
 tests/test_cli.py::TestCheckWalArchiveCli::test_barman_check_wal_archive_content_error PASSED
 tests/test_cli.py::TestShowServersCli::test_show_servers_plain[True-False-] PASSED
 tests/test_cli.py::TestShowServersCli::test_show_servers_plain[False-False- (inactive)] PASSED
@@ -594,9 +659,19 @@ tests/test_cli.py::TestImportBackup::test_import_backup_success[backup.tar-w] PA
 tests/test_cli.py::TestImportBackup::test_import_backup_success[backup.tar.gz-w:gz] PASSED
 tests/test_cli.py::TestImportBackup::test_import_backup_success[backup.tar.bz2-w:bz2] PASSED
 tests/test_cli.py::TestImportBackup::test_import_backup_success[backup.tar.xz-w:xz] PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_complete_sequence_succeeds PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_missing_wals_triggers_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_invalid_begin_wal_name_triggers_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_invalid_end_wal_name_triggers_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_begin_wal_after_end_wal_triggers_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_different_timelines_triggers_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_no_backup_raises_wal_range_check_error PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_get_server_allows_inactive_and_disabled PASSED
+tests/test_cli.py::TestCheckArchivedWalRangeCli::test_import_backup_inactive_server PASSED
 tests/test_cloud_compression.py::TestGetCompressor::test_returns_lz4_compressor_for_lz4 PASSED
-tests/test_cloud_compression.py::TestGetCompressor::test_returns_none_for_gzip PASSED
-tests/test_cloud_compression.py::TestGetCompressor::test_returns_none_for_bzip2 PASSED
+tests/test_cloud_compression.py::TestGetCompressor::test_returns_zstd_compressor_for_zstd PASSED
+tests/test_cloud_compression.py::TestGetCompressor::test_returns_gzip_compressor_for_gz PASSED
+tests/test_cloud_compression.py::TestGetCompressor::test_returns_bz2_compressor_for_bz2 PASSED
 tests/test_cloud_compression.py::TestGetCompressor::test_returns_none_for_none PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[w-None-w|] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[r-None-r|] PASSED
@@ -604,6 +679,8 @@ tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_m
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[r-snappy-r|] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[w-lz4-w|] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[r-lz4-r|] PASSED
+tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[w-zst-w|] PASSED
+tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[r-zst-r|] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[w-gz-w|gz] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[r-gz-r|gz] PASSED
 tests/test_cloud_compression.py::TestGetStreamingTarMode::test_returns_correct_mode[w-bz2-w|bz2] PASSED
@@ -619,8 +696,41 @@ tests/test_cloud_compression.py::TestLz4Compressor::test_large_data_compression 
 tests/test_cloud_compression.py::TestLz4Compressor::test_empty_chunk_handling PASSED
 tests/test_cloud_compression.py::TestLz4Compressor::test_flush_called_multiple_times PASSED
 tests/test_cloud_compression.py::TestLz4Compressor::test_decompressor_reuse PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_inherits_from_chunked_compressor PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_compress_and_decompress_single_chunk PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_compress_and_decompress_multiple_chunks PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_flush_returns_bytes PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_flush_without_compression_returns_empty_bytes PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_streaming_decompression PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_compression_ratio PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_large_data_compression PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_empty_chunk_handling PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_flush_called_multiple_times PASSED
+tests/test_cloud_compression.py::TestZstdCompressor::test_decompressor_reuse PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_inherits_from_chunked_compressor PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_compress_and_decompress_single_chunk PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_compress_and_decompress_multiple_chunks PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_flush_returns_bytes PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_flush_without_compression_returns_empty_bytes PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_streaming_decompression PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_compression_ratio PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_empty_chunk_handling PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_flush_called_multiple_times PASSED
+tests/test_cloud_compression.py::TestGzipCompressor::test_decompressor_reuse PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_inherits_from_chunked_compressor PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_compress_and_decompress_single_chunk PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_compress_and_decompress_multiple_chunks PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_flush_returns_bytes PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_flush_without_compression_returns_empty_bytes PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_streaming_decompression PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_compression_ratio PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_empty_chunk_handling PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_flush_called_multiple_times PASSED
+tests/test_cloud_compression.py::TestBz2Compressor::test_decompressor_reuse PASSED
 tests/test_cloud_compression.py::TestChunkedCompressorInterface::test_compressor_has_required_methods[lz4] PASSED
+tests/test_cloud_compression.py::TestChunkedCompressorInterface::test_compressor_has_required_methods[zst] PASSED
 tests/test_cloud_compression.py::TestChunkedCompressorInterface::test_compressor_roundtrip[lz4] PASSED
+tests/test_cloud_compression.py::TestChunkedCompressorInterface::test_compressor_roundtrip[zst] PASSED
 tests/test_command_wrappers.py::TestCommand::test_simple_invocation PASSED
 tests/test_command_wrappers.py::TestCommand::test_simple_encoding PASSED
 tests/test_command_wrappers.py::TestCommand::test_multiline_output PASSED
@@ -650,6 +760,9 @@ tests/test_command_wrappers.py::TestCommand::test_get_returncode PASSED
 tests/test_command_wrappers.py::TestCommand::test_get_stderr PASSED
 tests/test_command_wrappers.py::TestCommand::test_get_stderr_running_process PASSED
 tests/test_command_wrappers.py::TestCommand::test_terminate PASSED
+tests/test_command_wrappers.py::TestCommand::test_getstate_excludes_pipe_lock PASSED
+tests/test_command_wrappers.py::TestCommand::test_setstate_recreates_pipe_lock_when_wait_false PASSED
+tests/test_command_wrappers.py::TestCommand::test_setstate_recreates_pipe_lock_when_wait_true PASSED
 tests/test_command_wrappers.py::TestCommandPipeProcessorLoop::test_ppl PASSED
 tests/test_command_wrappers.py::TestCommandPipeProcessorLoop::test_ppl_select_failure PASSED
 tests/test_command_wrappers.py::TestRsync::test_simple_invocation PASSED
@@ -695,6 +808,7 @@ tests/test_command_wrappers.py::TestReceiveXlog::test_simple_invocation PASSED
 tests/test_command_wrappers.py::TestReceiveXlog::test_find_command PASSED
 tests/test_command_wrappers.py::TestReceiveXlog::test_get_version_info PASSED
 tests/test_command_wrappers.py::TestPgVerifyBackup::test_init_simple PASSED
+tests/test_command_wrappers.py::TestPgVerifyBackup::test_init_with_tar_format PASSED
 tests/test_command_wrappers.py::TestPgCombineBackup::test_init_simple PASSED
 tests/test_command_wrappers.py::TestPgCombineBackup::test_init_args PASSED
 tests/test_command_wrappers.py::TestPgCombineBackup::test_simple_invocation PASSED
@@ -827,6 +941,9 @@ tests/test_config.py::TestCsvParsing::test_csv_values_global_concurrent PASSED
 tests/test_config.py::TestCsvParsing::test_backup_option_parser PASSED
 tests/test_config.py::TestCsvParsing::test_csv_values_recovery_options PASSED
 tests/test_config.py::TestCsvParsing::test_recovery_option_parser PASSED
+tests/test_config.py::TestCsvParsing::test_ignored_option_output[global] PASSED
+tests/test_config.py::TestCsvParsing::test_ignored_option_output[server] PASSED
+tests/test_config.py::TestCsvParsing::test_ignored_option_output[model] PASSED
 tests/test_config.py::TestCsvParsing::test_invalid_option_output PASSED
 tests/test_config.py::TestBaseConfig::test_invoke_parser_no_new_value PASSED
 tests/test_config.py::TestBaseConfig::test_invoke_parser_csv_option_parser_ok PASSED
@@ -878,6 +995,11 @@ tests/test_copy_controller.py::TestRsyncCopyController::test_job_generator_rate_
 tests/test_copy_controller.py::TestRsyncCopyController::test_job_generator_rate_limit[copy_item_types3] PASSED
 tests/test_copy_controller.py::TestRsyncCopyController::test_analyze_directory PASSED
 tests/test_copy_controller.py::TestRsyncCopyController::test_analyze_directory_empty_dst PASSED
+tests/test_copy_controller.py::TestRsyncCopyController::test_analyze_directory_protects_top_level_of_tablespace[tablespace-True] PASSED
+tests/test_copy_controller.py::TestRsyncCopyController::test_analyze_directory_protects_top_level_of_tablespace[PGDATA-False] PASSED
+tests/test_copy_controller.py::TestRsyncCopyController::test_copy_tablespace_keeps_unrelated_content PASSED
+tests/test_copy_controller.py::TestRsyncCopyController::test_copy_tablespace_to_empty_location PASSED
+tests/test_copy_controller.py::TestRsyncCopyController::test_copy_tablespace_twice_keeps_unrelated_content PASSED
 tests/test_copy_controller.py::TestRsyncCopyController::test_create_dir_and_purge PASSED
 tests/test_copy_controller.py::TestRsyncCopyController::test_copy PASSED
 tests/test_copy_controller.py::TestRsyncCopyController::test_rsync_ignore_vanished_files PASSED
@@ -909,24 +1031,34 @@ tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy PASSED
 tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_tablespaces_in_datadir PASSED
 tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_with_included_files PASSED
 tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_with_included_files_nowarning PASSED
+tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_fails_on_empty_tablespace PASSED
+tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_succeeds_on_populated_tablespace PASSED
+tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_tablespace_filters[None-None-expected_include0-expected_exclude0] PASSED
+tests/test_executor.py::TestRsyncBackupExecutor::test_backup_copy_tablespace_filters[3-70000-expected_include1-expected_exclude1] PASSED
 tests/test_executor.py::TestRsyncBackupExecutor::test_validate_config_compression PASSED
 tests/test_executor.py::TestStrategy::test_exclusive_start_backup PASSED
 tests/test_executor.py::TestStrategy::test_start_backup_for_old_pg PASSED
 tests/test_executor.py::TestStrategy::test_concurrent_start_backup PASSED
 tests/test_executor.py::TestStrategy::test_exclusive_stop_backup PASSED
+tests/test_executor.py::TestStrategy::test_backup_info_from_stop_location_uses_stop_info_timeline PASSED
+tests/test_executor.py::TestStrategy::test_backup_info_from_stop_location_fetches_current_timeline PASSED
 tests/test_executor.py::TestStrategy::test_stop_backup_for_old_pg PASSED
 tests/test_executor.py::TestStrategy::test_concurrent_stop_backup PASSED
 tests/test_executor.py::TestStrategy::test_exclusive_check[140000-] PASSED
 tests/test_executor.py::TestStrategy::test_exclusive_check[150000-exclusive backups not supported on PostgreSQL 15] PASSED
 tests/test_executor.py::TestStrategy::test__pg_get_metadata[160000-None] PASSED
 tests/test_executor.py::TestStrategy::test__pg_get_metadata[170000-on] PASSED
+tests/test_executor.py::TestStrategy::test__pg_get_metadata_whpg PASSED
+tests/test_executor.py::TestStrategy::test__pg_get_metadata_invalid_whpg_settings PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_postgres_backup_executor_init PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_backup PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_check PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_fetch_remote_status PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy PASSED
-tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_with_warehousepg_dbid PASSED
-tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_without_warehousepg_dbid PASSED
+tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_warehousepg_dbid[None-None] PASSED
+tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_warehousepg_dbid[None-3] PASSED
+tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_warehousepg_dbid[42-3] PASSED
+tests/test_executor.py::TestPostgresBackupExecutor::test_backup_copy_warehousepg_dbid[42-None] PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_postgres_start_backup PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_backup_compression_gzip PASSED
 tests/test_executor.py::TestPostgresBackupExecutor::test_no_backup_compression PASSED
@@ -948,7 +1080,8 @@ tests/test_executor.py::TestCloudPostgresBackupExecutor::test_init_upload_contro
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_read_backup_label PASSED
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_save_backup_manifest PASSED
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_upload_backup_info PASSED
-tests/test_executor.py::TestCloudPostgresBackupExecutor::test_run_pg_basebackup PASSED
+tests/test_executor.py::TestCloudPostgresBackupExecutor::test_run_pg_basebackup[None] PASSED
+tests/test_executor.py::TestCloudPostgresBackupExecutor::test_run_pg_basebackup[3] PASSED
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_run_pg_basebackup_fails PASSED
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_get_tablespace_mapping PASSED
 tests/test_executor.py::TestCloudPostgresBackupExecutor::test_get_parent_backup_manifest_path_with_parent PASSED
@@ -1003,6 +1136,7 @@ tests/test_executor.py::TestSnapshotBackupExecutor::test_check_success PASSED
 tests/test_executor.py::TestSnapshotBackupExecutor::test_check_failure[snapshot instance exists-False-missing_disks0-unmounted_disks0-cannot find compute instance {snapshot_instance}] PASSED
 tests/test_executor.py::TestSnapshotBackupExecutor::test_check_failure[snapshot disks attached to instance-True-missing_disks1-unmounted_disks1-cannot find snapshot disks attached to instance {snapshot_instance}: disk1, disk2] PASSED
 tests/test_executor.py::TestSnapshotBackupExecutor::test_check_failure[snapshot disks mounted on instance-True-missing_disks2-unmounted_disks2-cannot find snapshot disks mounted on instance {snapshot_instance}: disk1, disk2] PASSED
+tests/test_executor.py::TestSnapshotBackupExecutor::test_backup_wraps_with_keepalive PASSED
 tests/test_executor.py::TestBackupExecutor::test__purge_unused_wal_files_begin_wal_skip PASSED
 tests/test_executor.py::TestBackupExecutor::test__purge_unused_wal_files_worm_mode_skip PASSED
 tests/test_executor.py::TestBackupExecutor::test__purge_unused_wal_files PASSED
@@ -1017,6 +1151,8 @@ tests/test_fs.py::TestUnixLocalCommand::test_check_directory_exists PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_get_file_mode PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_get_path_device_number PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_check_write_permission PASSED
+tests/test_fs.py::TestUnixLocalCommand::test_check_write_permission_concurrent PASSED
+tests/test_fs.py::TestUnixLocalCommand::test_check_write_permission_read_only_dir PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_create_symbolic_link PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_get_file_content PASSED
 tests/test_fs.py::TestUnixLocalCommand::test_ping PASSED
@@ -1077,6 +1213,7 @@ tests/test_lockfile.py::TestLockFileBehavior::test_wait PASSED
 tests/test_lockfile.py::TestLockFileBehavior::test_acquire PASSED
 tests/test_lockfile.py::TestLockFileBehavior::test_release PASSED
 tests/test_lockfile.py::TestLockFileBehavior::test_owner_pid PASSED
+tests/test_lockfile.py::TestLockFileBehavior::test_owner_pid_lock_file_deleted_during_race PASSED
 tests/test_lockfile.py::TestLockFile::test_init_with_minimal_params PASSED
 tests/test_lockfile.py::TestLockFile::test_init_with_raise PASSED
 tests/test_lockfile.py::TestLockFile::test_init_with_wait PASSED
@@ -1111,12 +1248,20 @@ tests/test_postgres.py::TestPostgres::test_is_minimal_postgres_version[90600-Tru
 tests/test_postgres.py::TestPostgres::test_is_minimal_postgres_version[100000-True] PASSED
 tests/test_postgres.py::TestPostgres::test_is_minimal_postgres_version[90500-False] PASSED
 tests/test_postgres.py::TestPostgres::test_get_setting PASSED
+tests/test_postgres.py::TestPostgres::test_get_available_settings PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg[available0-False] PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg[available1-True] PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg_partial_settings[available0] PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg_partial_settings[available1] PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg_connection_error[error0] PASSED
+tests/test_postgres.py::TestPostgres::test_is_whpg_connection_error[error1] PASSED
 tests/test_postgres.py::TestPostgres::test_get_systemid PASSED
 tests/test_postgres.py::TestPostgres::test_get_tablespaces PASSED
 tests/test_postgres.py::TestPostgres::test_get_archiver_stats PASSED
 tests/test_postgres.py::TestPostgres::test_get_configuration_files PASSED
 tests/test_postgres.py::TestPostgres::test_is_in_recovery PASSED
 tests/test_postgres.py::TestPostgres::test_current_xlog_info PASSED
+tests/test_postgres.py::TestPostgres::test_current_timeline PASSED
 tests/test_postgres.py::TestPostgres::test_current_xlog_info_is_at_segment_boundary[170000-000000010000000200000019] PASSED
 tests/test_postgres.py::TestPostgres::test_current_xlog_info_is_at_segment_boundary[160000-000000010000000200000018] PASSED
 tests/test_postgres.py::TestPostgres::test_current_xlog_file_name PASSED
@@ -1174,6 +1319,12 @@ tests/test_postgres.py::TestPostgresKeepAlive::test_thread_is_always_terminated 
 tests/test_postgres_plumbing.py::TestFunctionNameMap::test_null_server_version PASSED
 tests/test_postgres_plumbing.py::TestFunctionNameMap::test_postgresql_10 PASSED
 tests/test_postgres_plumbing.py::TestFunctionNameMap::test_postgresql_9 PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_postgres[9.6] PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_postgres[12] PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_postgres[17] PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_whpg[1-6] PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_whpg[2-7] PASSED
+tests/test_postgres_plumbing.py::TestGetTablespaceFilters::test_whpg[15-7] PASSED
 tests/test_process.py::TestProcessInfo::test_init PASSED
 tests/test_process.py::TestProcessManager::test_init PASSED
 tests/test_process.py::TestProcessManager::test_list PASSED
@@ -1228,6 +1379,7 @@ tests/test_recovery_executor.py::TestRecoveryExecutor::test_no_custom_restore_co
 tests/test_recovery_executor.py::TestRemoteConfigRecoveryExecutor::test_conf_files_exist PASSED
 tests/test_recovery_executor.py::TestRemoteConfigRecoveryExecutor::test_copy_conf_files_to_tempdir PASSED
 tests/test_recovery_executor.py::TestSnapshotRecoveryExecutor::test_recover_success PASSED
+tests/test_recovery_executor.py::TestSnapshotRecoveryExecutor::test_recover_copy_partial_forwarded PASSED
 tests/test_recovery_executor.py::TestSnapshotRecoveryExecutor::test_recover_failure[attached_volumes0-None-None-True] PASSED
 tests/test_recovery_executor.py::TestSnapshotRecoveryExecutor::test_recover_failure[attached_volumes1-resolved_mount_info1-None-True] PASSED
 tests/test_recovery_executor.py::TestSnapshotRecoveryExecutor::test_recover_failure[attached_volumes2-resolved_mount_info2-False-True] PASSED
@@ -1263,6 +1415,8 @@ tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces[Tr
 tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces[True-None-tbspc_destinations1] PASSED
 tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces[False-tablespace_mapping2-tbspc_destinations2] PASSED
 tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces[False-None-tbspc_destinations3] PASSED
+tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces_whpg[None-tbspc_locations0] PASSED
+tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces_whpg[tablespace_mapping1-tbspc_locations1] PASSED
 tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces_fails PASSED
 tests/test_recovery_executor.py::TestRecoveryOperation::test_link_tablespaces_returns_with_no_tablespaces PASSED
 tests/test_recovery_executor.py::TestRecoveryOperation::test_staging_path_property PASSED
@@ -1433,7 +1587,7 @@ tests/test_server.py::TestServer::test_get_required_xlog_files_partial_not_inclu
 tests/test_server.py::TestServer::test_get_required_xlog_files_partial_not_included_for_wrong_timeline PASSED
 tests/test_server.py::TestServer::test_get_required_xlog_files_skips_archive_partial_by_default PASSED
 tests/test_server.py::TestServer::test_get_required_xlog_files_includes_archive_partial_when_requested PASSED
-tests/test_server.py::TestServer::test_get_required_xlog_files_timeline_is_latest_if_doing_pitr_and_postgres_at_least_12 PASSED
+tests/test_server.py::TestServer::test_get_required_xlog_files_timeline_is_latest_if_postgres_at_least_12 PASSED
 tests/test_server.py::TestServer::test_get_required_xlog_files_timeline_is_current_if_postgres_less_than_12 PASSED
 tests/test_server.py::TestServer::test_get_wal_until_next_backup[wal_info_files0-expected_indices0] PASSED
 tests/test_server.py::TestServer::test_get_wal_until_next_backup[wal_info_files1-expected_indices1] PASSED
@@ -1469,12 +1623,15 @@ tests/test_server.py::TestServer::test_delete_running_backup PASSED
 tests/test_server.py::TestServer::test_delete_backup_with_children PASSED
 tests/test_server.py::TestServer::test_archive_wal_lock_acquisition PASSED
 tests/test_server.py::TestServer::test_cron_lock_acquisition PASSED
+tests/test_server.py::TestServer::test_cron_stops_receive_wal_when_inactive PASSED
 tests/test_server.py::TestServer::test_kill PASSED
 tests/test_server.py::TestServer::test_check_archiver_errors PASSED
 tests/test_server.py::TestServer::test_switch_wal PASSED
 tests/test_server.py::TestServer::test_check_archive PASSED
 tests/test_server.py::TestServer::test_incoming_thresholds[incoming-archiver] PASSED
 tests/test_server.py::TestServer::test_incoming_thresholds[streaming-streaming_archiver] PASSED
+tests/test_server.py::TestServer::test_check_wal_queue_ignores_partial[incoming-archiver] PASSED
+tests/test_server.py::TestServer::test_check_wal_queue_ignores_partial[streaming-streaming_archiver] PASSED
 tests/test_server.py::TestServer::test_replication_status PASSED
 tests/test_server.py::TestServer::test_timeline_has_children PASSED
 tests/test_server.py::TestServer::test_xlogdb_directory_no_cloud_storage PASSED
@@ -1491,6 +1648,11 @@ tests/test_server.py::TestServer::test_receive_wal_checks[remote_status3-Check '
 tests/test_server.py::TestServer::test_receive_wal_checks[remote_status4-Check 'wal_level (WAL streaming)' failed for server 'main'] PASSED
 tests/test_server.py::TestServer::test_receive_wal_checks[remote_status5-Check 'systemid coherence (WAL streaming)' failed for server 'main'] PASSED
 tests/test_server.py::TestServer::test_receive_wal_checks[remote_status6-Check 'systemid coherence (WAL streaming)' failed for server 'main'] PASSED
+tests/test_server.py::TestServer::test_check_backup_return_value[None-DONE-True-True-True] PASSED
+tests/test_server.py::TestServer::test_check_backup_return_value[None-STARTED-False-True-False] PASSED
+tests/test_server.py::TestServer::test_check_backup_return_value[lock_error2-DONE-True-False-False] PASSED
+tests/test_server.py::TestServer::test_check_backup_return_value[lock_error3-DONE-True-False-False] PASSED
+tests/test_server.py::TestServer::test_check_backup_return_value[None-FAILED-True-False-False] PASSED
 tests/test_server.py::TestServer::test_check_backup PASSED
 tests/test_server.py::TestServer::test_wait_for_wal PASSED
 tests/test_server.py::TestServer::test_get_wal_sendfile_decompress_fail PASSED
@@ -1559,6 +1721,12 @@ tests/test_server.py::TestServer::test_get_errors_dst[duplicate] PASSED
 tests/test_server.py::TestServer::test_get_errors_dst[unknown] PASSED
 tests/test_server.py::TestServer::test_move_wal_file_to_errors_directory[duplicate] PASSED
 tests/test_server.py::TestServer::test_move_wal_file_to_errors_directory[unknown] PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_complete_sequence PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_missing_wals_returned_in_order PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_empty_archive PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_no_backup_raises PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_single_segment_present_and_absent PASSED
+tests/test_server.py::TestServer::test_check_archived_wal_range_uses_segment_size_from_latest_backup PASSED
 tests/test_server.py::TestCheckStrategy::test_check_output_strategy PASSED
 tests/test_server.py::TestCheckStrategy::test_check_output_strategy_log PASSED
 tests/test_server.py::TestCheckStrategy::test_check_strategy PASSED
@@ -1606,6 +1774,12 @@ tests/test_sync.py::TestSync::test_sync_backup_no_tablespaces PASSED
 tests/test_sync.py::TestSync::test_sync_wals PASSED
 tests/test_sync.py::TestSync::test_passive_node_cron PASSED
 tests/test_sync.py::TestSync::test_passive_node_forward_config_path PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_not_passive_node PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_non_incremental_backup PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_successful_sync PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_parent_not_synced_locally PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_parent_missing_on_remote PASSED
+tests/test_sync.py::TestSync::test_sync_parent_backup_info_io_error_on_save PASSED
 tests/test_utils.py::TestLooseVersion::test_equality[9.5.3-9.5.3] PASSED
 tests/test_utils.py::TestLooseVersion::test_equality[10-10] PASSED
 tests/test_utils.py::TestLooseVersion::test_equality[1.2.3.4.5-1.2.3.4.5] PASSED
@@ -1876,7 +2050,15 @@ tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_save[False] PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_save[True] PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_save_duplicate PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_delete PASSED
-tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_exists PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_exists[True] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_exists[False] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_configured_compression PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[None-stored_keys0-000000010000000000000001.gz] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[gzip-stored_keys1-000000010000000000000001.zst] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[gzip-stored_keys2-000000010000000000000001] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[None-stored_keys3-000000010000000000000001.bz2] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[None-stored_keys4-None] PASSED
+tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_find_wal_key_other_compression[None-stored_keys5-None] PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_get_full_path PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_save_with_compression[gzip-.gz] PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_save_with_compression[bzip2-.bz2] PASSED
@@ -1893,27 +2075,52 @@ tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_delete_with_compre
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_delete_without_compression PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_check_duplicate_with_compression[False-DuplicateWalFile] PASSED
 tests/test_wal_archiver.py::TestCloudWalStorageStrategy::test_check_duplicate_with_compression[True-MatchingDuplicateWalFile] PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_is_already_archived_returns_true_when_wal_le_cached PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_is_already_archived_returns_false_when_wal_gt_cached PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_is_already_archived_returns_false_when_cache_missing PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_is_already_archived_returns_false_for_non_wal_file PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_get_wals_to_prefetch_returns_next_in_sequence PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_get_wals_to_prefetch_stops_at_first_gap PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_get_wals_to_prefetch_skips_recycled_wal_file PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_get_wals_to_prefetch_returns_empty_for_non_wal_requested_path PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_get_wals_to_prefetch_returns_empty_when_archive_status_missing PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_no_prefetch_archives_only_requested_wal PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_spawns_workers_for_all_prefetch_wals PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_prefetch_capped_by_available_wals PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_skips_already_archived_wal PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_spawns_no_workers_on_main_wal_failure PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_prefetch_build_wal_info_failure_is_non_fatal PASSED
+tests/test_wal_archiver.py::TestWalPrefetchWorker::test_uses_fork_start_method PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_already_archived_returns_true_when_wal_is_cached PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_already_archived_returns_false_when_wal_is_not_cached PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_already_archived_returns_false_when_cache_missing PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_update_metadata_updates_cache_with_last_successful_wal PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_update_metadata_does_not_cache_history_or_backup_file[/pg_wal/00000003.history] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_update_metadata_does_not_cache_history_or_backup_file[000000010000000000000004.00000001.backup] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_get_wals_to_prefetch_returns_next_in_sequence PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_get_wals_to_prefetch_stops_at_first_gap PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_get_wals_to_prefetch_returns_empty_for_non_wal_requested_path PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_calls_archive_single_wal PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_skips_already_archived_wal PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_does_not_check_cache_when_not_parallel PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_spawns_no_workers_on_main_wal_failure PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_skips_update_metadata_without_prefetch_workers PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_calls_update_metadata_with_prefetch_workers PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_propagates_wal_info_changes_made_in_prefetch_workers PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_prefetch_worker_sends_wal_info_on_success PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_prefetch_worker_exits_without_sending_on_failure PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_read_wal_info[0-info-info-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_read_wal_info[0-None-None-True] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_read_wal_info[1-info-None-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_success[0-info-True] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_success[0-None-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_success[1-info-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_success[1-None-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_wal_prefetch_worker_success[None-None-False] PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_ensure_cache_dir_creates_directory_with_restrictive_mode PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_ensure_cache_dir_swallows_oserror PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_cache_dir_secure_true_for_owned_private_directory PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_cache_dir_secure_false_when_lstat_fails PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_cache_dir_secure_false_for_symlinked_directory PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_cache_dir_secure_false_when_not_owned_by_current_user PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_is_cache_dir_secure_false_when_group_or_other_writable PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_disables_parallel_when_cache_dir_insecure PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_keeps_parallel_when_cache_dir_secure PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_archive_does_not_check_cache_dir_security_when_not_parallel PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_write_last_wal_archived_writes_atomically PASSED
+tests/test_wal_archiver.py::TestParallelWalArchiver::test_write_last_wal_archived_logs_warning_on_io_error PASSED
 tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_single_wal_handles_matching_duplicate PASSED
 tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_single_wal_copies_conflicting_duplicate_to_errors PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_update_metadata_stops_writing_at_first_worker_failure PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_update_metadata_does_not_cache_history_file PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_write_cloud_wal_last_archived_writes_atomically PASSED
-tests/test_wal_archiver.py::TestCloudWalArchiver::test_write_cloud_wal_last_archived_logs_warning_on_io_error PASSED
+tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_single_wal_returns_info_of_uploaded_object[None-16777216] PASSED
+tests/test_wal_archiver.py::TestCloudWalArchiver::test_archive_single_wal_returns_info_of_uploaded_object[gzip-1234] PASSED
+tests/test_wal_archiver.py::TestCloudWalArchiver::test_post_archive_exec_writes_uploaded_object_info_to_xlogdb PASSED
+tests/test_wal_archiver.py::TestCloudWalArchiver::test_post_archive_exec_stops_writing_at_first_worker_failure PASSED
+tests/test_wal_archiver.py::TestCloudWalArchiver::test_post_archive_exec_writes_history_file_to_xlogdb PASSED
 tests/test_xlog.py::Test::test_encode_segment_name PASSED
 tests/test_xlog.py::Test::test_decode_segment_name PASSED
 tests/test_xlog.py::Test::test_decode_hash_dir PASSED
@@ -1994,11 +2201,18 @@ tests/test_xlog.py::TestCheckArchiveUsable::test_fails_if_existing_wals_malforme
 tests/test_xlog.py::TestCheckArchiveUsable::test_fails_if_existing_wals_malformed[wals3] PASSED
 
 =============================== warnings summary ===============================
-tests/test_lockfile.py:240
-  $(@D)/tests/test_lockfile.py:240: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+tests/test_lockfile.py:263
+  $(@D)/tests/test_lockfile.py:263: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
     @pytest.mark.timeout(1)
 
+tests/test_barman_wal_archive.py::TestChecksumTarFile::test_tar[sha256-SHA256SUMS]
+tests/test_barman_wal_archive.py::TestChecksumTarFile::test_tar[md5-MD5SUMS]
+  $(@D)/tests/test_barman_wal_archive.py:815: DeprecationWarning: 'maxsplit' is passed as positional argument
+    checksum, name = re.split(r" [* ]", line.rstrip(), 1)
+
+tests/test_server.py: 18 warnings
+  $(PROTO_DIR)$(PYTHON_DIR)/vendor-packages/barman/server.py:3306: DeprecationWarning: 'maxsplit' is passed as positional argument
+    checksum, path = re.split(r" [* ]", line, 1)
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======== 1965 passed, 22 skipped, 10 deselected, 1 warning ========
-  py$(PYV): OK
-  congratulations :)
+======== 2172 passed, 22 skipped, 16 deselected, 21 warnings ========
