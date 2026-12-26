@@ -1,0 +1,25 @@
+--- gnuplot-6.0.6/docs/doc2texi.el.orig
++++ gnuplot-6.0.6/docs/doc2texi.el
+@@ -122,6 +122,22 @@
+ 
+ ;;; You should not need to touch anything below here ;;;;;;;;;;;;;;;;;;;;;
+ 
++;;; Newer Emacs versions ship many libraries in subdirectories of the
++;;; lisp directory (cl in lisp/obsolete, cl-lib and macroexp in
++;;; lisp/emacs-lisp, texinfo in lisp/textmodes, ...).  When Emacs is
++;;; invoked with -q (as the build rule does), those subdirectories are
++;;; not part of the default load-path, so the libraries cannot be
++;;; found.  Add the standard subdirectories of every load-path
++;;; directory that has them; this is a no-op where they are missing.
++(dolist (subdir '("calc" "calendar" "cedet" "emacs-lisp" "emulation"
++                  "erc" "eshell" "gnus" "image" "international" "language"
++                  "leim" "mail" "mh-e" "net" "nxml" "obsolete" "org" "play"
++                  "progmodes" "term" "textmodes" "url" "use-package" "vc"))
++  (dolist (dir (copy-sequence load-path))
++    (let ((path (expand-file-name subdir dir)))
++      (when (file-directory-p path)
++        (add-to-list 'load-path path)))))
++
+ (require 'cl)
+ (eval-and-compile			; need split-string to do xrefs
+   (if (fboundp 'split-string)
