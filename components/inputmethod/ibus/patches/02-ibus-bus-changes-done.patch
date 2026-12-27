@@ -1,0 +1,14 @@
+On illumos GLib falls back to the poll file monitor, which emits
+G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT instead of G_FILE_MONITOR_EVENT_CHANGED
+when ibus-daemon recreates its socket.  Accept the done hint as well.
+
+--- ibus-1.5.35/src/tests/ibus-bus.c.orig
++++ ibus-1.5.35/src/tests/ibus-bus.c
+@@ -819,6 +819,7 @@
+                     ExitAsyncData      *data)
+ {
+     switch (event_type) {
++    case G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT:
+     case G_FILE_MONITOR_EVENT_CHANGED:
+         g_debug ("IBus socket file is changed");
+         call_next_async_function ();
