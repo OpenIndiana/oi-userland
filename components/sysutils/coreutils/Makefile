@@ -34,17 +34,18 @@ USE_COMMON_TEST_MASTER= no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         coreutils
-COMPONENT_VERSION=      9.12
+COMPONENT_VERSION=      9.13
 COMPONENT_SUMMARY=		GNU Core Utilities are the basic file, shell and text manipulation utilities
 COMPONENT_PROJECT_URL=	https://www.gnu.org/software/coreutils/
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210
+COMPONENT_ARCHIVE_HASH= sha256:10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9
 COMPONENT_ARCHIVE_URL=  https://ftp.gnu.org/gnu/coreutils/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         file/gnu-coreutils
 COMPONENT_CLASSIFICATION=Applications/System Utilities
 COMPONENT_LICENSE=	GPL-3.0-only
 COMPONENT_LICENSE_FILE=	COPYING
+COMPONENT_ANITYA_ID=      343
 
 include $(WS_MAKE_RULES)/common.mk
 
