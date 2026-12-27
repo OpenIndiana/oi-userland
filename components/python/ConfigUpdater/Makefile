@@ -11,29 +11,29 @@
 
 #
 # This file was automatically generated using the following command:
-#   $WS_TOOLS/python-integrate-project ConfigUpdater
+#   $WS_TOOLS/python-integrate-project -d python/ConfigUpdater configupdater
 #
 
 BUILD_STYLE = pyproject
 
 include ../../../make-rules/shared-macros.mk
 
-COMPONENT_NAME =		ConfigUpdater
-HUMAN_VERSION =			3.2
-COMPONENT_REVISION =		1
+COMPONENT_NAME =		configupdater
+HUMAN_VERSION =			4.2
 COMPONENT_SUMMARY =		Parser like ConfigParser but for updating configuration files
 COMPONENT_PROJECT_URL =		https://github.com/pyscaffold/configupdater
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:9fdac53831c1b062929bf398b649b87ca30e7f1a735f3fbf482072804106306b
+	sha256:b1ae72b09870365a00fc89068d233404ead65b9cf90b75ea2198408fe24b4a76
 COMPONENT_LICENSE =		MIT OR PSF-2.0
 COMPONENT_LICENSE_FILE =	LICENSE.txt
+
+# Python 3.9 is not supported by ConfigUpdater >= 4.0
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
 
 # Auto-generated dependencies
-REQUIRED_PACKAGES.python += library/python/setuptools
-REQUIRED_PACKAGES.python += library/python/setuptools-scm
-REQUIRED_PACKAGES.python += library/python/wheel
+REQUIRED_PACKAGES.python += library/python/hatch-vcs
+REQUIRED_PACKAGES.python += library/python/hatchling
 REQUIRED_PACKAGES.python += runtime/python
-TEST_REQUIRED_PACKAGES.python += library/python/certifi
 TEST_REQUIRED_PACKAGES.python += library/python/pytest
