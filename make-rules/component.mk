@@ -22,6 +22,9 @@
 # Copyright (c) 2010, 2016, Oracle and/or its affiliates. All rights reserved.
 #
 
+# Set BITS for all targets whose names start with print-.
+print-%:	BITS=$(PREFERRED_BITS)
+
 # A simple rule to print the value of any macro.  Ex:
 #    $ gmake print-REQUIRED_PACKAGES
 # Note that some macros are set on a per target basis, so what you see
