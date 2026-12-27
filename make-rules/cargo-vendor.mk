@@ -46,9 +46,12 @@ $(CARGO_TOML_DIR)/Cargo.toml: unpack
 $(SOURCE_DIR)/.cargo-fetched: $(CARGO_TOML_DIR)/Cargo.toml
 	$(ENV) CARGO_HOME=$(CARGO_ARCHIVES) \
 		$(CARGO) fetch --manifest-path $(CARGO_TOML_DIR)/Cargo.toml
-	# Some crates contains files with limited permissions and so we should
-	# make sure all fetched files are fully readable.
-	$(FIND) $(CARGO_ARCHIVES) ! -perm -=r -exec $(CHMOD) +r {} \;
+	# Some crates contain files or directories with restrictive permissions.
+	# Ensure all fetched entries are world-readable (and directories
+	# traversable), even if CARGO_ARCHIVES is a symlink or umask is strict.
+	$(FIND) -H $(CARGO_ARCHIVES) \
+		-type f ! -perm -a=r -exec $(CHMOD) a+r {} + \
+		-o -type d ! -perm -a=rx -exec $(CHMOD) a+rx {} +
 	$(TOUCH) $@
 
 # Vendor all dependencies locally
