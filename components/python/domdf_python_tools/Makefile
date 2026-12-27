@@ -19,13 +19,13 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		domdf_python_tools
-HUMAN_VERSION =			3.11.0
+HUMAN_VERSION =			3.11.1
 COMPONENT_SUMMARY =		Helpful functions for Python
 COMPONENT_PROJECT_URL =		https://github.com/domdfcoding/domdf_python_tools
 COMPONENT_ARCHIVE_URL =		\
 	https://github.com/domdfcoding/domdf_python_tools/archive/refs/tags/v$(HUMAN_VERSION).tar.gz
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:80e813cc2eba3424da17e544c1cc560aa878c95ce657ec6d4967b24341920c47
+	sha256:edc026e815b924897c299656f0976a2f4b6fd3e34538d400747f1f926f9cf442
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -61,7 +61,6 @@ TEST_REQUIRED_PACKAGES.python += library/python/consolekit
 TEST_REQUIRED_PACKAGES.python += library/python/faker
 TEST_REQUIRED_PACKAGES.python += library/python/flake8
 TEST_REQUIRED_PACKAGES.python += library/python/funcy
-TEST_REQUIRED_PACKAGES.python += library/python/importlib-metadata
 TEST_REQUIRED_PACKAGES.python += library/python/pytest
 TEST_REQUIRED_PACKAGES.python += library/python/pytest-randomly
 TEST_REQUIRED_PACKAGES.python += library/python/pytest-regressions
