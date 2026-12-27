@@ -19,17 +19,17 @@ USE_DEFAULT_TEST_TRANSFORMS = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=           hunspell
-COMPONENT_VERSION=        1.7.2
-COMPONENT_REVISION=       4
+COMPONENT_VERSION=        1.7.6
 COMPONENT_SUMMARY=        Hunspell is a free spell checker and morphological analyzer library and command-line tool
 COMPONENT_PROJECT_URL=    https://hunspell.github.io/
 COMPONENT_SRC=            $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=        $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=   sha256:69fa312d3586c988789266eaf7ffc9861d9f6396c31fc930a014d551b59bbd6e
-COMPONENT_ARCHIVE_URL=    https://github.com/hunspell/hunspell/archive/v$(COMPONENT_VERSION).tar.gz
+COMPONENT_ARCHIVE_HASH=   sha256:9c650ace31d4d8cc1da925a9507c3de1d50f1a54857af2f72429f517d5d53467
+COMPONENT_ARCHIVE_URL=    https://github.com/hunspell/hunspell/releases/download/v$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=           text/hunspell
 COMPONENT_CLASSIFICATION= System/Text Tools
 COMPONENT_LICENSE=        GPLv3, LGPLv3, MPLv1.1
+COMPONENT_ANITYA_ID=      1343
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -42,7 +42,7 @@ CFLAGS += $(CPP_XPG6MODE)
 COMPONENT_PREP_ACTION = ( cd $(@D) && PATH="$(PATH)" autoreconf -vif )
 
 # Missing files in build dir without this.
-COMPONENT_PRE_CONFIGURE_ACTION = ( $(CLONEY) $(SOURCE_DIR) $(@D) )
+CLONEY_MODE= symlink
 
 CONFIGURE_SCRIPT = $(@D)/configure
 
