@@ -18,6 +18,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		premake5
 COMPONENT_VERSION=	5.0.0
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	Premake - build script generator
 COMPONENT_DESCRIPTION=	Premake reads a project description written in Lua and generates project files for make, ninja, Xcode, Visual Studio and others.
 COMPONENT_PROJECT_URL=	https://premake.github.io/
@@ -32,6 +33,12 @@ COMPONENT_CLASSIFICATION=	Development/Distribution Tools
 COMPONENT_LICENSE=	BSD-3-Clause AND MIT
 
 include $(WS_MAKE_RULES)/common.mk
+
+# premake takes its version from "git describe --tag --exact-match" and
+# falls back to git-tags.txt from the archive.  Keep git from finding the
+# oi-userland checkout around the build directory: when that sits on a tag
+# (as on the build server), premake reports the tag as its own version.
+COMPONENT_BUILD_ENV +=		GIT_CEILING_DIRECTORIES="$(BUILD_DIR)"
 
 # Bootstrap.mak builds a minimal premake first, which then generates the
 # makefiles for the real one. curl and zlib/libzip come from the system.
