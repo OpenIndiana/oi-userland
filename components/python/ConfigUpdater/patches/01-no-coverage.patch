@@ -1,18 +1,21 @@
 We do not need to check coverage for this project.
 
---- ConfigUpdater-3.2/setup.cfg.orig
-+++ ConfigUpdater-3.2/setup.cfg
-@@ -52,13 +52,11 @@
- 	sphinx  # required for system tests
- 	flake8  # required for system tests
- 	pytest
--	pytest-cov
- 	pytest-xdist
- 	pytest-randomly
+--- configupdater-4.2/pyproject.toml.orig
++++ configupdater-4.2/pyproject.toml
+@@ -42,7 +42,6 @@
+ [dependency-groups]
+ test = [
+     "pytest>=9",
+-    "pytest-cov>=7",
+     "pytest-randomly",
+     # Opt in to distributed tests with, e.g., `-n auto`
+     "pytest-xdist",
+@@ -158,7 +157,7 @@
+ description = "Invoke pytest to run automated tests"
+ dependency_groups = ["test"]
+ commands = [[
+-    "pytest", "--cov", "--cov-report", "term-missing",
++    "pytest",
+     { replace = "posargs", extend = true },
+ ]]
  
- [tool:pytest]
- addopts = 
--	--cov configupdater --cov-report term-missing
- 	--verbose
- norecursedirs = 
- 	dist

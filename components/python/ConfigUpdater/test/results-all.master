@@ -3,16 +3,47 @@ py$(PYV): commands[0]> python -m pytest
 platform sunos5 -- Python $(PYTHON_VERSION).X -- $(@D)/.tox/py$(PYV)/bin/python
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
-configfile: setup.cfg
+configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 92 items
+collecting ... collected 339 items
 
 tests/test_configupdater.py::test_read_write_no_changes PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[-False] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[-True] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[[one]\nkey = 1\n-False] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[[one]\nkey = 1\n-True] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[[one]\nkey = 1\n[two]\nkey = 2\n[three]\nkey = 3\n-False] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[[one]\nkey = 1\n[two]\nkey = 2\n[three]\nkey = 3\n-True] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[# preamble\n\n[one]\nkey = 1\n\n[two]\nkey = 2\n-False] PASSED
+tests/test_configupdater.py::test_clear_detaches_all_document_blocks[# preamble\n\n[one]\nkey = 1\n\n[two]\nkey = 2\n-True] PASSED
+tests/test_configupdater.py::test_removed_section_is_detached[del] PASSED
+tests/test_configupdater.py::test_removed_section_is_detached[pop] PASSED
+tests/test_configupdater.py::test_removed_section_is_detached[remove_section] PASSED
 tests/test_configupdater.py::test_read_file_like PASSED
 tests/test_configupdater.py::test_update_no_changes PASSED
 tests/test_configupdater.py::test_updater_to_dict PASSED
 tests/test_configupdater.py::test_update_no_cfg PASSED
 tests/test_configupdater.py::test_update_file_issue_68 PASSED
+tests/test_configupdater.py::test_quoted_values_issue_132 PASSED
+tests/test_configupdater.py::test_update_file_keeps_encoding_of_read[latin-1] PASSED
+tests/test_configupdater.py::test_update_file_keeps_encoding_of_read[utf-16] PASSED
+tests/test_configupdater.py::test_update_file_keeps_encoding_of_read_file[latin-1] PASSED
+tests/test_configupdater.py::test_update_file_keeps_encoding_of_read_file[utf-16] PASSED
+tests/test_configupdater.py::test_update_file_after_read_string_keeps_file_and_encoding PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read-ascii] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read-latin-1] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read_file-ascii] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read_file-latin-1] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[True-read-ascii] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[True-read-latin-1] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[True-read_file-ascii] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[True-read_file-latin-1] PASSED
+tests/test_configupdater.py::test_update_file_preserves_original_when_custom_write_fails PASSED
+tests/test_configupdater.py::test_update_file_preserves_encoding_and_bom[utf-8] PASSED
+tests/test_configupdater.py::test_update_file_preserves_encoding_and_bom[utf-8-sig] PASSED
+tests/test_configupdater.py::test_update_file_preserves_encoding_and_bom[utf-16] PASSED
+tests/test_configupdater.py::test_update_file_preserves_encoding_and_bom[utf-32] PASSED
+tests/test_configupdater.py::test_encoding_warning_points_to_caller PASSED
 tests/test_configupdater.py::test_str PASSED
 tests/test_configupdater.py::test_has_section PASSED
 tests/test_configupdater.py::test_contains_section PASSED
@@ -29,6 +60,7 @@ tests/test_configupdater.py::test_len_option PASSED
 tests/test_configupdater.py::test_iter_option PASSED
 tests/test_configupdater.py::test_get_options PASSED
 tests/test_configupdater.py::test_items PASSED
+tests/test_configupdater.py::test_items_of_missing_section PASSED
 tests/test_configupdater.py::test_get_method PASSED
 tests/test_configupdater.py::test_get_option PASSED
 tests/test_configupdater.py::test_value_change PASSED
@@ -42,9 +74,45 @@ tests/test_configupdater.py::test_validate_format PASSED
 tests/test_configupdater.py::test_validate_format_propagates_kwargs PASSED
 tests/test_configupdater.py::test_add_before_after_comment PASSED
 tests/test_configupdater.py::test_add_before_after_option PASSED
+tests/test_configupdater.py::test_add_option_with_delimiter_and_spaces PASSED
 tests/test_configupdater.py::test_add_before_after_space PASSED
 tests/test_configupdater.py::test_add_before_after_section PASSED
 tests/test_configupdater.py::test_add_section PASSED
+tests/test_configupdater.py::test_add_section_no_trailing_newline PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n--\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n--\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}key : value-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}key : value-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}# tail-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}# tail-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}key = one{nl}  two-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[option-new_key = v\n-{nl}key = one{nl}  two-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n--\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n--\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}key : value-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}key : value-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}# tail-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}# tail-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}key = one{nl}  two-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[comment-# note\n-{nl}key = one{nl}  two-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n--\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n--\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}key : value-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}key : value-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}# tail-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}# tail-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}key = one{nl}  two-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[space-\n-{nl}key = one{nl}  two-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n--\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n--\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}key : value-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}key : value-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}# tail-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}# tail-\r\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}key = one{nl}  two-\n] PASSED
+tests/test_configupdater.py::test_builder_no_trailing_newline[section-[t]\n-{nl}key = one{nl}  two-\r\n] PASSED
+tests/test_configupdater.py::test_builder_insert_at_start_no_trailing_newline PASSED
+tests/test_configupdater.py::test_builder_insert_past_end_no_trailing_newline PASSED
 tests/test_configupdater.py::test_set_item_section PASSED
 tests/test_configupdater.py::test_no_space_around_delim PASSED
 tests/test_configupdater.py::test_constructor PASSED
@@ -52,9 +120,13 @@ tests/test_configupdater.py::test_inline_comments PASSED
 tests/test_configupdater.py::test_duplicate_section_error PASSED
 tests/test_configupdater.py::test_missing_section_error PASSED
 tests/test_configupdater.py::test_duplicate_option_error PASSED
+tests/test_configupdater.py::test_duplicate_option_error_after_optionxform[default] PASSED
+tests/test_configupdater.py::test_duplicate_option_error_after_optionxform[custom] PASSED
 tests/test_configupdater.py::test_no_value PASSED
 tests/test_configupdater.py::test_eq PASSED
 tests/test_configupdater.py::test_rename_option_key PASSED
+tests/test_configupdater.py::test_rename_multiline_option_key_issue_195 PASSED
+tests/test_configupdater.py::test_rename_option_key_keeps_delimiter_spacing_issue_195 PASSED
 tests/test_configupdater.py::test_set_optionxform PASSED
 tests/test_configupdater.py::test_insert_at PASSED
 tests/test_configupdater.py::test_read_file_with_string PASSED
@@ -77,6 +149,7 @@ tests/test_configupdater.py::test_section_comment PASSED
 tests/test_configupdater.py::test_setitem_detached_option PASSED
 tests/test_configupdater.py::test_comments_in_multiline_values PASSED
 tests/test_configupdater.py::test_modify_multiline_value PASSED
+tests/test_configupdater.py::test_new_option_rejects_multi_line_value PASSED
 tests/test_configupdater.py::test_append_to_multi_line_value PASSED
 tests/test_configupdater.py::test_append_to_comma_separated_value PASSED
 tests/test_configupdater.py::test_append_to_no_multi_line_value PASSED
@@ -87,19 +160,193 @@ tests/test_configupdater.py::test_section_without_end_of_line PASSED
 tests/test_configupdater.py::test_set_values_for_existing_multiline_value PASSED
 tests/test_configupdater.py::test_parsing_of_brackets_in_section_names PASSED
 tests/test_configupdater.py::test_parsing_of_brackets_in_section_names_comments PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[navigate-space-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[navigate-space-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[navigate-comment-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[navigate-comment-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[detach-space-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[detach-space-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[detach-comment-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[detach-comment-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[before-space-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[before-space-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[before-comment-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[before-comment-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[after-space-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[after-space-section] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[after-comment-document] PASSED
+tests/test_configupdater.py::test_edit_equal_blocks_by_identity[after-comment-section] PASSED
+tests/test_configupdater.py::test_container_idx_errors_for_missing_blocks[Space] PASSED
+tests/test_configupdater.py::test_container_idx_errors_for_missing_blocks[Comment] PASSED
+tests/test_configupdater.py::test_error_messages_without_docstrings[NotAttachedError] PASSED
+tests/test_configupdater.py::test_error_messages_without_docstrings[AlreadyAttachedError] PASSED
+tests/test_configupdater.py::test_error_messages_without_docstrings[AssignMultilineValueError] PASSED
+tests/test_configupdater.py::test_none_value_disallowed_message_without_docstrings PASSED
+tests/test_configupdater.py::test_replacing_with_attached_section_keeps_existing_section PASSED
+tests/test_configupdater.py::test_replacing_section_with_itself_keeps_parent PASSED
+tests/test_configupdater.py::test_replacing_section_with_differently_named_section[same-document] PASSED
+tests/test_configupdater.py::test_replacing_section_with_differently_named_section[deepcopy] PASSED
+tests/test_configupdater.py::test_replacing_section_with_differently_named_section[detached-existing-name] PASSED
+tests/test_configupdater.py::test_replacing_section_with_differently_named_section[detached-new-name] PASSED
+tests/test_configupdater.py::test_replacing_section_with_copy_of_another_section_like_configparser PASSED
 tests/test_option.py::test_deepcopy PASSED
 tests/test_option.py::test_str_for_none_value PASSED
 tests/test_option.py::test_str_for_set_values PASSED
+tests/test_option.py::test_as_list_and_append_after_setting_valueless_option[True-\n] PASSED
+tests/test_option.py::test_as_list_and_append_after_setting_valueless_option[True-, ] PASSED
+tests/test_option.py::test_as_list_and_append_after_setting_valueless_option[False-\n] PASSED
+tests/test_option.py::test_as_list_and_append_after_setting_valueless_option[False-, ] PASSED
+tests/test_option.py::test_as_list_after_scalar_assignment[plugins] PASSED
+tests/test_option.py::test_as_list_after_scalar_assignment[plugins = alpha] PASSED
+tests/test_option.py::test_as_list_after_setting_empty_values[None] PASSED
+tests/test_option.py::test_as_list_after_setting_empty_values[alpha] PASSED
+tests/test_option.py::test_as_list_of_empty_value[\n-] PASSED
+tests/test_option.py::test_as_list_of_empty_value[\n- ] PASSED
+tests/test_option.py::test_as_list_of_empty_value[\n-\n    ] PASSED
+tests/test_option.py::test_as_list_of_empty_value[\n-\n    \n    ] PASSED
+tests/test_option.py::test_as_list_of_empty_value[,-] PASSED
+tests/test_option.py::test_as_list_of_empty_value[,- ] PASSED
+tests/test_option.py::test_as_list_of_empty_value[,-\n    ] PASSED
+tests/test_option.py::test_as_list_of_empty_value[,-\n    \n    ] PASSED
+tests/test_option.py::test_as_list_of_parsed_empty_value PASSED
+tests/test_option.py::test_append_to_new_valueless_option PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[True-delimiters0] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[True-delimiters1] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[True-delimiters2] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[True-:=] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[False-delimiters0] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[False-delimiters1] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[False-delimiters2] PASSED
+tests/test_option.py::test_assign_value_to_parsed_no_value_option[False-:=] PASSED
+tests/test_option.py::test_set_multiline_values_on_parsed_no_value_option[True] PASSED
+tests/test_option.py::test_set_multiline_values_on_parsed_no_value_option[False] PASSED
+tests/test_option.py::test_no_value_option_keeps_parser_delimiter_when_copied PASSED
+tests/test_option.py::test_existing_option_keeps_its_delimiter_after_assignment PASSED
+tests/test_option.py::test_explicit_space_around_delimiters_takes_precedence[True] PASSED
+tests/test_option.py::test_explicit_space_around_delimiters_takes_precedence[False] PASSED
+tests/test_option.py::test_space_around_delimiters_false_in_default_updater PASSED
+tests/test_option.py::test_options_without_explicit_spaces_follow_the_document[True] PASSED
+tests/test_option.py::test_options_without_explicit_spaces_follow_the_document[False] PASSED
+tests/test_option.py::test_parsed_option_keeps_parser_spaces_when_copied PASSED
 tests/test_optionxform.py::test_stdlib_docs_compatibility PASSED
 tests/test_optionxform.py::test_custom PASSED
+tests/test_optionxform.py::test_validate_format_uses_optionxform PASSED
+tests/test_optionxform.py::test_write_uses_optionxform PASSED
+tests/test_optionxform.py::test_update_file_uses_optionxform PASSED
+tests/test_optionxform.py::test_validate_format_rejects_normalized_duplicates[default] PASSED
+tests/test_optionxform.py::test_validate_format_rejects_normalized_duplicates[custom] PASSED
 tests/test_optionxform.py::test_section_contains PASSED
+tests/test_optionxform.py::test_section_lookup_matches_configparser[key] PASSED
+tests/test_optionxform.py::test_section_lookup_matches_configparser[KEY] PASSED
+tests/test_optionxform.py::test_section_lookup_matches_configparser[kEy] PASSED
+tests/test_optionxform.py::test_section_lookup_matches_configparser[missing] PASSED
+tests/test_optionxform.py::test_section_get_uses_optionxform PASSED
+tests/test_optionxform.py::test_section_pop_uses_optionxform PASSED
+tests/test_optionxform.py::test_section_set_keeps_raw_key PASSED
+tests/test_optionxform.py::test_section_methods_apply_optionxform_once PASSED
+tests/test_optionxform.py::test_document_methods_apply_optionxform_once PASSED
+tests/test_optionxform.py::test_section_delitem_uses_optionxform PASSED
+tests/test_optionxform.py::test_section_delitem_uses_custom_optionxform PASSED
 tests/test_optionxform.py::test_section_setitem PASSED
 tests/test_parser.py::test_syntax_options PASSED
 tests/test_parser.py::test_syntax_options_read_only PASSED
+tests/test_parser.py::test_option_regex_does_not_backtrack PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters0-multi word key = value-multi word key-value] PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters1-a b : c d-a b-c d] PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters2-k = a = b-k-a = b] PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters3-x=y => z-x=y-z] PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters4-multi word value-multi-word value] PASSED
+tests/test_parser.py::test_option_regex_splits_like_configparser[delimiters5-a b\tc-a-b\tc] PASSED
+tests/test_parser.py::test_option_regex_multi_word_key_without_value PASSED
+tests/test_readme.py::test_readme_examples PASSED
+tests/test_section.py::test_clear_detaches_all_section_blocks[] PASSED
+tests/test_section.py::test_clear_detaches_all_section_blocks[a = 1\n] PASSED
+tests/test_section.py::test_clear_detaches_all_section_blocks[a = 1\nb = 2\nc = 3\n] PASSED
+tests/test_section.py::test_clear_detaches_all_section_blocks[a = 1\n# note\nb = 2\n\nc = 3\n] PASSED
+tests/test_section.py::test_removed_option_is_detached[del] PASSED
+tests/test_section.py::test_removed_option_is_detached[pop] PASSED
+tests/test_section.py::test_removed_option_is_detached[remove_option] PASSED
+tests/test_section.py::test_add_before_skip_comments PASSED
+tests/test_section.py::test_add_before_skip_comments_multiple_comment_blocks PASSED
+tests/test_section.py::test_add_before_skip_comments_stops_at_space PASSED
+tests/test_section.py::test_add_before_skip_comments_leaves_previous_section_contents PASSED
+tests/test_section.py::test_add_before_skip_comments_at_document_start[] PASSED
+tests/test_section.py::test_add_before_skip_comments_at_document_start[# one\n# two\n] PASSED
+tests/test_section.py::test_add_before_skip_comments_detached_section PASSED
 tests/test_section.py::test_set PASSED
+tests/test_section.py::test_set_does_not_insert_option_when_multiline_string_is_rejected PASSED
+tests/test_section.py::test_set_does_not_insert_option_when_value_iterator_fails PASSED
 tests/test_section.py::test_deepcopy PASSED
 tests/test_section.py::test_clear_error_message PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment--\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment--\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key : value-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key : value-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key : value{nl}-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key : value{nl}-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-# tail-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-# tail-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key = one{nl}  two-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key = one{nl}  two-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key = v{nl}  -\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[assignment-key = v{nl}  -\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set--\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set--\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key : value-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key : value-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key : value{nl}-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key : value{nl}-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-# tail-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-# tail-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key = one{nl}  two-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key = one{nl}  two-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key = v{nl}  -\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[set-key = v{nl}  -\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set--\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set--\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key : value-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key : value-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key : value{nl}-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key : value{nl}-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-# tail-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-# tail-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key = one{nl}  two-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key = one{nl}  two-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key = v{nl}  -\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[document_set-key = v{nl}  -\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update--\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update--\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key : value-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key : value-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key : value{nl}-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key : value{nl}-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-# tail-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-# tail-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key = one{nl}  two-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key = one{nl}  two-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key = v{nl}  -\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[update-key = v{nl}  -\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option--\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option--\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key : value-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key : value-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key : value{nl}-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key : value{nl}-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-# tail-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-# tail-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key = one{nl}  two-\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key = one{nl}  two-\r\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key = v{nl}  -\n] PASSED
+tests/test_section.py::test_append_option_no_trailing_newline[add_option-key = v{nl}  -\r\n] PASSED
+tests/test_section.py::test_append_attached_option_leaves_target_unchanged[assignment] PASSED
+tests/test_section.py::test_append_attached_option_leaves_target_unchanged[add_option] PASSED
+tests/test_section.py::test_append_detached_option_without_trailing_newline[False] PASSED
+tests/test_section.py::test_append_detached_option_without_trailing_newline[True] PASSED
+tests/test_section.py::test_replacing_with_attached_option_keeps_existing_option[False] PASSED
+tests/test_section.py::test_replacing_with_attached_option_keeps_existing_option[True] PASSED
+tests/test_section.py::test_replacing_option_with_itself_keeps_parent PASSED
+tests/test_section.py::test_replacing_option_with_another_option_of_same_section PASSED
 
-======== 92 passed ========
+======== 339 passed ========
   py$(PYV): OK
   congratulations :)
