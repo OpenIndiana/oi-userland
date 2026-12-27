@@ -1,0 +1,16 @@
+illumos ld does not allow undefined symbols in executables by default.
+https://gitlab.haskell.org/ghc/ghc/-/merge_requests/12613
+
+--- a/rts/rts.cabal
++++ b/rts/rts.cabal
+@@ -334,6 +334,10 @@ library
+         if !arch(x86_64) && !arch(aarch64)
+            ld-options: -read_only_relocs warning
+ 
++      if os(solaris2)
++        ld-options: "-Wl,-z,nodefs"
++        -- See Note [Undefined symbols in the RTS]
++
+       cmm-sources: Apply.cmm
+                    Compact.cmm
+                    ContinuationOps.cmm
