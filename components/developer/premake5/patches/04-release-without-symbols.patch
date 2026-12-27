@@ -1,0 +1,26 @@
+Build only the Debug configuration with debug symbols.
+
+Since upstream commit c8c60f8 (#2654) premake5.lua sets 'symbols "On"'
+for the whole solution, so the release premake5 is built with -g too.
+Before, it was set only for the Debug configuration.  Move it back.
+
+https://github.com/premake/premake-core/issues/2859
+
+--- premake-core-5.0.0/premake5.lua.orig
++++ premake-core-5.0.0/premake5.lua
+@@ -224,7 +224,6 @@
+ 
+ 		multiprocessorcompile "On"
+ 		warnings "Extra"
+-		symbols "On"
+ 
+ 		filter { "options:not zlib-src=none" }
+ 			defines { "PREMAKE_COMPRESSION" }
+@@ -274,6 +273,7 @@
+ 
+ 		filter "configurations:Debug"
+ 			defines     "_DEBUG"
++			symbols     "On"
+ 
+ 		filter "configurations:Release"
+ 			defines             "NDEBUG"
