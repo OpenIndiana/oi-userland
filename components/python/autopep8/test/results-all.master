@@ -6,6 +6,7 @@ test_diff_with_nonexistent_file (__main__.CommandLineTests.test_diff_with_nonexi
 test_diff_with_standard_in (__main__.CommandLineTests.test_diff_with_standard_in) ... ok
 test_e122_and_e302_with_backslash (__main__.CommandLineTests.test_e122_and_e302_with_backslash) ... ok
 test_exclude (__main__.CommandLineTests.test_exclude) ... ok
+test_exclude_filename_with_spaces (__main__.CommandLineTests.test_exclude_filename_with_spaces) ... ok
 test_exclude_with_directly_file_args (__main__.CommandLineTests.test_exclude_with_directly_file_args) ... ok
 test_exit_code_should_be_set_when_standard_in (__main__.CommandLineTests.test_exit_code_should_be_set_when_standard_in) ... ok
 test_exit_code_with_io_error (__main__.CommandLineTests.test_exit_code_with_io_error) ... ok
@@ -34,29 +35,37 @@ test_pep8_ignore (__main__.CommandLineTests.test_pep8_ignore) ... ok
 test_pep8_ignore_should_handle_trailing_comma_gracefully (__main__.CommandLineTests.test_pep8_ignore_should_handle_trailing_comma_gracefully) ... ok
 test_pep8_passes (__main__.CommandLineTests.test_pep8_passes) ... ok
 test_recursive (__main__.CommandLineTests.test_recursive) ... ok
+test_recursive_formats_stub_files (__main__.CommandLineTests.test_recursive_formats_stub_files) ... ok
 test_recursive_should_ignore_hidden (__main__.CommandLineTests.test_recursive_should_ignore_hidden) ... ok
 test_recursive_should_not_crash_on_unicode_filename (__main__.CommandLineTests.test_recursive_should_not_crash_on_unicode_filename) ... ok
 test_standard_in (__main__.CommandLineTests.test_standard_in) ... ok
+test_standard_in_with_non_ascii (__main__.CommandLineTests.test_standard_in_with_non_ascii) ... ok
+test_standard_in_with_non_ascii_and_ascii_console (__main__.CommandLineTests.test_standard_in_with_non_ascii_and_ascii_console) ... ok
 test_standard_out_should_use_native_line_ending (__main__.CommandLineTests.test_standard_out_should_use_native_line_ending) ... ok
 test_standard_out_should_use_native_line_ending_with_cr_input (__main__.CommandLineTests.test_standard_out_should_use_native_line_ending_with_cr_input) ... ok
 test_verbose (__main__.CommandLineTests.test_verbose) ... skipped 'not detect in Python3.12+'
 test_verbose_diff (__main__.CommandLineTests.test_verbose_diff) ... ok
 test_verbose_with_select_e702 (__main__.CommandLineTests.test_verbose_with_select_e702) ... ok
+test_boolean_config (__main__.ConfigurationFileTests.test_boolean_config) ... ok
+test_flake8_error_code_separators (__main__.ConfigurationFileTests.test_flake8_error_code_separators) ... ok
+test_malformed_config_should_be_ignored (__main__.ConfigurationFileTests.test_malformed_config_should_be_ignored) ... ok
+test_pyproject_toml_in_process (__main__.ConfigurationFileTests.test_pyproject_toml_in_process) ... ok
+test_pyproject_toml_overrides_global_config (__main__.ConfigurationFileTests.test_pyproject_toml_overrides_global_config) ... ok
 test_pyproject_toml_with_flake8_config (__main__.ConfigurationFileTests.test_pyproject_toml_with_flake8_config)
 override to flake8 config ... ok
 test_pyproject_toml_with_iterable_value (__main__.ConfigurationFileTests.test_pyproject_toml_with_iterable_value) ... ok
 test_pyproject_toml_with_verbose_option (__main__.ConfigurationFileTests.test_pyproject_toml_with_verbose_option)
-override to flake8 config ... [file:/tmp/autopep8testXXXXXXXX/foo.py]
---->  0 issue(s) to fix {}
-ok
-test_setupcfg_with_flake8_config (__main__.ConfigurationFileTests.test_setupcfg_with_flake8_config) ... [file:/tmp/autopep8testXXXXXXXX/foo.py]
+override to flake8 config ... ok
+test_setupcfg_with_flake8_config (__main__.ConfigurationFileTests.test_setupcfg_with_flake8_config) ... ok
+test_setupcfg_with_pycodestyle_config (__main__.ConfigurationFileTests.test_setupcfg_with_pycodestyle_config) ... read config path: /tmp/autopep8testXXXXXXXX/setup.cfg
+enable config: section=pycodestyle, key=diff, value=True
+enable config: section=pycodestyle, key=ignore, value="E,W"
+[file:/tmp/autopep8testXXXXXXXX/foo.py]
 --->  1 issue(s) to fix {'E222': {1}}
 --->  0 issue(s) to fix {}
 ok
-test_setupcfg_with_pycodestyle_config (__main__.ConfigurationFileTests.test_setupcfg_with_pycodestyle_config) ... [file:/tmp/autopep8testXXXXXXXX/foo.py]
---->  1 issue(s) to fix {'E222': {1}}
---->  0 issue(s) to fix {}
-ok
+test_verbose_auto_jobs_config_diagnostics (__main__.ConfigurationFileTests.test_verbose_auto_jobs_config_diagnostics) ... ok
+test_verbose_global_config_keeps_stdout_as_code (__main__.ConfigurationFileTests.test_verbose_global_config_keeps_stdout_as_code) ... ok
 test_config_false_with_local (__main__.ConfigurationTests.test_config_false_with_local) ... ok
 test_config_false_with_local_autocomplete (__main__.ConfigurationTests.test_config_false_with_local_autocomplete) ... ok
 test_config_false_with_local_space (__main__.ConfigurationTests.test_config_false_with_local_space) ... ok
@@ -67,97 +76,190 @@ test_config_override (__main__.ConfigurationTests.test_config_override) ... ok
 test_global_config_ignore_locals (__main__.ConfigurationTests.test_global_config_ignore_locals) ... ok
 test_global_config_with_locals (__main__.ConfigurationTests.test_global_config_with_locals) ... ok
 test_global_config_without_locals (__main__.ConfigurationTests.test_global_config_without_locals) ... ok
-test_local_config (__main__.ConfigurationTests.test_local_config) ... ok
+test_local_config (__main__.ConfigurationTests.test_local_config) ... read config path: /dev/null
+read config path: $(@D)/test/fake_configuration/.pep8
+enable config: section=pep8, key=indent-size, value=2
+ok
+test_local_config_with_mixed_abs_rel_paths (__main__.ConfigurationTests.test_local_config_with_mixed_abs_rel_paths) ... ok
 test_local_pycodestyle_config_line_length (__main__.ConfigurationTests.test_local_pycodestyle_config_line_length) ... ok
 test_pyproject_toml_config_local_int_value (__main__.ConfigurationTests.test_pyproject_toml_config_local_int_value) ... ok
+test_pyproject_toml_config_with_mixed_abs_rel_paths (__main__.ConfigurationTests.test_pyproject_toml_config_with_mixed_abs_rel_paths) ... ok
 test_e501_experimental_alone_with_indentation (__main__.ExperimentalSystemTests.test_e501_experimental_alone_with_indentation) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
 test_e501_experimental_alone_with_tuple (__main__.ExperimentalSystemTests.test_e501_experimental_alone_with_tuple) ... skipped 'Not sure why space is not removed anymore'
-test_e501_experimental_and_import (__main__.ExperimentalSystemTests.test_e501_experimental_and_import) ... ok
-test_e501_experimental_and_multiple_logical_lines (__main__.ExperimentalSystemTests.test_e501_experimental_and_multiple_logical_lines) ... ok
-test_e501_experimental_and_multiple_logical_lines_with_math (__main__.ExperimentalSystemTests.test_e501_experimental_and_multiple_logical_lines_with_math) ... ok
-test_e501_experimental_arithmetic_operator_with_indent (__main__.ExperimentalSystemTests.test_e501_experimental_arithmetic_operator_with_indent) ... ok
-test_e501_experimental_avoid_breaking_at_empty_parentheses_if_possible (__main__.ExperimentalSystemTests.test_e501_experimental_avoid_breaking_at_empty_parentheses_if_possible) ... ok
-test_e501_experimental_basic (__main__.ExperimentalSystemTests.test_e501_experimental_basic) ... ok
-test_e501_experimental_basic_should_prefer_balanced_brackets (__main__.ExperimentalSystemTests.test_e501_experimental_basic_should_prefer_balanced_brackets) ... ok
-test_e501_experimental_decorator (__main__.ExperimentalSystemTests.test_e501_experimental_decorator) ... ok
-test_e501_experimental_dict (__main__.ExperimentalSystemTests.test_e501_experimental_dict) ... ok
-test_e501_experimental_do_not_begin_line_with_comma (__main__.ExperimentalSystemTests.test_e501_experimental_do_not_begin_line_with_comma) ... ok
-test_e501_experimental_do_not_break_on_keyword (__main__.ExperimentalSystemTests.test_e501_experimental_do_not_break_on_keyword) ... ok
-test_e501_experimental_dont_split_if_looks_bad (__main__.ExperimentalSystemTests.test_e501_experimental_dont_split_if_looks_bad) ... ok
-test_e501_experimental_for_line_over_limit (__main__.ExperimentalSystemTests.test_e501_experimental_for_line_over_limit) ... ok
-test_e501_experimental_func_call_open_paren_not_separated (__main__.ExperimentalSystemTests.test_e501_experimental_func_call_open_paren_not_separated) ... ok
+test_e501_experimental_and_import (__main__.ExperimentalSystemTests.test_e501_experimental_and_import) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_and_multiple_logical_lines (__main__.ExperimentalSystemTests.test_e501_experimental_and_multiple_logical_lines) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_and_multiple_logical_lines_with_math (__main__.ExperimentalSystemTests.test_e501_experimental_and_multiple_logical_lines_with_math) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_arithmetic_operator_with_indent (__main__.ExperimentalSystemTests.test_e501_experimental_arithmetic_operator_with_indent) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_avoid_breaking_at_empty_parentheses_if_possible (__main__.ExperimentalSystemTests.test_e501_experimental_avoid_breaking_at_empty_parentheses_if_possible) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_basic (__main__.ExperimentalSystemTests.test_e501_experimental_basic) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_basic_should_prefer_balanced_brackets (__main__.ExperimentalSystemTests.test_e501_experimental_basic_should_prefer_balanced_brackets) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_decorator (__main__.ExperimentalSystemTests.test_e501_experimental_decorator) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_dict (__main__.ExperimentalSystemTests.test_e501_experimental_dict) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_do_not_begin_line_with_comma (__main__.ExperimentalSystemTests.test_e501_experimental_do_not_begin_line_with_comma) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_do_not_break_on_keyword (__main__.ExperimentalSystemTests.test_e501_experimental_do_not_break_on_keyword) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_dont_split_if_looks_bad (__main__.ExperimentalSystemTests.test_e501_experimental_dont_split_if_looks_bad) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_effected_with_fstring (__main__.ExperimentalSystemTests.test_e501_experimental_effected_with_fstring) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_for_line_over_limit (__main__.ExperimentalSystemTests.test_e501_experimental_for_line_over_limit) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_func_call_open_paren_not_separated (__main__.ExperimentalSystemTests.test_e501_experimental_func_call_open_paren_not_separated) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_if_line_over_limit (__main__.ExperimentalSystemTests.test_e501_experimental_if_line_over_limit) ... skipped 'not detect in Python3.12+'
-test_e501_experimental_indentation (__main__.ExperimentalSystemTests.test_e501_experimental_indentation) ... ok
-test_e501_experimental_list_comp (__main__.ExperimentalSystemTests.test_e501_experimental_list_comp) ... ok
-test_e501_experimental_long_class_name (__main__.ExperimentalSystemTests.test_e501_experimental_long_class_name) ... ok
-test_e501_experimental_long_dotted_object (__main__.ExperimentalSystemTests.test_e501_experimental_long_dotted_object) ... ok
-test_e501_experimental_long_function_call_elements (__main__.ExperimentalSystemTests.test_e501_experimental_long_function_call_elements) ... ok
-test_e501_experimental_long_nested_tuples_in_arrays (__main__.ExperimentalSystemTests.test_e501_experimental_long_nested_tuples_in_arrays) ... ok
-test_e501_experimental_more_complicated (__main__.ExperimentalSystemTests.test_e501_experimental_more_complicated) ... ok
-test_e501_experimental_no_line_change (__main__.ExperimentalSystemTests.test_e501_experimental_no_line_change) ... ok
-test_e501_experimental_no_splitting_at_dot (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_at_dot) ... ok
-test_e501_experimental_no_splitting_before_arg_list (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_before_arg_list) ... ok
-test_e501_experimental_no_splitting_in_func_call (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_in_func_call) ... ok
-test_e501_experimental_not_effect_with_fstring (__main__.ExperimentalSystemTests.test_e501_experimental_not_effect_with_fstring) ... ok
-test_e501_experimental_oversized_default_initializer (__main__.ExperimentalSystemTests.test_e501_experimental_oversized_default_initializer) ... ok
+test_e501_experimental_indentation (__main__.ExperimentalSystemTests.test_e501_experimental_indentation) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_list_comp (__main__.ExperimentalSystemTests.test_e501_experimental_list_comp) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_long_class_name (__main__.ExperimentalSystemTests.test_e501_experimental_long_class_name) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_long_dotted_object (__main__.ExperimentalSystemTests.test_e501_experimental_long_dotted_object) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_long_function_call_elements (__main__.ExperimentalSystemTests.test_e501_experimental_long_function_call_elements) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_long_nested_tuples_in_arrays (__main__.ExperimentalSystemTests.test_e501_experimental_long_nested_tuples_in_arrays) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_more_complicated (__main__.ExperimentalSystemTests.test_e501_experimental_more_complicated) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_no_line_change (__main__.ExperimentalSystemTests.test_e501_experimental_no_line_change) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_no_splitting_at_dot (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_at_dot) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_no_splitting_before_arg_list (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_before_arg_list) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_no_splitting_in_func_call (__main__.ExperimentalSystemTests.test_e501_experimental_no_splitting_in_func_call) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_not_effect_with_fstring (__main__.ExperimentalSystemTests.test_e501_experimental_not_effect_with_fstring) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_oversized_default_initializer (__main__.ExperimentalSystemTests.test_e501_experimental_oversized_default_initializer) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_parsing_dict_with_comments (__main__.ExperimentalSystemTests.test_e501_experimental_parsing_dict_with_comments) ... skipped 'not detect in Python3.12+'
-test_e501_experimental_shorten_at_commas_skip (__main__.ExperimentalSystemTests.test_e501_experimental_shorten_at_commas_skip) ... ok
-test_e501_experimental_should_cut_comment_pattern (__main__.ExperimentalSystemTests.test_e501_experimental_should_cut_comment_pattern) ... ok
+test_e501_experimental_shorten_at_commas_skip (__main__.ExperimentalSystemTests.test_e501_experimental_shorten_at_commas_skip) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_should_cut_comment_pattern (__main__.ExperimentalSystemTests.test_e501_experimental_should_cut_comment_pattern) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_should_ignore_imports (__main__.ExperimentalSystemTests.test_e501_experimental_should_ignore_imports) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_should_not_break_on_dot (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_break_on_dot) ... ok
-test_e501_experimental_should_not_do_useless_things (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_do_useless_things) ... ok
-test_e501_experimental_should_not_interfere_with_non_comment (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_interfere_with_non_comment) ... ok
+test_e501_experimental_should_not_break_on_dot (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_break_on_dot) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_should_not_do_useless_things (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_do_useless_things) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_should_not_interfere_with_non_comment (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_interfere_with_non_comment) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_should_not_try_to_break_at_every_paren_in_arithmetic (__main__.ExperimentalSystemTests.test_e501_experimental_should_not_try_to_break_at_every_paren_in_arithmetic) ... ok
-test_e501_experimental_should_only_modify_last_comment (__main__.ExperimentalSystemTests.test_e501_experimental_should_only_modify_last_comment) ... ok
+test_e501_experimental_should_only_modify_last_comment (__main__.ExperimentalSystemTests.test_e501_experimental_should_only_modify_last_comment) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_skip_even_more_complicated (__main__.ExperimentalSystemTests.test_e501_experimental_skip_even_more_complicated) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_splitting_small_arrays (__main__.ExperimentalSystemTests.test_e501_experimental_splitting_small_arrays) ... ok
+test_e501_experimental_splitting_small_arrays (__main__.ExperimentalSystemTests.test_e501_experimental_splitting_small_arrays) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_tuple_on_line (__main__.ExperimentalSystemTests.test_e501_experimental_tuple_on_line) ... skipped 'To do'
-test_e501_experimental_tuple_on_line_two_space_indent (__main__.ExperimentalSystemTests.test_e501_experimental_tuple_on_line_two_space_indent) ... ok
+test_e501_experimental_tuple_on_line_two_space_indent (__main__.ExperimentalSystemTests.test_e501_experimental_tuple_on_line_two_space_indent) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_while_line_over_limit (__main__.ExperimentalSystemTests.test_e501_experimental_while_line_over_limit) ... ok
-test_e501_experimental_with_commas_and_colons (__main__.ExperimentalSystemTests.test_e501_experimental_with_commas_and_colons) ... ok
-test_e501_experimental_with_comment (__main__.ExperimentalSystemTests.test_e501_experimental_with_comment) ... ok
+test_e501_experimental_with_commas_and_colons (__main__.ExperimentalSystemTests.test_e501_experimental_with_commas_and_colons) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_comment (__main__.ExperimentalSystemTests.test_e501_experimental_with_comment) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_with_comment_should_not_modify_docstring (__main__.ExperimentalSystemTests.test_e501_experimental_with_comment_should_not_modify_docstring) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_with_complex_reformat (__main__.ExperimentalSystemTests.test_e501_experimental_with_complex_reformat) ... ok
-test_e501_experimental_with_def (__main__.ExperimentalSystemTests.test_e501_experimental_with_def) ... ok
-test_e501_experimental_with_dot_calls (__main__.ExperimentalSystemTests.test_e501_experimental_with_dot_calls) ... ok
-test_e501_experimental_with_function_should_not_break_on_colon (__main__.ExperimentalSystemTests.test_e501_experimental_with_function_should_not_break_on_colon) ... ok
-test_e501_experimental_with_in (__main__.ExperimentalSystemTests.test_e501_experimental_with_in) ... ok
-test_e501_experimental_with_indent (__main__.ExperimentalSystemTests.test_e501_experimental_with_indent) ... ok
-test_e501_experimental_with_inline_comments (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments) ... ok
+test_e501_experimental_with_complex_reformat (__main__.ExperimentalSystemTests.test_e501_experimental_with_complex_reformat) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_def (__main__.ExperimentalSystemTests.test_e501_experimental_with_def) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_dot_calls (__main__.ExperimentalSystemTests.test_e501_experimental_with_dot_calls) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_fstring_argument (__main__.ExperimentalSystemTests.test_e501_experimental_with_fstring_argument) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_function_should_not_break_on_colon (__main__.ExperimentalSystemTests.test_e501_experimental_with_function_should_not_break_on_colon) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_in (__main__.ExperimentalSystemTests.test_e501_experimental_with_in) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_indent (__main__.ExperimentalSystemTests.test_e501_experimental_with_indent) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_inline_comments (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_with_inline_comments_should_skip_edge_cases (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments_should_skip_edge_cases) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
 test_e501_experimental_with_inline_comments_should_skip_keywords (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments_should_skip_keywords) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_with_inline_comments_should_skip_multiline (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments_should_skip_multiline) ... ok
+test_e501_experimental_with_inline_comments_should_skip_multiline (__main__.ExperimentalSystemTests.test_e501_experimental_with_inline_comments_should_skip_multiline) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_with_logical_fix (__main__.ExperimentalSystemTests.test_e501_experimental_with_logical_fix) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_with_logical_fix_and_physical_fix (__main__.ExperimentalSystemTests.test_e501_experimental_with_logical_fix_and_physical_fix) ... ok
+test_e501_experimental_with_logical_fix_and_physical_fix (__main__.ExperimentalSystemTests.test_e501_experimental_with_logical_fix_and_physical_fix) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_experimental_with_multiple_lines (__main__.ExperimentalSystemTests.test_e501_experimental_with_multiple_lines) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_experimental_with_percent (__main__.ExperimentalSystemTests.test_e501_experimental_with_percent) ... ok
-test_e501_experimental_with_shorter_length (__main__.ExperimentalSystemTests.test_e501_experimental_with_shorter_length) ... ok
-test_e501_experimental_with_tuple (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple) ... ok
-test_e501_experimental_with_tuple_assignment (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple_assignment) ... ok
-test_e501_experimental_with_tuple_in_list (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple_in_list) ... ok
-test_e501_experimental_with_unicode (__main__.ExperimentalSystemTests.test_e501_experimental_with_unicode) ... ok
-test_e501_experimental_with_very_long_line (__main__.ExperimentalSystemTests.test_e501_experimental_with_very_long_line) ... ok
-test_e501_shorten_comment_with_experimental (__main__.ExperimentalSystemTests.test_e501_shorten_comment_with_experimental) ... ok
+test_e501_experimental_with_percent (__main__.ExperimentalSystemTests.test_e501_experimental_with_percent) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_shorter_length (__main__.ExperimentalSystemTests.test_e501_experimental_with_shorter_length) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_tuple (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_tuple_assignment (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple_assignment) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_tuple_in_list (__main__.ExperimentalSystemTests.test_e501_experimental_with_tuple_in_list) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_unbalanced_multiline_fragment (__main__.ExperimentalSystemTests.test_e501_experimental_with_unbalanced_multiline_fragment) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_unicode (__main__.ExperimentalSystemTests.test_e501_experimental_with_unicode) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_experimental_with_very_long_line (__main__.ExperimentalSystemTests.test_e501_experimental_with_very_long_line) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_preserves_inline_type_comments (__main__.ExperimentalSystemTests.test_e501_preserves_inline_type_comments) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_shorten_comment_with_experimental (__main__.ExperimentalSystemTests.test_e501_shorten_comment_with_experimental) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_with_experimental (__main__.ExperimentalSystemTests.test_e501_with_experimental) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
 test_e501_with_experimental_and_carriage_returns_only (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_carriage_returns_only)
-Make sure _find_logical() does not crash. ... ok
+Make sure _find_logical() does not crash. ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_with_experimental_and_escaped_newline (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_escaped_newline) ... ok
-test_e501_with_experimental_and_indentation (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_indentation) ... ok
+test_e501_with_experimental_and_indentation (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_indentation) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
 test_e501_with_experimental_and_multiline_string (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_multiline_string) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
 ok
-test_e501_with_experimental_and_multiline_string_in_parens (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_multiline_string_in_parens) ... ok
-test_e501_with_experimental_and_multiline_string_with_addition (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_multiline_string_with_addition) ... ok
-test_e501_with_logical_fix_and_adjacent_strings (__main__.ExperimentalSystemTests.test_e501_with_logical_fix_and_adjacent_strings) ... ok
-test_e501_with_multiple_keys_and_experimental (__main__.ExperimentalSystemTests.test_e501_with_multiple_keys_and_experimental) ... ok
+test_e501_with_experimental_and_multiline_string_in_parens (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_multiline_string_in_parens) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_with_experimental_and_multiline_string_with_addition (__main__.ExperimentalSystemTests.test_e501_with_experimental_and_multiline_string_with_addition) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_with_logical_fix_and_adjacent_strings (__main__.ExperimentalSystemTests.test_e501_with_logical_fix_and_adjacent_strings) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_e501_with_multiple_keys_and_experimental (__main__.ExperimentalSystemTests.test_e501_with_multiple_keys_and_experimental) ... DeprecationWarning: `experimental` option is deprecated and will be removed in a future version.
+ok
+test_arguments_default_to_sys_argv (__main__.MainTests.test_arguments_default_to_sys_argv) ... ok
+test_diff (__main__.MainTests.test_diff) ... ok
+test_diff_is_encoded_with_parallel_jobs (__main__.MainTests.test_diff_is_encoded_with_parallel_jobs) ... ok
+test_diff_without_changes (__main__.MainTests.test_diff_without_changes) ... ok
+test_exclude_file_given_as_argument (__main__.MainTests.test_exclude_file_given_as_argument) ... ok
+test_in_place (__main__.MainTests.test_in_place) ... ok
+test_invalid_arguments (__main__.MainTests.test_invalid_arguments) ... ok
+test_list_fixes (__main__.MainTests.test_list_fixes) ... ok
+test_missing_file (__main__.MainTests.test_missing_file) ... ok
+test_parallel_jobs (__main__.MainTests.test_parallel_jobs) ... ok
+test_recursive_with_exclude (__main__.MainTests.test_recursive_with_exclude) ... ok
+test_standard_out (__main__.MainTests.test_standard_out) ... ok
+test_verbose (__main__.MainTests.test_verbose) ... ok
+test_verbose_long_line_candidates (__main__.MainTests.test_verbose_long_line_candidates) ... ok
+test_verbose_not_fixing (__main__.MainTests.test_verbose_not_fixing) ... ok
+test_zero_jobs_should_use_cpu_count (__main__.MainTests.test_zero_jobs_should_use_cpu_count) ... ok
+test_continuation_respects_indent_size (__main__.SystemTestsE1.test_continuation_respects_indent_size) ... ok
 test_e101 (__main__.SystemTestsE1.test_e101) ... ok
 test_e101_should_fix_docstrings (__main__.SystemTestsE1.test_e101_should_fix_docstrings) ... ok
 test_e101_should_ignore_multiline_strings (__main__.SystemTestsE1.test_e101_should_ignore_multiline_strings) ... ok
@@ -196,6 +298,7 @@ test_e127 (__main__.SystemTestsE1.test_e127) ... ok
 test_e127_align_visual_indent (__main__.SystemTestsE1.test_e127_align_visual_indent) ... ok
 test_e127_align_visual_indent_okay (__main__.SystemTestsE1.test_e127_align_visual_indent_okay)
 This is for code coverage. ... ok
+test_e127_preserves_visual_indent_after_fstring (__main__.SystemTestsE1.test_e127_preserves_visual_indent_after_fstring) ... ok
 test_e127_with_backslash (__main__.SystemTestsE1.test_e127_with_backslash) ... ok
 test_e127_with_bracket_then_parenthesis (__main__.SystemTestsE1.test_e127_with_bracket_then_parenthesis) ... ok
 test_e128_with_aaa_option (__main__.SystemTestsE1.test_e128_with_aaa_option) ... ok
@@ -211,10 +314,16 @@ test_e131_with_select_option (__main__.SystemTestsE1.test_e131_with_select_optio
 test_e133 (__main__.SystemTestsE1.test_e133) ... ok
 test_e133_no_indentation_line (__main__.SystemTestsE1.test_e133_no_indentation_line) ... ok
 test_e133_not_effected (__main__.SystemTestsE1.test_e133_not_effected) ... ok
+test_long_call_respects_indent_size (__main__.SystemTestsE1.test_long_call_respects_indent_size) ... ok
 test_w191 (__main__.SystemTestsE1.test_w191) ... ok
 test_w191_ignore (__main__.SystemTestsE1.test_w191_ignore) ... ok
 test_e201 (__main__.SystemTestsE2.test_e201) ... ok
+test_e201_e202_in_fstring (__main__.SystemTestsE2.test_e201_e202_in_fstring) ... ok
+test_e201_e202_keep_space_between_fstring_braces (__main__.SystemTestsE2.test_e201_e202_keep_space_between_fstring_braces) ... ok
+test_e201_e202_keep_space_between_tstring_braces (__main__.SystemTestsE2.test_e201_e202_keep_space_between_tstring_braces) ... ok
+test_e201_keep_space_between_fstring_braces_after_split_line (__main__.SystemTestsE2.test_e201_keep_space_between_fstring_braces_after_split_line) ... ok
 test_e202 (__main__.SystemTestsE2.test_e202) ... ok
+test_e202_braces_of_nested_dict (__main__.SystemTestsE2.test_e202_braces_of_nested_dict) ... ok
 test_e202_multiline (__main__.SystemTestsE2.test_e202_multiline) ... ok
 test_e202_skip_multiline_with_escaped_newline (__main__.SystemTestsE2.test_e202_skip_multiline_with_escaped_newline) ... ok
 test_e203_colon (__main__.SystemTestsE2.test_e203_colon) ... ok
@@ -293,6 +402,7 @@ test_e303_with_e305 (__main__.SystemTestsE3.test_e303_with_e305) ... ok
 test_e304 (__main__.SystemTestsE3.test_e304) ... ok
 test_e304_with_comment (__main__.SystemTestsE3.test_e304_with_comment) ... ok
 test_e305 (__main__.SystemTestsE3.test_e305) ... ok
+test_e305_with_comments_before_statement (__main__.SystemTestsE3.test_e305_with_comments_before_statement) ... ok
 test_e306 (__main__.SystemTestsE3.test_e306) ... ok
 test_not_e301_extended_with_comment (__main__.SystemTestsE3.test_not_e301_extended_with_comment) ... ok
 test_e401 (__main__.SystemTestsE4.test_e401) ... ok
@@ -305,11 +415,17 @@ test_e401_with_multiline_from_import (__main__.SystemTestsE4.test_e401_with_mult
 test_e402 (__main__.SystemTestsE4.test_e402) ... ok
 test_e402_duplicate_module (__main__.SystemTestsE4.test_e402_duplicate_module) ... ok
 test_e402_import_some_modules (__main__.SystemTestsE4.test_e402_import_some_modules) ... ok
+test_e402_preserves_disabled_block_after_earlier_fix (__main__.SystemTestsE4.test_e402_preserves_disabled_block_after_earlier_fix) ... ok
+test_e402_preserves_disabled_import_boundaries (__main__.SystemTestsE4.test_e402_preserves_disabled_import_boundaries) ... ok
+test_e402_with_commented_future_imports (__main__.SystemTestsE4.test_e402_with_commented_future_imports) ... ok
 test_e402_with_dunder (__main__.SystemTestsE4.test_e402_with_dunder) ... ok
 test_e402_with_dunder_lines (__main__.SystemTestsE4.test_e402_with_dunder_lines) ... ok
 test_e402_with_future_import (__main__.SystemTestsE4.test_e402_with_future_import) ... ok
+test_e402_with_import_in_try_block (__main__.SystemTestsE4.test_e402_with_import_in_try_block) ... ok
 test_e402_with_module_doc (__main__.SystemTestsE4.test_e402_with_module_doc) ... ok
 test_e402_with_multiline_from_future_import (__main__.SystemTestsE4.test_e402_with_multiline_from_future_import) ... ok
+test_e402_with_multiple_future_imports (__main__.SystemTestsE4.test_e402_with_multiple_future_imports) ... ok
+test_e402_with_unrelated_disabled_block (__main__.SystemTestsE4.test_e402_with_unrelated_disabled_block) ... ok
 test_e501_aggressive_decorator (__main__.SystemTestsE5.test_e501_aggressive_decorator) ... ok
 test_e501_aggressive_intermingled_comments (__main__.SystemTestsE5.test_e501_aggressive_intermingled_comments) ... ok
 test_e501_aggressive_long_class_name (__main__.SystemTestsE5.test_e501_aggressive_long_class_name) ... ok
@@ -396,6 +512,8 @@ test_e702 (__main__.SystemTestsE7.test_e702) ... ok
 test_e702_after_colon_should_be_untouched (__main__.SystemTestsE7.test_e702_after_colon_should_be_untouched) ... ok
 test_e702_indent_correctly (__main__.SystemTestsE7.test_e702_indent_correctly) ... ok
 test_e702_more_complicated (__main__.SystemTestsE7.test_e702_more_complicated) ... ok
+test_e702_preserves_multiline_compound_suites (__main__.SystemTestsE7.test_e702_preserves_multiline_compound_suites) ... ok
+test_e702_preserves_suite_after_line_wrapping (__main__.SystemTestsE7.test_e702_preserves_suite_after_line_wrapping) ... ok
 test_e702_with_dict_semicolon (__main__.SystemTestsE7.test_e702_with_dict_semicolon) ... ok
 test_e702_with_e701_and_only_select_e702_option (__main__.SystemTestsE7.test_e702_with_e701_and_only_select_e702_option) ... ok
 test_e702_with_escaped_newline (__main__.SystemTestsE7.test_e702_with_escaped_newline) ... ok
@@ -438,6 +556,7 @@ test_e713_with_tuple (__main__.SystemTestsE7.test_e713_with_tuple) ... ok
 test_e714 (__main__.SystemTestsE7.test_e714) ... ok
 test_e714_chain (__main__.SystemTestsE7.test_e714_chain) ... ok
 test_e714_with_is (__main__.SystemTestsE7.test_e714_with_is) ... ok
+test_e714_with_is_not (__main__.SystemTestsE7.test_e714_with_is_not) ... ok
 test_e714_with_single_quote (__main__.SystemTestsE7.test_e714_with_single_quote) ... ok
 test_e721 (__main__.SystemTestsE7.test_e721) ... ok
 test_e721_in_conditional (__main__.SystemTestsE7.test_e721_in_conditional) ... ok
@@ -452,8 +571,11 @@ test_e722_non_aggressive (__main__.SystemTestsE7.test_e722_non_aggressive) ... o
 test_e722_with_if_else_stmt (__main__.SystemTestsE7.test_e722_with_if_else_stmt) ... ok
 test_e731 (__main__.SystemTestsE7.test_e731) ... ok
 test_e731_no_arg (__main__.SystemTestsE7.test_e731_no_arg) ... ok
+test_e731_returning_lambda (__main__.SystemTestsE7.test_e731_returning_lambda) ... ok
 test_e731_with_args (__main__.SystemTestsE7.test_e731_with_args) ... ok
+test_e731_with_assignment_expression_default_argument (__main__.SystemTestsE7.test_e731_with_assignment_expression_default_argument) ... ok
 test_e731_with_default_arguments (__main__.SystemTestsE7.test_e731_with_default_arguments) ... ok
+test_e731_with_lambda_default_argument (__main__.SystemTestsE7.test_e731_with_lambda_default_argument) ... ok
 test_e731_with_select_option (__main__.SystemTestsE7.test_e731_with_select_option) ... ok
 test_e731_with_tuple_arg (__main__.SystemTestsE7.test_e731_with_tuple_arg) ... ok
 test_e901_should_cause_indentation_screw_up (__main__.SystemTestsE9.test_e901_should_cause_indentation_screw_up) ... skipped 'not detect in Python3.12+'
@@ -485,6 +607,7 @@ test_w503_with_empty_line (__main__.SystemTestsW5.test_w503_with_empty_line) ...
 test_w503_with_ignore_w504 (__main__.SystemTestsW5.test_w503_with_ignore_w504) ... ok
 test_w503_with_line_comment (__main__.SystemTestsW5.test_w503_with_line_comment) ... ok
 test_w503_with_line_comments (__main__.SystemTestsW5.test_w503_with_line_comments) ... ok
+test_w503_with_string_containing_space_after_operator (__main__.SystemTestsW5.test_w503_with_string_containing_space_after_operator) ... ok
 test_w504 (__main__.SystemTestsW5.test_w504) ... ok
 test_w504_comment_on_each_lines (__main__.SystemTestsW5.test_w504_comment_on_each_lines) ... ok
 test_w504_comment_on_first_line (__main__.SystemTestsW5.test_w504_comment_on_first_line) ... ok
@@ -494,6 +617,7 @@ test_w504_with_e265_ignore_option (__main__.SystemTestsW5.test_w504_with_e265_ig
 test_w504_with_e265_ignore_option_regression (__main__.SystemTestsW5.test_w504_with_e265_ignore_option_regression) ... ok
 test_w504_with_ignore_w503 (__main__.SystemTestsW5.test_w504_with_ignore_w503) ... ok
 test_w504_with_line_comment (__main__.SystemTestsW5.test_w504_with_line_comment) ... ok
+test_w504_with_operator_after_multiline_string (__main__.SystemTestsW5.test_w504_with_operator_after_multiline_string) ... ok
 test_autopep8_disable (__main__.SystemTestsW6.test_autopep8_disable) ... ok
 test_autopep8_disable_multi (__main__.SystemTestsW6.test_autopep8_disable_multi) ... ok
 test_exchange_multiple_imports_with_def (__main__.SystemTestsW6.test_exchange_multiple_imports_with_def) ... ok
@@ -525,10 +649,12 @@ test_w605_with_multilines (__main__.SystemTestsW6.test_w605_with_multilines) ...
 test_with_walrus_operator (__main__.SystemTestsW6.test_with_walrus_operator)
 check pycodestyle 2.6.0+ ... ok
 test_almost_equal (__main__.UnitTests.test_almost_equal) ... ok
+test_check_syntax_ignores_is_literal_warning (__main__.UnitTests.test_check_syntax_ignores_is_literal_warning) ... ok
 test_code_match (__main__.UnitTests.test_code_match) ... ok
 test_commented_out_code_lines (__main__.UnitTests.test_commented_out_code_lines) ... ok
 test_compile_value_error (__main__.UnitTests.test_compile_value_error) ... ok
 test_count_unbalanced_brackets (__main__.UnitTests.test_count_unbalanced_brackets) ... ok
+test_custom_formatwarning (__main__.UnitTests.test_custom_formatwarning) ... ok
 test_decode_filename (__main__.UnitTests.test_decode_filename) ... ok
 test_detect_encoding (__main__.UnitTests.test_detect_encoding) ... ok
 test_detect_encoding_with_cookie (__main__.UnitTests.test_detect_encoding_with_cookie) ... ok
@@ -545,8 +671,11 @@ test_fix_code_byte_string (__main__.UnitTests.test_fix_code_byte_string)
 This feature is here for friendliness to Python 2. ... ok
 test_fix_code_with_bad_options (__main__.UnitTests.test_fix_code_with_bad_options) ... ok
 test_fix_code_with_empty_string (__main__.UnitTests.test_fix_code_with_empty_string) ... ok
+test_fix_code_with_max_line_length_option (__main__.UnitTests.test_fix_code_with_max_line_length_option) ... ok
 test_fix_code_with_multiple_lines (__main__.UnitTests.test_fix_code_with_multiple_lines) ... ok
 test_fix_code_with_options (__main__.UnitTests.test_fix_code_with_options) ... ok
+test_fix_e116_should_ignore_non_comment (__main__.UnitTests.test_fix_e116_should_ignore_non_comment) ... ok
+test_fix_e117_should_ignore_single_tab (__main__.UnitTests.test_fix_e117_should_ignore_single_tab) ... ok
 test_fix_e225_avoid_failure (__main__.UnitTests.test_fix_e225_avoid_failure) ... ok
 test_fix_e271_ignore_redundant (__main__.UnitTests.test_fix_e271_ignore_redundant) ... ok
 test_fix_e401_avoid_non_import (__main__.UnitTests.test_fix_e401_avoid_non_import) ... ok
@@ -566,7 +695,9 @@ test_get_diff_text (__main__.UnitTests.test_get_diff_text) ... ok
 test_get_diff_text_without_newline (__main__.UnitTests.test_get_diff_text_without_newline) ... ok
 test_get_fixed_long_line_empty (__main__.UnitTests.test_get_fixed_long_line_empty) ... ok
 test_is_python_file (__main__.UnitTests.test_is_python_file) ... ok
+test_joins_fstring_braces_with_untokenizable_source (__main__.UnitTests.test_joins_fstring_braces_with_untokenizable_source) ... ok
 test_line_shortening_rank (__main__.UnitTests.test_line_shortening_rank) ... ok
+test_main_reads_standard_in_through_read_stdin_source (__main__.UnitTests.test_main_reads_standard_in_through_read_stdin_source) ... ok
 test_match_file (__main__.UnitTests.test_match_file) ... ok
 test_match_file_with_dummy_file (__main__.UnitTests.test_match_file_with_dummy_file) ... ok
 test_multiline_string_lines (__main__.UnitTests.test_multiline_string_lines) ... ok
@@ -577,6 +708,10 @@ test_normalize_line_endings (__main__.UnitTests.test_normalize_line_endings) ...
 test_normalize_line_endings_with_crlf (__main__.UnitTests.test_normalize_line_endings_with_crlf) ... ok
 test_normalize_multiline (__main__.UnitTests.test_normalize_multiline) ... ok
 test_priority_key_with_non_existent_key (__main__.UnitTests.test_priority_key_with_non_existent_key) ... ok
+test_read_stdin_source_falls_back_on_an_unknown_encoding (__main__.UnitTests.test_read_stdin_source_falls_back_on_an_unknown_encoding) ... ok
+test_read_stdin_source_falls_back_to_latin1 (__main__.UnitTests.test_read_stdin_source_falls_back_to_latin1) ... ok
+test_read_stdin_source_falls_back_when_console_cannot_decode (__main__.UnitTests.test_read_stdin_source_falls_back_when_console_cannot_decode) ... ok
+test_read_stdin_source_uses_the_given_encoding (__main__.UnitTests.test_read_stdin_source_uses_the_given_encoding) ... ok
 test_readlines_from_file_with_bad_encoding (__main__.UnitTests.test_readlines_from_file_with_bad_encoding)
 Bad encoding should not cause an exception. ... ok
 test_readlines_from_file_with_bad_encoding2 (__main__.UnitTests.test_readlines_from_file_with_bad_encoding2)
@@ -585,6 +720,7 @@ test_reindenter (__main__.UnitTests.test_reindenter) ... ok
 test_reindenter_not_affect_with_formfeed (__main__.UnitTests.test_reindenter_not_affect_with_formfeed) ... ok
 test_reindenter_should_leave_stray_comment_alone (__main__.UnitTests.test_reindenter_should_leave_stray_comment_alone) ... ok
 test_reindenter_with_good_input (__main__.UnitTests.test_reindenter_with_good_input) ... ok
+test_reindenter_with_invalid_indent_size (__main__.UnitTests.test_reindenter_with_invalid_indent_size) ... ok
 test_reindenter_with_non_standard_indent_size (__main__.UnitTests.test_reindenter_with_non_standard_indent_size) ... ok
 test_shorten_comment (__main__.UnitTests.test_shorten_comment) ... ok
 test_shorten_comment_should_not_modify_special_comments (__main__.UnitTests.test_shorten_comment_should_not_modify_special_comments) ... ok
@@ -601,36 +737,24 @@ test_token_offsets_with_escaped_newline (__main__.UnitTests.test_token_offsets_w
 test_token_offsets_with_multiline (__main__.UnitTests.test_token_offsets_with_multiline) ... ok
 test_get_module_imports (__main__.UtilityFunctionTests.test_get_module_imports) ... ok
 test_get_module_imports_case_of_autopep8 (__main__.UtilityFunctionTests.test_get_module_imports_case_of_autopep8) ... ok
+test_get_module_imports_should_skip_target_from_import (__main__.UtilityFunctionTests.test_get_module_imports_should_skip_target_from_import) ... ok
+test_get_module_imports_with_empty_source (__main__.UtilityFunctionTests.test_get_module_imports_with_empty_source) ... ok
+test_get_module_imports_with_only_future_import (__main__.UtilityFunctionTests.test_get_module_imports_with_only_future_import) ... ok
+test_get_module_imports_with_try_block (__main__.UtilityFunctionTests.test_get_module_imports_with_try_block) ... ok
 
 ----------------------------------------------------------------------
-Ran 567 tests
+Ran 639 tests
 
 OK (skipped=7)
-read config path: /dev/null
-read config path: $(@D)/test/fake_configuration/.pep8
-enable config: section=pep8, key=indent-size, value=2
 py$(PYV): commands[1]> python test/acid.py --aggressive test/example.py
 --->  Testing with $(@D)/test/example.py
 $(@D)/.tox/py$(PYV)/bin/python $(@D)/autopep8.py --max-line-length=79 --ignore= $(@D)/test/example.py --aggressive
-/tmp/XXXXXXXXXXX.py:169:11: E225 missing whitespace around operator
-    if 1 <> 2:
-          ^
-/tmp/XXXXXXXXXXX.py:170:15: E225 missing whitespace around operator
-        if 2 <> 2:
-              ^
-autopep8 did not completely fix $(@D)/test/example.py
 py$(PYV): commands[2]> python test/acid.py --compare-bytecode test/example.py
 --->  Testing with $(@D)/test/example.py
 $(@D)/.tox/py$(PYV)/bin/python $(@D)/autopep8.py --max-line-length=79 --ignore=E71,E721,W $(@D)/test/example.py
 /tmp/XXXXXXXXXXX.py:70:1: E704 multiple statements on one line (def)
 def func_oneline(): print(1)
 ^
-/tmp/XXXXXXXXXXX.py:169:11: E225 missing whitespace around operator
-    if 1 <> 2:
-          ^
-/tmp/XXXXXXXXXXX.py:170:15: E225 missing whitespace around operator
-        if 2 <> 2:
-              ^
 /tmp/XXXXXXXXXXX.py:182:1: E101 indentation contains mixed spaces and tabs
 	print('abc')
 ^
