@@ -1520,6 +1520,14 @@ COMPONENT_BUILD_ENV += PATH="$(PATH)"
 COMPONENT_INSTALL_ENV += PATH="$(PATH)"
 COMPONENT_TEST_ENV += PATH="$(PATH)"
 
+# Some components perform (or attempt to perform) Git operations in their
+# source or build directories.  We should make sure they do not escape those
+# directories and operate on the top-level oi-userland Git repository instead.
+CONFIGURE_ENV += GIT_CEILING_DIRECTORIES="$(COMPONENT_DIR)"
+COMPONENT_BUILD_ENV += GIT_CEILING_DIRECTORIES="$(COMPONENT_DIR)"
+COMPONENT_INSTALL_ENV += GIT_CEILING_DIRECTORIES="$(COMPONENT_DIR)"
+COMPONENT_TEST_ENV += GIT_CEILING_DIRECTORIES="$(COMPONENT_DIR)"
+
 # Rewrite absolute source-code paths into relative for ccache, so that any
 # workspace with a shared CCACHE_DIR can benefit when compiling a component
 ifneq ($(strip $(CCACHE)),)
