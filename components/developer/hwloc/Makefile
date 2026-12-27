@@ -12,10 +12,11 @@
 # Copyright 2016-2018 Aurelien Larcher
 #
 
+USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         hwloc
-COMPONENT_VERSION_MAJOR=2.12
+COMPONENT_VERSION_MAJOR=2.16
 COMPONENT_VERSION=      $(COMPONENT_VERSION_MAJOR).0
 COMPONENT_SUMMARY=      hwloc - Portable Hardware Locality
 COMPONENT_PROJECT_URL=  https://www.open-mpi.org/projects/hwloc/
@@ -25,31 +26,19 @@ COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.bz2
 COMPONENT_ARCHIVE_URL= \
   https://download.open-mpi.org/release/hwloc/v$(COMPONENT_VERSION_MAJOR)/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH= sha256:06a0a2bdc0a5714e839164683846a0e936a896213758e9d37e49e232b89c58d4
+COMPONENT_ARCHIVE_HASH= sha256:ad05eb466b915a4f0e0228173d7e09974ac38760c38d5b6f060254c050fca12d
 COMPONENT_LICENSE=      BSD-2
-
-# When CONFIGURE_FIX_LIBTOOL_RPATH is integrated, we can remove local fix and enable it
-CONFIGURE_FIX_LIBTOOL_RPATH = no
+COMPONENT_ANITYA_ID=    13501
 
 include $(WS_MAKE_RULES)/common.mk
 
-CONFIGURE_OPTIONS+= --enable-cairo
-CONFIGURE_OPTIONS+= --enable-cpuid
-CONFIGURE_OPTIONS+= --enable-libxml2
-CONFIGURE_OPTIONS+= --enable-pci
-CONFIGURE_OPTIONS+= --enable-netloc
-CONFIGURE_OPTIONS+= --enable-plugins
+CONFIGURE_OPTIONS += --enable-cairo
+CONFIGURE_OPTIONS += --enable-cpuid
+CONFIGURE_OPTIONS += --enable-libxml2
+CONFIGURE_OPTIONS += --enable-pci
+CONFIGURE_OPTIONS += --enable-netloc
+CONFIGURE_OPTIONS += --enable-plugins
 
-CONFIGURE_ENV.64 += LT_SYS_LIBRARY_PATH="/lib/$(MACH64):/usr/lib/$(MACH64)"
-
-unexport SHELLOPTS
-COMPONENT_TEST_TRANSFORMS += \
-        '-n ' \
-        '-e "/TOTAL:/p" ' \
-        '-e "/SKIP:/p" ' \
-        '-e "/PASS:/p" ' \
-        '-e "/FAIL:/p" ' \
-        '-e "/ERROR:/p" '
 
 # Build dependencies
 REQUIRED_PACKAGES += system/header/header-picl
