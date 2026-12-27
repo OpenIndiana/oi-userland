@@ -5,7 +5,7 @@ pycryptodome-test-vectors 1.0.39
 rootdir: $(@D)
 configfile: pyproject.toml
 testpaths: Crypto.SelfTest
-collecting ... collected 111988 items
+collecting ... collected 112068 items
 
 Cipher/test_AEGIS.py::TestVectorsRFC::test[vector0-16-portable] PASSED
 Cipher/test_AEGIS.py::TestVectorsRFC::test[vector0-16-aesni] PASSED
@@ -2767,6 +2767,10 @@ Cipher/test_AEGIS.py::TestFSM::test_digest_or_verify[1] PASSED
 Cipher/test_AEGIS.py::TestFSM::test_digest_or_verify[2] PASSED
 Cipher/test_AEGIS.py::TestFSM::test_after_digest[1] PASSED
 Cipher/test_AEGIS.py::TestFSM::test_after_digest[2] PASSED
+Cipher/test_AEGIS.py::TestFSM::test_failed_call[encrypt-1] PASSED
+Cipher/test_AEGIS.py::TestFSM::test_failed_call[encrypt-2] PASSED
+Cipher/test_AEGIS.py::TestFSM::test_failed_call[decrypt-1] PASSED
+Cipher/test_AEGIS.py::TestFSM::test_failed_call[decrypt-2] PASSED
 Cipher/test_AEGIS.py::TestFSM::test_after_verify[1] PASSED
 Cipher/test_AEGIS.py::TestFSM::test_after_verify[2] PASSED
 Cipher/test_AES.py::test_armv8_module_loaded SKIPPED (ARMv8 AES inst...)
@@ -41276,6 +41280,7 @@ Cipher/test_KW.py::TestKW::test_rfc3394[tv4] PASSED
 Cipher/test_KW.py::TestKW::test_rfc3394[tv5] PASSED
 Cipher/test_KW.py::TestKW::test_neg1 PASSED
 Cipher/test_KW.py::TestKW::test_neg2 PASSED
+Cipher/test_KW.py::TestKW::test_single_use PASSED
 Cipher/test_KW.py::TestKW_Wycheproof::test_wycheproof[aes_wrap-1] PASSED
 Cipher/test_KW.py::TestKW_Wycheproof::test_wycheproof[aes_wrap-2] PASSED
 Cipher/test_KW.py::TestKW_Wycheproof::test_wycheproof[aes_wrap-3] PASSED
@@ -41443,6 +41448,7 @@ Cipher/test_KW.py::TestKW_Wycheproof::test_wycheproof[aes_wrap-164] PASSED
 Cipher/test_KW.py::TestKW_Wycheproof::test_wycheproof[aes_wrap-165] PASSED
 Cipher/test_KW.py::TestKWP::test_rfc5649[tv0] PASSED
 Cipher/test_KW.py::TestKWP::test_rfc5649[tv1] PASSED
+Cipher/test_KW.py::TestKWP::test_single_use PASSED
 Cipher/test_KW.py::TestKWP_Wycheproof::test_wycheproof[aes_kwp-1] PASSED
 Cipher/test_KW.py::TestKWP_Wycheproof::test_wycheproof[aes_kwp-2] PASSED
 Cipher/test_KW.py::TestKWP_Wycheproof::test_wycheproof[aes_kwp-3] PASSED
@@ -58651,6 +58657,18 @@ Protocol/test_HPKE.py::TestHPKE::test_neg_too_many_private_keys PASSED
 Protocol/test_HPKE.py::TestHPKE::test_neg_curve_mismatch PASSED
 Protocol/test_HPKE.py::TestHPKE::test_neg_psk PASSED
 Protocol/test_HPKE.py::TestHPKE::test_neg_wrong_enc PASSED
+Protocol/test_HPKE.py::TestHPKE::test_neg_enc_not_uncompressed[p256] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_neg_enc_not_uncompressed[p384] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_neg_enc_not_uncompressed[p521] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[bytearray-curve25519] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[bytearray-curve448] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[bytearray-p256] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[bytearray-p521] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[memoryview-curve25519] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[memoryview-curve448] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[memoryview-p256] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_enc_buffer_types[memoryview-p521] PASSED
+Protocol/test_HPKE.py::TestHPKE::test_neg_enc_not_buffer PASSED
 Protocol/test_HPKE.py::TestHPKE::test_neg_unseal_wrong_ct PASSED
 Protocol/test_HPKE.py::TestHPKE::test_neg_unseal_no_auth_data PASSED
 Protocol/test_HPKE.py::TestHPKE::test_unseal_after_invalid_ct PASSED
@@ -58789,6 +58807,18 @@ Protocol/test_HPKE.py::TestHPKE_TestVectors::test_hpke_unseal[124-kem12-aeadffff
 Protocol/test_HPKE.py::TestHPKE_TestVectors::test_hpke_unseal[125-kem12-aeadffff] PASSED
 Protocol/test_HPKE.py::TestHPKE_TestVectors::test_hpke_unseal[126-kem12-aeadffff] PASSED
 Protocol/test_HPKE.py::TestHPKE_TestVectors::test_hpke_unseal[127-kem12-aeadffff] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem40-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem40-memoryview] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem41-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem41-memoryview] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem42-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem42-memoryview] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem50-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem50-memoryview] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem51-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem51-memoryview] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem647a-bytearray] PASSED
+Protocol/test_HPKE.py::TestHPKE_PQ::test_enc_buffer_types[kem647a-memoryview] PASSED
 Protocol/test_HPKE.py::TestHPKE_PQ::test_round_trip[kem40-1] PASSED
 Protocol/test_HPKE.py::TestHPKE_PQ::test_round_trip[kem40-2] PASSED
 Protocol/test_HPKE.py::TestHPKE_PQ::test_round_trip[kem40-3] PASSED
@@ -58993,6 +59023,19 @@ Protocol/test_KDF.py::TestHKDF::test1[tv4] PASSED
 Protocol/test_KDF.py::TestHKDF::test1[tv5] PASSED
 Protocol/test_KDF.py::TestHKDF::test1[tv6] PASSED
 Protocol/test_KDF.py::TestHKDF::test2 PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv0-077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv1-06a6b88c5853361a06104c9ceb35b45cef760014904671014a193f40c15fc244] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv2-19ef24a32c717b167f33a91d6f648bdf96596776afdb6377ac434c1c293ccb04] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv3-9b6c18c432a7bf8f0e71c8eb88f4b30baa2ba243] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv4-8adae09a2a307059478d309b26c4115a224cfaf6] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv5-da8c8a73c7fa77288ec6f5e7c297786aa0d32d01] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_rfc5869[tv6-2adccada18779e7c2077ad2eb19d3f3e731385dd] PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_same_as_hkdf PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_context PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_multiple_keys PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_short_prk PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_keyword_only PASSED
+Protocol/test_KDF.py::TestHKDFExpand::test_output_limit PASSED
 Protocol/test_KDF.py::TestScrypt::test2[tv0] PASSED
 Protocol/test_KDF.py::TestScrypt::test2[tv1] PASSED
 Protocol/test_KDF.py::TestScrypt::test2[tv2] PASSED
@@ -60945,6 +60988,31 @@ Protocol/test_KDF.py::TestSP800_108_Counter::test_kdf_sp800_108_counter[1247] PA
 Protocol/test_KDF.py::TestSP800_108_Counter::test_kdf_sp800_108_counter[1248] PASSED
 Protocol/test_KDF.py::TestSP800_108_Counter::test_kdf_sp800_108_counter[1249] PASSED
 Protocol/test_KDF.py::TestSP800_108_Counter::test_kdf_sp800_108_counter[1250] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16-0-HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16-0-HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16-0-scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16-0-SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16--1-HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16--1-HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16--1-scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[16--1-SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-1-HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-1-HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-1-scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-1-SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-2-HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-2-HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-2-scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[0-2-SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[-4-3-HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[-4-3-HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[-4-3-scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_not_positive[-4-3-SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_return_types[HKDF] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_return_types[HKDF_expand] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_return_types[scrypt] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_return_types[SP800_108_Counter] PASSED
+Protocol/test_KDF.py::TestNumKeys::test_static_types PASSED
 Protocol/test_SecretSharing.py::TestGF2::test_mult_gf2 PASSED
 Protocol/test_SecretSharing.py::TestGF2::test_div_gf2 PASSED
 Protocol/test_SecretSharing.py::TestElement::test1 PASSED
@@ -80442,6 +80510,10 @@ PublicKey/test_import_ECC.py::TestImport::test_mismatch PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_none PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_only_0 PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_only_1 PASSED
+PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_curve_match PASSED
+PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_curve_mismatch PASSED
+PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_public_key_not_on_curve PASSED
+PublicKey/test_import_ECC.py::TestImport::test_import_private_rfc5915_unexpected_element PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_point_at_infinity[P-192-1.2.840.10045.3.1.1-24] PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_point_at_infinity[P-224-1.3.132.0.33-28] PASSED
 PublicKey/test_import_ECC.py::TestImport::test_import_point_at_infinity[P-256-1.2.840.10045.3.1.7-32] PASSED
@@ -81103,6 +81175,13 @@ PublicKey/test_import_RSA.py::TestImport_2048::test_import_openssh_private_clear
 PublicKey/test_import_RSA.py::TestImport_2048::test_import_openssh_private_limit PASSED
 PublicKey/test_import_RSA.py::TestImport_2048::test_import_openssh_private_password PASSED
 PublicKey/test_import_RSA.py::TestImport_2048::test_import_pkcs8_private PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_formats PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_openssh PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_public_key PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_import_key_values PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_construct_values PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_composite_factor PASSED
+PublicKey/test_import_RSA.py::TestKeyCheck::test_other_checks_remain PASSED
 PublicKey/test_import_SLHDSA.py::TestExport::test_public[ParamSet.SLH_DSA_SHA2_128s] PASSED
 PublicKey/test_import_SLHDSA.py::TestExport::test_public[ParamSet.SLH_DSA_SHA2_128f] PASSED
 PublicKey/test_import_SLHDSA.py::TestExport::test_public[ParamSet.SLH_DSA_SHA2_192s] PASSED
@@ -111880,6 +111959,7 @@ Util/test_raw_api.py::TestLoadLib::test_same_declarations_twice PASSED
 Util/test_raw_api.py::TestLoadLib::test_same_declarations_from_threads PASSED
 Util/test_raw_api.py::TestPrecompiled::test_not_precompiled PASSED
 Util/test_raw_api.py::TestPrecompiled::test_without_precompiled PASSED
+Util/test_raw_api.py::TestPrecompiled::test_objects_alive_at_exit PASSED
 Util/test_raw_api.py::TestPrecompiled::test_optimize_2[True] PASSED
 Util/test_raw_api.py::TestPrecompiled::test_optimize_2[False] PASSED
 Util/test_raw_api.py::TestUint8Ptr::test_bytearray_held PASSED
@@ -111996,4 +112076,4 @@ Util/test_threads.py::test_threads_cannot_start[2-scrypt] PASSED
 Util/test_threads.py::test_threads_cannot_start[2-SLH-DSA] PASSED
 Util/test_threads.py::test_threads_cannot_start[2-Argon2] PASSED
 
-======== 111884 passed, 104 skipped ========
+======== 111964 passed, 104 skipped ========
