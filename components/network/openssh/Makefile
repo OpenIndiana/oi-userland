@@ -29,19 +29,20 @@ include ../../../make-rules/shared-macros.mk
 COMPONENT_NAME=		openssh
 #   OpenSSH <x>.<y>p<n>     => IPS <x>.<y>.0.<n>
 #   OpenSSH <x>.<y>.<z>p<n> => IPS <x>.<y>.<z>.<n>
-COMPONENT_VERSION=	10.6.0.2
-HUMAN_VERSION=		10.6p2
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	10.7.0.2
+HUMAN_VERSION=		10.7p2
 COMPONENT_SUMMARY=	OpenSSH client and associated utilities
-# OpenSSH made a mistake when releasing openssh 10.0p1 which identifies itself as 10.0p2.
-COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
+# The openssh-10.7p2.tar.gz is byte-identical to openssh-10.7p1.tar.gz;
+# The archive root is openssh-10.7p1/ though, so COMPONENT_SRC is pinned to that name.
+COMPONENT_SRC=		$(COMPONENT_NAME)-10.7p1
 COMPONENT_PROJECT_URL=	https://www.openssh.org
-COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+COMPONENT_ARCHIVE=	$(COMPONENT_NAME)-10.7p2.tar.gz
+COMPONENT_ARCHIVE_HASH=	sha256:16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
 COMPONENT_ARCHIVE_URL=	https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=	network/ssh
 COMPONENT_LICENSE=	BSD, BSD-like
 COMPONENT_LICENSE_FILE=	LICENCE
+COMPONENT_ANITYA_ID=	2565
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -49,8 +50,7 @@ PATH = $(PATH.gnu)
 
 COMPONENT_PREP_ACTION = ( cd $(@D) ; autoreconf -f -i )
 
-# In 2026 builds, apparently we get gnu23 by default, which causes errors
-# with tcp-wrappers headers the way they are worded for older standard.
+# The default gnu23 causes errors with tcp-wrappers headers.
 CFLAGS += -std=gnu17
 
 CFLAGS += -DSET_USE_PAM
@@ -65,12 +65,6 @@ CFLAGS += -DOPTION_DEFAULT_VALUE
 CFLAGS += -DSANDBOX_SOLARIS
 CFLAGS += -DPER_SESSION_XAUTHFILE
 CFLAGS += -I$(OPENSSL_INCDIR)
-
-# We need to disable lazyloading of dynamic dependent libraries. During the
-# pre-authentication phase, sshd will chroot to /var/empty which doesn't
-# contain any files. If we use lazyloading, sshd will fail to find any
-# libraries that it needs.
-#LDFLAGS += -B direct -z nolazyload
 
 # Link OpenSSH with libumem
 LDFLAGS += -lumem
