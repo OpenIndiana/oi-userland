@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		annotated_types
-HUMAN_VERSION =			0.8.0
+HUMAN_VERSION =			0.9.0
 COMPONENT_SUMMARY =		Reusable constraint types to use with typing.Annotated
 COMPONENT_PROJECT_URL =		https://github.com/annotated-types/annotated-types
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7
+	sha256:11f17b0eb9a5cfd57c449c85cc6e642cd0f741ed77b0f9edd66b90d1b693aeb4
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
