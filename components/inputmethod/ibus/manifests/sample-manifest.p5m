@@ -10,7 +10,7 @@
 #
 
 #
-# Copyright 2025 <contributor>
+# Copyright 2026 <contributor>
 #
 
 set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
@@ -25,10 +25,10 @@ license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
 
 file path=etc/dconf/db/ibus.d/00-upstream-settings
 file path=etc/dconf/profile/ibus
-file path=etc/xdg/Xwayland-session.d/10-ibus-x11
 file path=usr/bin/ibus
 file path=usr/bin/ibus-daemon
 file path=usr/bin/ibus-setup
+file path=usr/include/ibus-1.0/ibus-visibility.h
 file path=usr/include/ibus-1.0/ibus.h
 file path=usr/include/ibus-1.0/ibusaccelgroup.h
 file path=usr/include/ibus-1.0/ibusattribute.h
@@ -52,6 +52,7 @@ file path=usr/include/ibus-1.0/ibuskeys.h
 file path=usr/include/ibus-1.0/ibuskeysyms-compat.h
 file path=usr/include/ibus-1.0/ibuskeysyms.h
 file path=usr/include/ibus-1.0/ibuslookuptable.h
+file path=usr/include/ibus-1.0/ibusmessage.h
 file path=usr/include/ibus-1.0/ibusobject.h
 file path=usr/include/ibus-1.0/ibusobservedpath.h
 file path=usr/include/ibus-1.0/ibuspanelservice.h
@@ -73,9 +74,9 @@ file path=usr/lib/$(MACH64)/girepository-1.0/IBus-1.0.typelib
 file path=usr/lib/$(MACH64)/gtk-2.0/2.10.0/immodules/im-ibus.so
 file path=usr/lib/$(MACH64)/gtk-3.0/3.0.0/immodules/im-ibus.so
 file path=usr/lib/$(MACH64)/gtk-4.0/4.0.0/immodules/libim-ibus.so
-link path=usr/lib/$(MACH64)/libibus-1.0.so target=libibus-1.0.so.5.0.529
-link path=usr/lib/$(MACH64)/libibus-1.0.so.5 target=libibus-1.0.so.5.0.529
-file path=usr/lib/$(MACH64)/libibus-1.0.so.5.0.529
+link path=usr/lib/$(MACH64)/libibus-1.0.so target=libibus-1.0.so.5.0.535
+link path=usr/lib/$(MACH64)/libibus-1.0.so.5 target=libibus-1.0.so.5.0.535
+file path=usr/lib/$(MACH64)/libibus-1.0.so.5.0.535
 file path=usr/lib/$(MACH64)/pkgconfig/ibus-1.0.pc
 file path=usr/lib/python$(PYVER)/vendor-packages/gi/overrides/IBus.py
 file path=usr/libexec/ibus-dconf
@@ -154,22 +155,31 @@ file path=usr/share/ibus/keymaps/kr
 file path=usr/share/ibus/keymaps/modifiers
 file path=usr/share/ibus/keymaps/us
 file path=usr/share/ibus/setup/__pycache__/emojilang.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/emojilang.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/emojilang.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/engineabout.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/engineabout.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/engineabout.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/enginecombobox.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/enginecombobox.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/enginecombobox.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/enginedialog.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/enginedialog.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/enginedialog.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/enginetreeview.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/enginetreeview.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/enginetreeview.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/i18n.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/i18n.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/i18n.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/icon.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/icon.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/icon.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/keyboardshortcut.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/keyboardshortcut.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/keyboardshortcut.cpython-39.pyc
 file path=usr/share/ibus/setup/__pycache__/main.cpython-39.opt-1.pyc
+file path=usr/share/ibus/setup/__pycache__/main.cpython-39.opt-2.pyc
 file path=usr/share/ibus/setup/__pycache__/main.cpython-39.pyc
 file path=usr/share/ibus/setup/emojilang.py
 file path=usr/share/ibus/setup/engineabout.py
@@ -199,6 +209,7 @@ file path=usr/share/locale/ca/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/cs/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/da/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/de/LC_MESSAGES/ibus10.mo
+file path=usr/share/locale/el/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/en_GB/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/es/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/et/LC_MESSAGES/ibus10.mo
@@ -215,8 +226,11 @@ file path=usr/share/locale/id/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/it/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/ja/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/ka/LC_MESSAGES/ibus10.mo
+file path=usr/share/locale/kab/LC_MESSAGES/ibus10.mo
+file path=usr/share/locale/kk/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/kn/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/ko/LC_MESSAGES/ibus10.mo
+file path=usr/share/locale/lo/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/lv/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/ml/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/mn/LC_MESSAGES/ibus10.mo
@@ -229,6 +243,7 @@ file path=usr/share/locale/pa/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/pl/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/pt/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/pt_BR/LC_MESSAGES/ibus10.mo
+file path=usr/share/locale/ro/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/ru/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/sq/LC_MESSAGES/ibus10.mo
 file path=usr/share/locale/sr/LC_MESSAGES/ibus10.mo

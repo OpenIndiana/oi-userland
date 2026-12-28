@@ -17,18 +17,18 @@ USE_DEFAULT_TEST_TRANSFORMS= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ibus
-COMPONENT_VERSION=      1.5.29
-COMPONENT_REVISION=      1
+COMPONENT_VERSION=      1.5.35
 COMPONENT_SUMMARY=      iBus - Intelligent Input Bus
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:4a457f10e29da0623e96cbbaca89cc529145587141f8e64c305f17dc875d5e6e
+COMPONENT_ARCHIVE_HASH= sha256:a4fe45deae5d751a3587a81deebe59e17962286f71af41675894fa2ab96f59f4
 COMPONENT_PROJECT_URL=  https://github.com/ibus/ibus
 COMPONENT_ARCHIVE_URL=  $(COMPONENT_PROJECT_URL)/releases/download/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=			system/input-method/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=	System/Internationalization
 COMPONENT_LICENSE=		LGPLv2.1
 COMPONENT_LICENSE_FILE=	COPYING
+COMPONENT_ANITYA_ID=	1352
 
 include $(WS_MAKE_RULES)/common.mk
 
@@ -36,12 +36,14 @@ PATH= $(PATH.gnu)
 
 CFLAGS += -Wno-error=implicit-function-declaration
 
+LDFLAGS += -lsocket
+
 # Force rebuilding C sources from vala sources to avoid Wayland dependencies
 # Workaround for https://github.com/ibus/ibus/issues/2609
-COMPONENT_POST_UNPACK_ACTION += $(TOUCH) $(SOURCE_DIR)/ui/gtk3/*.vala ;
+COMPONENT_POST_UNPACK_ACTION += $(TOUCH) $(SOURCE_DIR)/ui/gtk3/*.vala $(SOURCE_DIR)/tools/*.vala ;
 
 # Missing files in build dir for configure without this.
-COMPONENT_PRE_CONFIGURE_ACTION= ( $(CLONEY) $(SOURCE_DIR) $(@D) )
+CLONEY_MODE= symlink
 
 CONFIGURE_SCRIPT= $(@D)/configure
 
@@ -57,20 +59,27 @@ CONFIGURE_OPTIONS += --disable-emoji-dict
 CONFIGURE_OPTIONS += --disable-unicode-dict
 CONFIGURE_OPTIONS += --disable-systemd-services
 CONFIGURE_OPTIONS += --disable-wayland
+# The 1.5.35 tarball still sets ibus_beta_version to rc1, which enables
+# product build flags (-Wl,-z,relro) that illumos ld does not support.
+CONFIGURE_OPTIONS += --disable-product-build
 
 CONFIGURE_ENV += PYTHON="$(PYTHON)"
 CONFIGURE_ENV += am_cv_python_pythondir="$(PYTHON_VENDOR_PACKAGES)"
 CONFIGURE_ENV += am_cv_python_pyexecdir="$(PYTHON_VENDOR_PACKAGES)"
 
+# We build with --disable-wayland; do not package the Xwayland session script.
+COMPONENT_POST_INSTALL_ACTION += $(RM) $(PROTOETCDIR)/xdg/Xwayland-session.d/10-ibus-x11 ;
+
 # CFLAGS are not passed to compiler when g-ir-scanner is used
 COMPONENT_BUILD_ENV += CFLAGS="$(CFLAGS)"
 COMPONENT_BUILD_ENV += CC="$(CC)"
 
-# Note: Running the tests need X11 and testing gets stuck at the ibus-compose tests.
-# Furhter note that starting with 1.5.28 tests get stuck at ibus-bus tests (the very first tests).
+# Testing needs an X server.  Use display :99 rather than :0 because :0 might
+# already served by an ordinary X server.
+TEST_X_DISPLAY = :99
 TEST_REQUIRED_PACKAGES += x11/server/xvfb
-COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb :1 >/dev/null 2>&1 &
-COMPONENT_TEST_ENV += DISPLAY=:1
+COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb $(TEST_X_DISPLAY) >/dev/null 2>&1 &
+COMPONENT_TEST_ENV += DISPLAY=$(TEST_X_DISPLAY)
 COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
 
 # Manually added build dependencies
