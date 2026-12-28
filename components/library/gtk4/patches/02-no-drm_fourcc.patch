@@ -1,0 +1,12 @@
+--- gtk-4.16.13/meson.build.old	2026-10-17 23:47:42.857358281 -0400
++++ gtk-4.16.13/meson.build	2026-10-17 23:49:15.684894627 -0400
+@@ -634,7 +634,9 @@
+ # We only care about drm_fourcc.h for all the fourccs,
+ # but not about linking to libdrm
+ libdrm_dep = libdrm_dep.partial_dependency(includes: true, compile_args: true)
++if os_linux
+ cdata.set('HAVE_DRM_FOURCC_H', libdrm_dep.found())
++endif
+ 
+ cdata.set('HAVE_DMABUF', cc.has_header('linux/dma-buf.h'))
+ 

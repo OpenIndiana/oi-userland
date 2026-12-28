@@ -23,10 +23,10 @@ include ../../../make-rules/shared-macros.mk
 # https://blog.gtk.org/2016/09/01/versioning-and-long-term-stability-promise-in-gtk/
 
 COMPONENT_NAME =		gtk
-HUMAN_VERSION =			4.18.6
+HUMAN_VERSION =			4.22.5
 COMPONENT_SUMMARY =		The GTK toolkit
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:e1817c650ddc3261f9a8345b3b22a26a5d80af154630dedc03cc7becefffd0fa
+	sha256:7fd725deb2cb3f8dc218ad862c5056ff8548f49d3b0e4081796e444c22d19686
 COMPONENT_PROJECT_URL =		https://www.gtk.org/
 COMPONENT_FMRI =		library/desktop/gtk4
 COMPONENT_CLASSIFICATION =	Desktop (GNOME)/Libraries
@@ -57,6 +57,12 @@ TEST_REQUIRED_PACKAGES += x11/server/xvfb
 COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb :1 >/dev/null 2>&1 &
 COMPONENT_TEST_ENV += DISPLAY=:1
 COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
+
+# Avoid these errors:
+# Fontconfig error: No writable cache directories
+#         /var/cache/fontconfig
+#         /.cache/fontconfig
+COMPONENT_TEST_ENV += HOME=/tmp
 
 #
 # Installed gtk4 libraries are causing many tests to fail and we didn't found a
@@ -91,7 +97,6 @@ REQUIRED_PACKAGES += library/python/docutils
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(JPEG_IMPLEM_PKG)
 REQUIRED_PACKAGES += image/library/libpng16
-REQUIRED_PACKAGES += image/library/librsvg
 REQUIRED_PACKAGES += image/library/libtiff
 REQUIRED_PACKAGES += library/c++/harfbuzz
 REQUIRED_PACKAGES += library/desktop/cairo
@@ -100,7 +105,6 @@ REQUIRED_PACKAGES += library/desktop/graphene
 REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/fribidi
 REQUIRED_PACKAGES += library/glib2
-REQUIRED_PACKAGES += library/print/cups-libs
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/fontconfig
 REQUIRED_PACKAGES += system/library/math
