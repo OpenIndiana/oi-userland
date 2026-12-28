@@ -23,9 +23,9 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		glib
-HUMAN_VERSION=		2.86.5
+HUMAN_VERSION=		2.90.3
 COMPONENT_SUMMARY=	GNOME core libraries
-COMPONENT_ARCHIVE_HASH=	sha256:ce85a947bb8b3c0204dbeff79aec39bcb46371c6fafb64ba5b8726c71e038d5f
+COMPONENT_ARCHIVE_HASH= sha256:03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
 COMPONENT_FMRI=		library/glib2
 COMPONENT_CLASSIFICATION= Desktop (GNOME)/Libraries
 COMPONENT_LICENSE=	LGPL-2.1-only
@@ -53,17 +53,19 @@ CPPFLAGS += $(CPP_POSIX)
 # Workaround for https://www.illumos.org/issues/16836
 CPPFLAGS += $(CPP_XPG6MODE)
 
-# We do not have getxattr() so disable xattr
-CONFIGURE_OPTIONS += -Dxattr=false
 CONFIGURE_OPTIONS.64 += -Dman-pages=enabled
 CONFIGURE_OPTIONS += -Druntime_dir=$(VARDIR)/run
-CONFIGURE_OPTIONS += -Dselinux=disabled
-CONFIGURE_OPTIONS += -Dlibmount=disabled
+CONFIGURE_OPTIONS += -Db_asneeded=false
 CONFIGURE_OPTIONS += -Dbsymbolic_functions=false
-CONFIGURE_OPTIONS += -Dfam=true
 CONFIGURE_OPTIONS += -Ddtrace=disabled
+CONFIGURE_OPTIONS += -Dfam=true
+CONFIGURE_OPTIONS += -Dforce_posix_threads=true
+CONFIGURE_OPTIONS += -Dlibmount=disabled
+CONFIGURE_OPTIONS += -Dselinux=disabled
 CONFIGURE_OPTIONS += -Dsystemtap=disabled
 CONFIGURE_OPTIONS += -Dsysprof=disabled
+# We do not have getxattr() so disable xattr
+CONFIGURE_OPTIONS += -Dxattr=false
 # see https://gitlab.gnome.org/GNOME/glib/-/issues/3421
 CONFIGURE_OPTIONS += -Dglib_debug=disabled
 # Our 32 bit libelf is missing the large file support
