@@ -18,12 +18,12 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ffmpeg
-COMPONENT_VERSION=	9.0.2
+COMPONENT_VERSION=	9.1
 FFMPEG_VERSION=		$(firstword $(subst ., ,$(HUMAN_VERSION)))
 COMPONENT_SUMMARY=      A very fast video and audio converter
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+COMPONENT_ARCHIVE_HASH=	sha256:1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 COMPONENT_PROJECT_URL=  https://www.ffmpeg.org
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/releases/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         video/ffmpeg
@@ -128,6 +128,31 @@ COMPONENT_TEST_TRANSFORMS+= '-n -e "/TEST/p" -e "/^IGNORE/p" '
 # ffmpeg's libraries.
 COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
+# Dynamic library version numbers
+define sover
+$(eval $(1)_SOVER = $(2))
+$(eval SOVERS += $(1))
+endef
+
+$(call sover,LIBAVUTIL,61.19.100)
+$(call sover,LIBAVCODEC,63.24.100)
+$(call sover,LIBAVFORMAT,63.16.100)
+$(call sover,LIBAVDEVICE,63.5.100)
+$(call sover,LIBAVFILTER,12.8.100)
+$(call sover,LIBSWSCALE,10.5.100)
+$(call sover,LIBSWRESAMPLE,7.6.100)
+
+# Undo some unvanted HUMAN_VERSION replacements
+GENERATE_EXTRA_SED += -e 's/\(lib[^ ]*\)$$(HUMAN_VERSION)/\1$(HUMAN_VERSION)/'
+
+# Replace library version numbers by macros
+define sover-replace
+GENERATE_EXTRA_SED += -e 's/so\.$(subst .,\.,$($(1)_SOVER))$$$$/so.$$$$($(1)_SOVER)/'
+PKG_VARS += $(1)_SOVER
+endef
+
+$(foreach lib,$(SOVERS),$(eval $(call sover-replace,$(lib))))
+
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += audio/lame
@@ -147,12 +172,13 @@ REQUIRED_PACKAGES += library/video/libass
 REQUIRED_PACKAGES += library/video/libvpx
 REQUIRED_PACKAGES += library/video/x264
 REQUIRED_PACKAGES += library/video/x265
-REQUIRED_PACKAGES += library/video/x265-41
+REQUIRED_PACKAGES += library/video/x265-44
 REQUIRED_PACKAGES += library/video/xvid
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/math
 REQUIRED_PACKAGES += video/rtmpdump
+REQUIRED_PACKAGES += web/curl
 REQUIRED_PACKAGES += x11/library/libdrm
 REQUIRED_PACKAGES += x11/library/libx11
 REQUIRED_PACKAGES += x11/library/libxcb
