@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Email-Simple
-HUMAN_VERSION =			2.220
+HUMAN_VERSION =			2.221
 COMPONENT_SUMMARY =		simple parsing of RFC2822 message format and headers
 COMPONENT_CPAN_AUTHOR =		RJBS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a75a77adb2124bc9b07dcfbee5661f7073e35095c014511a83868243b564b702
+	sha256:5cc0414abcd1fa0ade22f4bcb14ac1cf2d1b64c96caac4d28104686548e5baf8
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
