@@ -39,13 +39,8 @@ PATH= $(QT6_BINDIR):$(PATH.gnu)
 
 LDFLAGS += -Wl,-rpath,$(QT6_LIBDIR)
 CMAKE_OPTIONS += -DCMAKE_PREFIX_PATH=$(QT6_LIBDIR)/cmake
-# nheko can build both helper libraries from its bundled sources, but those are
-# not packaged, so take the oi-userland ones instead:
-#   library/qt6/qtkeychain          (find_package(Qt6Keychain))
-#   library/qt6/kdsingleapplication (find_package(KDSingleApplication-qt6))
 # Qt6 only loads the private module packages (Qt6::QmlPrivate, needed by nheko)
-# when QT_FIND_PRIVATE_MODULES is set; a distribution install has no
-# Qt6Qml-build.cmake and no QT_REPO_MODULE_VERSION, so the target would be missing.
+# when QT_FIND_PRIVATE_MODULES is set.
 CMAKE_OPTIONS += -D QT_FIND_PRIVATE_MODULES=ON
 
 # Qt 6.10 deprecates QSortFilterProxyModel::invalidateFilter(), which nheko still
@@ -55,6 +50,7 @@ CXXFLAGS += -Wno-error=deprecated-declarations -Wno-error=unused-result
 # Manually added build dependencies
 REQUIRED_PACKAGES += library/c++/nlohmann-json
 REQUIRED_PACKAGES += database/lmdb/library/c++/lmdbxx
+REQUIRED_PACKAGES += text/asciidoc
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
