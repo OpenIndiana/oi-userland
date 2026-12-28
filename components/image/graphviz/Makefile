@@ -29,6 +29,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=			graphviz
 COMPONENT_VERSION=		16.1.3
+COMPONENT_REVISION=		1
 COMPONENT_DESCRIPTION=	The Graphviz layout programs take descriptions of graphs in a \
             simple text language, and make diagrams in useful formats, such as images and SVG \
             for web pages, PDF or PostScript for inclusion in other documents; or display in an \
@@ -109,7 +110,6 @@ CONFIGURE_ENV += RUBY_VER=$(RUBY_VERSION)
 # the library sonames (pkgdepend then cannot resolve the stale soname).
 CONFIGURE_OPTIONS += --disable-man-pdfs
 CONFIGURE_OPTIONS += --disable-sharp
-#CONFIGURE_OPTIONS += --disable-go
 CONFIGURE_OPTIONS += --disable-ocaml
 CONFIGURE_OPTIONS += --enable-php
 CONFIGURE_OPTIONS += --disable-python
@@ -135,14 +135,14 @@ COMPONENT_POST_INSTALL_ACTION += \
 		done ; \
 	done ;
 
-# fix tcl man pages
+# The Tcl bindings' man pages are installed as *.3tcl; they used to be moved
+# to man3tcl with compatibility links under man3, but runtime/tcl-8 now
+# occupies man3tcl with a mediator link, so deliver them directly under
+# man3 with the -tcl suffix (the names the links already used).
 COMPONENT_POST_INSTALL_ACTION += \
 	cd $(PROTOUSRSHAREMAN3DIR) ; \
-	$(RM) -r ../man3tcl ; \
-	$(MKDIR) ../man3tcl ; \
 	for f in *.3tcl ; do \
-		$(MV) $$f ../man3tcl ; \
-		$(SYMLINK) ../man3tcl/$$f $${f%.3tcl}-tcl.3 ; \
+		$(MV) $$f $${f%.3tcl}-tcl.3 ; \
 	done ;
 
 # python vendor-packages
