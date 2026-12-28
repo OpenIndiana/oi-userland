@@ -27,15 +27,17 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		rsyslog
 COMPONENT_VERSION=	8.2612.1
+COMPONENT_REVISION=	1
+COMPONENT_SUMMARY=	reliable and extended syslogd
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=	https://www.rsyslog.com/
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
 COMPONENT_ARCHIVE_HASH=	sha256:b9e5b35504236d9ae810727918f158018a11c305caa7b390b402fd7aff64a25e
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)files/download/$(COMPONENT_NAME)/$(COMPONENT_ARCHIVE)
-COMPONENT_SUMMARY=	reliable and extended syslogd
 COMPONENT_FMRI=		system/rsyslog
-COMPONENT_LICENSE=	GPLv3
 COMPONENT_CLASSIFICATION= System/Administration and Configuration
+COMPONENT_LICENSE=	GPLv3
+COMPONENT_ANITYA_ID=	4218
 
 include $(WS_TOP)/make-rules/common.mk
 
@@ -67,7 +69,6 @@ CONFIGURE_OPTIONS +=	--enable-omuxsock
 CONFIGURE_OPTIONS +=	--enable-omprog
 # the impstats push mode (default since 8.2602.0) needs snappy
 CONFIGURE_OPTIONS +=	--disable-impstats-push
-#CONFIGURE_OPTIONS +=	--enable-ommongodb
 CONFIGURE_OPTIONS +=	--enable-omtcl
 CONFIGURE_OPTIONS +=	--enable-omhttpfs
 CONFIGURE_OPTIONS +=	--enable-mmsnmptrapd

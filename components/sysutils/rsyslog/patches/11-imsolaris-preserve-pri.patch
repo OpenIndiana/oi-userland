@@ -1,0 +1,25 @@
+The parser refactoring in 8.2612.x made parserParsePRI() overwrite the
+message priority with DEFUPRI (user.notice) even when NO_PRI_IN_RAW is set.
+The imsolaris input module sets the real priority from the log_ctl header
+before parsing, so all local log messages ended up as user.notice and only
+matched the catch-all rule in /etc/rsyslog.conf (messages went to
+/var/log/misc.log instead of /var/adm/messages, auth.log, daemon.log, etc.).
+    
+Restore the pre-8.2612 behaviour and leave the priority set by the input
+module untouched when NO_PRI_IN_RAW is set.
+--- rsyslog-8.2612.1/runtime/parser.c.orig
++++ rsyslog-8.2612.1/runtime/parser.c
+@@ -671,10 +671,10 @@
+     DEFiRet;
+ 
+     /* pull PRI */
+-    pri = DEFUPRI;
+     if (pMsg->msgFlags & NO_PRI_IN_RAW) {
+-        /* In this case, simply do so as if the pri would be right at top */
+-        msgSetPRI(pMsg, pri);
++        /* In this case, simply do so as if the pri would be right at top.
++         * The input module has already set the PRI from its own metadata,
++         * so do not overwrite it with the default priority here. */
+         MsgSetAfterPRIOffs(pMsg, 0);
+     } else {
+         pri = parsePRIFromRaw(pMsg->pszRawMsg, pMsg->iLenRawMsg, &afterPRIOffs);
