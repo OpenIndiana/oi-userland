@@ -1,0 +1,22 @@
+# illumos: leave the temporary directory before removing it.
+#
+# isolated-tmux-start changes into $tmpdir, and the cleanup function runs on
+# fish_exit, i.e. while the shell is still inside $tmpdir.  illumos refuses
+# rmdir() of the caller's own current directory with EINVAL, so `rm -r $tmpdir`
+# fails there ("rm: cannot remove '<dir>': Invalid argument") and every
+# tmux test reports that error as unexpected stderr.  Changing to / first makes
+# the removal succeed; on Linux the same sequence already works.
+
+--- a/tests/test_functions/isolated-tmux-start.fish
++++ b/tests/test_functions/isolated-tmux-start.fish
+@@ -18,6 +18,10 @@
+ 
+     function isolated-tmux-cleanup --on-event fish_exit --inherit-variable tmpdir
+         isolated-tmux kill-server
++        # illumos refuses to remove the current directory of the calling
++        # process (rmdir fails with EINVAL), and this shell is still inside
++        # $tmpdir when the cleanup runs; leave it first (harmless elsewhere).
++        cd /
+         rm -r $tmpdir
+     end
+ 

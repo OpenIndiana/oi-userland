@@ -22,6 +22,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		fish
 COMPONENT_VERSION=	4.10.0
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	Fish is a smart and user-friendly command line shell
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=	https://fishshell.com
@@ -32,6 +33,7 @@ COMPONENT_FMRI=		shell/fish
 COMPONENT_CLASSIFICATION=	System/Shells
 COMPONENT_LICENSE=	GPLv2
 COMPONENT_LICENSE_FILE=       COPYING
+COMPONENT_ANITYA_ID=	815
 
 include $(WS_MAKE_RULES)/common.mk
 PATH= $(PATH.gnu)
@@ -66,10 +68,16 @@ COMPONENT_TEST_TRANSFORMS += -n
 COMPONENT_TEST_TRANSFORMS += '-e "/FAILED/p" '
 COMPONENT_TEST_TRANSFORMS += '-e "/PASSED/p" '
 
+# Sort the results so that they are stored in git sorted and only real
+# differences show up.
+COMPONENT_TEST_TRANSFORMS += \
+	"| $(SORT) | $(COMPONENT_TEST_TRANSFORMER) -e ''"
+
 PKG_HARDLINKS += usr/bin/fish
 
 # Manually added dependencies (for tests)
-PYTHON_REQUIRED_PACKAGES += library/python/pexpect
+TEST_REQUIRED_PACKAGES.python += library/python/pexpect
+TEST_REQUIRED_PACKAGES += terminal/tmux
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
