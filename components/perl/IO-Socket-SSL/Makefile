@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		IO-Socket-SSL
-HUMAN_VERSION =			2.099
+HUMAN_VERSION =			2.100
 COMPONENT_SUMMARY =		Nearly transparent SSL encapsulation for IO::Socket::INET.
 COMPONENT_CPAN_AUTHOR =		SULLR
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a0be800ff4852b1567ee5500e772417ad7a360abff80c01b5b875c15d44be832
+	sha256:7393c161e1b0195b4a7512527f901f78796a057e5e62abefa9c551ba8eeb9273
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
