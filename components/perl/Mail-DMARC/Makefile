@@ -19,11 +19,11 @@ BUILD_STYLE = modulebuild
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Mail-DMARC
-HUMAN_VERSION =			2.20260724
+HUMAN_VERSION =			2.20261227
 COMPONENT_SUMMARY =		Perl implementation of DMARC
 COMPONENT_CPAN_AUTHOR =		MSIMERSON
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:1e90900a655430318ea1e721869f406d0d05ce46ac84d48835aeb1b85a1221d0
+	sha256:a7b5f9fac4e90bdc7f2cebead52d1b5f495b138d6973f6dd19c225a85d68a913
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -47,27 +47,22 @@ REQUIRED_PACKAGES.perl += library/perl-5/email-mime
 REQUIRED_PACKAGES.perl += library/perl-5/email-sender
 REQUIRED_PACKAGES.perl += library/perl-5/email-simple
 REQUIRED_PACKAGES.perl += library/perl-5/encode
-REQUIRED_PACKAGES.perl += library/perl-5/extutils-makemaker
 REQUIRED_PACKAGES.perl += library/perl-5/file-sharedir
 REQUIRED_PACKAGES.perl += library/perl-5/file-sharedir-install
 REQUIRED_PACKAGES.perl += library/perl-5/getopt-long
 REQUIRED_PACKAGES.perl += library/perl-5/http-tiny
 REQUIRED_PACKAGES.perl += library/perl-5/io-compress
 REQUIRED_PACKAGES.perl += library/perl-5/io-socket-ssl
+REQUIRED_PACKAGES.perl += library/perl-5/json
 REQUIRED_PACKAGES.perl += library/perl-5/mail-dkim
 REQUIRED_PACKAGES.perl += library/perl-5/module-build
 REQUIRED_PACKAGES.perl += library/perl-5/module-load
 REQUIRED_PACKAGES.perl += library/perl-5/net-dns
 REQUIRED_PACKAGES.perl += library/perl-5/net-imap-simple
-REQUIRED_PACKAGES.perl += library/perl-5/net-ip
-REQUIRED_PACKAGES.perl += library/perl-5/net-smtps
-REQUIRED_PACKAGES.perl += library/perl-5/net-ssleay
+REQUIRED_PACKAGES.perl += library/perl-5/net-server
 REQUIRED_PACKAGES.perl += library/perl-5/pod-usage
-REQUIRED_PACKAGES.perl += library/perl-5/regexp-common
 REQUIRED_PACKAGES.perl += library/perl-5/socket
-REQUIRED_PACKAGES.perl += library/perl-5/socket6
 REQUIRED_PACKAGES.perl += library/perl-5/sys-syslog
-REQUIRED_PACKAGES.perl += library/perl-5/test-file-sharedir
 REQUIRED_PACKAGES.perl += library/perl-5/uri
 REQUIRED_PACKAGES.perl += library/perl-5/xml-libxml
 REQUIRED_PACKAGES.perl += runtime/perl
