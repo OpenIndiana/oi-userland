@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Email-MIME-ContentType
-HUMAN_VERSION =			1.029
+HUMAN_VERSION =			1.030
 COMPONENT_SUMMARY =		Parse and build a MIME Content-Type or Content-Disposition Header
 COMPONENT_CPAN_AUTHOR =		RJBS
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:73ec9c5bc4b0862f976b696d08369c95aad5dd4763e7eef7071b184c2eb6351f
+	sha256:c1e18178299df333a0d266fd0f0e8ab4b1e4212d7cd7c0bdcc460e7058e5d08c
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
