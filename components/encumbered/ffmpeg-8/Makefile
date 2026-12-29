@@ -18,13 +18,12 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ffmpeg
-COMPONENT_VERSION=	8.1.3
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=	8.1.4
 FFMPEG_VERSION=		$(firstword $(subst ., ,$(HUMAN_VERSION)))
 COMPONENT_SUMMARY=      A very fast video and audio converter
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3
+COMPONENT_ARCHIVE_HASH=	sha256:8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac
 COMPONENT_PROJECT_URL=  https://www.ffmpeg.org
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/releases/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         video/ffmpeg
@@ -129,6 +128,31 @@ COMPONENT_TEST_TRANSFORMS+= '-n -e "/TEST/p" -e "/^IGNORE/p" '
 # ffmpeg's libraries.
 COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
+# Dynamic library version numbers
+define sover
+$(eval $(1)_SOVER = $(2))
+$(eval SOVERS += $(1))
+endef
+
+$(call sover,LIBAVUTIL,60.26.104)
+$(call sover,LIBAVCODEC,62.28.104)
+$(call sover,LIBAVFORMAT,62.12.104)
+$(call sover,LIBAVDEVICE,62.3.104)
+$(call sover,LIBAVFILTER,11.14.104)
+$(call sover,LIBSWSCALE,9.5.104)
+$(call sover,LIBSWRESAMPLE,6.3.104)
+
+# Undo some unvanted HUMAN_VERSION replacements
+GENERATE_EXTRA_SED += -e 's/\(lib[^ ]*\)$$(HUMAN_VERSION)/\1$(HUMAN_VERSION)/'
+
+# Replace library version numbers by macros
+define sover-replace
+GENERATE_EXTRA_SED += -e 's/so\.$(subst .,\.,$($(1)_SOVER))$$$$/so.$$$$($(1)_SOVER)/'
+PKG_VARS += $(1)_SOVER
+endef
+
+$(foreach lib,$(SOVERS),$(eval $(call sover-replace,$(lib))))
+
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += audio/lame
@@ -147,7 +171,7 @@ REQUIRED_PACKAGES += library/video/libass
 REQUIRED_PACKAGES += library/video/libvpx
 REQUIRED_PACKAGES += library/video/x264
 REQUIRED_PACKAGES += library/video/x265
-REQUIRED_PACKAGES += library/video/x265-41
+REQUIRED_PACKAGES += library/video/x265-44
 REQUIRED_PACKAGES += library/video/xvid
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += system/library
