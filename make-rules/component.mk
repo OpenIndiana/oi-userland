@@ -73,6 +73,7 @@ sanity:
 		refresh-patches \
 		clobber \
 		sample-manifest \
+		demux \
 		publish \
 		test \
 		REQUIRED_PACKAGES \
