@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		texttable
-HUMAN_VERSION =			1.7.6
+HUMAN_VERSION =			1.7.7
 COMPONENT_SUMMARY =		module to create simple ASCII tables
 COMPONENT_PROJECT_URL =		https://github.com/foutaise/texttable/
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a14b81555cc1d2fd6d1f4179dd2853d574d15dc1cc96ac038250074e331dd11e
+	sha256:051b04e9f15b8c778189b035e9e204aaad234de04d41e09df9cc0102abcc85aa
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE
 
