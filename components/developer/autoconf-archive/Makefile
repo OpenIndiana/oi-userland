@@ -27,18 +27,17 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         autoconf-archive
-COMPONENT_VERSION=  	2026.11.11
-COMPONENT_REVISION=		1
-#HUMAN_VERSION=  		2026.11.11
+COMPONENT_VERSION=  	2026.12.26
 COMPONENT_SUMMARY=      GNU Autoconf Archive
 COMPONENT_PROJECT_URL=  https://www.gnu.org/software/autoconf-archive/
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
 COMPONENT_ARCHIVE_URL=	https://ftp.gnu.org/gnu/autoconf-archive/$(COMPONENT_ARCHIVE)
-COMPONENT_ARCHIVE_HASH= sha256:2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26
+COMPONENT_ARCHIVE_HASH= sha256:82195c897bde411400d15addbf7c6df8c39237e3ae324b336f1beaf3b47349a9
 COMPONENT_FMRI=         developer/build/autoconf-archive
 COMPONENT_CLASSIFICATION=Development/GNU
 COMPONENT_LICENSE=      GPLv3
+COMPONENT_ANITYA_ID=      142
 
 include $(WS_MAKE_RULES)/common.mk
 
