@@ -57,3 +57,28 @@ update:
 update-latest:
 	$(COMPONENT_TOOL) --path $(COMPONENT_DIR) --bump latest;
 
+# Check the working tree to make sure everything is committed to git
+.PHONY: git-status
+git-status:
+	@OUT=$$($(GIT) status -s . 2>&1) ; \
+	[[ -z "$$OUT" ]] || (printf '%s\n' "$$OUT" && false)
+
+# Make sure the component's integration is okay
+.PHONY: sanity
+sanity:
+	$(if $(wildcard *.p5m),,$(error This target must be run from a component’s subdirectory.))
+	SANITY= ; \
+	for t in \
+		clobber \
+		refresh-patches \
+		clobber \
+		sample-manifest \
+		publish \
+		test \
+		REQUIRED_PACKAGES \
+		clobber \
+		git-status \
+	; do \
+		$(ENV) $(GMAKE) $$t || SANITY+=$$'\n'$$t ; \
+	done ; \
+	[[ -z "$$SANITY" ]] || (printf '\nFailed sanity check targets:\n%s\n\n' "$$SANITY" && false)
