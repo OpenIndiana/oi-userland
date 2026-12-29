@@ -1,0 +1,20 @@
+--- haproxy-3.5.2/scripts/minidbg.sh.orig
++++ haproxy-3.5.2/scripts/minidbg.sh
+@@ -104,6 +104,10 @@
+ 
+ paylen=$(wc -c < "$pay") || die2 "cannot read $pay"
+ [ "$paylen" -gt 0 ] || die2 "$pay is empty"
++# Round the segment memory size up to a whole page: on some systems
++# (e.g. illumos) the break starts at the end of the last PT_LOAD, and
++# brk() cannot extend it when it ends in the middle of this read-only page.
++paymem=$(( (paylen + PAGE - 1) / PAGE * PAGE ))
+ elflen=$(wc -c < "$elf")
+ off=$(( (elflen + PAGE - 1) / PAGE * PAGE ))
+ vaddr=$(( (maxva + PAGE - 1) / PAGE * PAGE ))
+@@ -148,5 +152,5 @@
+ wr $(( p + ph_va ))    $w $vaddr
+ wr $(( p + ph_pa ))    $w $vaddr
+ wr $(( p + ph_fsz ))   $w $paylen
+-wr $(( p + ph_msz ))   $w $paylen
++wr $(( p + ph_msz ))   $w $paymem
+ wr $(( p + ph_align )) $w $PAGE
