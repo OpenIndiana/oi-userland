@@ -20,10 +20,10 @@ CARGO_VENDOR = yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		maturin
-HUMAN_VERSION =			1.17.1
+HUMAN_VERSION =			1.17.3
 COMPONENT_SUMMARY =		Build and publish crates with pyo3, cffi and uniffi bindings as well as rust binaries as python packages
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:329324a2607b5d17a45c10642e8df224e0ba1821f55d3aa4f5cc4cd596a64c51
+	sha256:0c3eb43b2bdabbb9b2038730b7c0a6ceb1f476c396a9321aa96efa5e41067669
 COMPONENT_LICENSE =		Apache-2.0 OR MIT
 
 # https://github.com/PyO3/maturin/issues/1674
