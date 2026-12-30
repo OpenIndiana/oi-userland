@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Encode
-HUMAN_VERSION =			3.25
+HUMAN_VERSION =			3.26
 COMPONENT_SUMMARY =		character encodings in Perl
 COMPONENT_CPAN_AUTHOR =		DANKOGAI
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:28a83ef0e6a9740326e9a3e4cc523b1f1129d7692e580a2005a6117c646dfca7
+	sha256:e68452a5775f613f4c60f899822bf5231d4e81bc852ca6f38cae6ab318a0b6d4
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
