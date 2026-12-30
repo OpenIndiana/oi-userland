@@ -19,11 +19,11 @@ BUILD_STYLE = makemaker
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Curses
-HUMAN_VERSION =			1.46
+HUMAN_VERSION =			1.47
 COMPONENT_SUMMARY =		terminal screen handling and optimization
 COMPONENT_CPAN_AUTHOR =		GIRAFFED
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:9631d6e3e2859c85913d8b8724f61fbebb9e932e9e50aa0493a4e0276660a3f9
+	sha256:9c5e062b7a842e52311b7fe332d45a866dae9678e97f0dbfb905405280466cf0
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 
 include $(WS_MAKE_RULES)/common.mk
