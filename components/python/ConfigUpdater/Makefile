@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		configupdater
-HUMAN_VERSION =			4.2
+HUMAN_VERSION =			4.3
 COMPONENT_SUMMARY =		Parser like ConfigParser but for updating configuration files
 COMPONENT_PROJECT_URL =		https://github.com/pyscaffold/configupdater
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:b1ae72b09870365a00fc89068d233404ead65b9cf90b75ea2198408fe24b4a76
+	sha256:8adca5924f1f26c74ae39ab99edd36fa69157daab696de21f4ef3ac08bfb7bbd
 COMPONENT_LICENSE =		MIT OR PSF-2.0
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 

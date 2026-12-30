@@ -5,7 +5,7 @@ cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 339 items
+collecting ... collected 398 items
 
 tests/test_configupdater.py::test_read_write_no_changes PASSED
 tests/test_configupdater.py::test_clear_detaches_all_document_blocks[-False] PASSED
@@ -30,6 +30,18 @@ tests/test_configupdater.py::test_update_file_keeps_encoding_of_read[utf-16] PAS
 tests/test_configupdater.py::test_update_file_keeps_encoding_of_read_file[latin-1] PASSED
 tests/test_configupdater.py::test_update_file_keeps_encoding_of_read_file[utf-16] PASSED
 tests/test_configupdater.py::test_update_file_after_read_string_keeps_file_and_encoding PASSED
+tests/test_configupdater.py::test_update_file_keeps_line_separator_of_read[\n] PASSED
+tests/test_configupdater.py::test_update_file_keeps_line_separator_of_read[\r\n] PASSED
+tests/test_configupdater.py::test_update_file_keeps_line_separator_of_read_file[\n] PASSED
+tests/test_configupdater.py::test_update_file_keeps_line_separator_of_read_file[\r\n] PASSED
+tests/test_configupdater.py::test_update_file_after_read_string_keeps_line_separator[\n] PASSED
+tests/test_configupdater.py::test_update_file_after_read_string_keeps_line_separator[\r\n] PASSED
+tests/test_configupdater.py::test_update_file_after_read_file_without_translation[\n] PASSED
+tests/test_configupdater.py::test_update_file_after_read_file_without_translation[\r\n] PASSED
+tests/test_configupdater.py::test_write_keeps_line_endings_of_document PASSED
+tests/test_configupdater.py::test_update_file_normalizes_a_carriage_return_in_a_value PASSED
+tests/test_configupdater.py::test_update_file_without_line_separator_keeps_the_file PASSED
+tests/test_configupdater.py::test_update_file_with_mixed_line_separators_uses_platform_default PASSED
 tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read-ascii] PASSED
 tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read-latin-1] PASSED
 tests/test_configupdater.py::test_update_file_preserves_original_on_encoding_error[False-read_file-ascii] PASSED
@@ -117,12 +129,20 @@ tests/test_configupdater.py::test_set_item_section PASSED
 tests/test_configupdater.py::test_no_space_around_delim PASSED
 tests/test_configupdater.py::test_constructor PASSED
 tests/test_configupdater.py::test_inline_comments PASSED
+tests/test_configupdater.py::test_lines_with_only_an_inline_comment_are_kept[  # indented comment\n[section]\nkey = value\n-inline_comment_prefixes0] PASSED
+tests/test_configupdater.py::test_lines_with_only_an_inline_comment_are_kept[[section]\n  # indented comment\nkey = value\n-inline_comment_prefixes1] PASSED
+tests/test_configupdater.py::test_lines_with_only_an_inline_comment_are_kept[[section]\nkey = value\n  ; indented comment\nother = 1\n-inline_comment_prefixes2] PASSED
+tests/test_configupdater.py::test_lines_with_only_an_inline_comment_are_kept[[section]\n// inline-only prefix\nkey = value\n-inline_comment_prefixes3] PASSED
 tests/test_configupdater.py::test_duplicate_section_error PASSED
 tests/test_configupdater.py::test_missing_section_error PASSED
 tests/test_configupdater.py::test_duplicate_option_error PASSED
 tests/test_configupdater.py::test_duplicate_option_error_after_optionxform[default] PASSED
 tests/test_configupdater.py::test_duplicate_option_error_after_optionxform[custom] PASSED
 tests/test_configupdater.py::test_no_value PASSED
+tests/test_configupdater.py::test_no_value_followed_by_indented_comment[[section]\nkey\n    # comment\nother = 1\n] PASSED
+tests/test_configupdater.py::test_no_value_followed_by_indented_comment[[section]\nkey\n# comment\n    # comment\n] PASSED
+tests/test_configupdater.py::test_no_value_followed_by_indented_comment[[section]\nkey\n\n    ; comment\n] PASSED
+tests/test_configupdater.py::test_no_value_continued_by_indented_line PASSED
 tests/test_configupdater.py::test_eq PASSED
 tests/test_configupdater.py::test_rename_option_key PASSED
 tests/test_configupdater.py::test_rename_multiline_option_key_issue_195 PASSED
@@ -139,6 +159,15 @@ tests/test_configupdater.py::test_comments_in_multiline_options PASSED
 tests/test_configupdater.py::test_empty_lines_in_values_support PASSED
 tests/test_configupdater.py::test_navigation_and_remove PASSED
 tests/test_configupdater.py::test_indented_comment PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\n  # see: a\n  # see: b\na = 1\n[t]\n  # see: c\nb = 1\n-options0] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\n    a = 1\n  # note\n    b = 1\n-options1] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\n  a = 1\n  # note\n    b = 1\n-options2] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[  # note\n[s]\na = 1\n-options3] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\n    // note\n    a = 1\n-options4] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\na\n    // note\nb = 1\n-options5] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\na =\n  # note\n  b = 1\n-options6] PASSED
+tests/test_configupdater.py::test_indented_comment_like_configparser[[s]\na = 1\n  # note\nb = 1\n-options7] PASSED
+tests/test_configupdater.py::test_comment_ends_value_without_empty_lines_in_values PASSED
 tests/test_configupdater.py::test_iter_consistency_with_configparser PASSED
 tests/test_configupdater.py::test_add_detached_section_option_objects PASSED
 tests/test_configupdater.py::test_transferring_blocks_between_elements PASSED
@@ -148,6 +177,12 @@ tests/test_configupdater.py::test_deepcopy PASSED
 tests/test_configupdater.py::test_section_comment PASSED
 tests/test_configupdater.py::test_setitem_detached_option PASSED
 tests/test_configupdater.py::test_comments_in_multiline_values PASSED
+tests/test_configupdater.py::test_blank_line_after_comment_in_multiline_value PASSED
+tests/test_configupdater.py::test_blank_line_after_indented_comment_in_multiline_value[None] PASSED
+tests/test_configupdater.py::test_blank_line_after_indented_comment_in_multiline_value[inline_comment_prefixes1] PASSED
+tests/test_configupdater.py::test_whitespace_in_multiline_value_after_blank_line[\n\tone\n\n\ttwo\n\tthree] PASSED
+tests/test_configupdater.py::test_whitespace_in_multiline_value_after_blank_line[\n  one  \n\n  two  \n  three] PASSED
+tests/test_configupdater.py::test_whitespace_in_multiline_value_after_blank_line[one\n\t\n\ttwo] PASSED
 tests/test_configupdater.py::test_modify_multiline_value PASSED
 tests/test_configupdater.py::test_new_option_rejects_multi_line_value PASSED
 tests/test_configupdater.py::test_append_to_multi_line_value PASSED
@@ -189,6 +224,24 @@ tests/test_configupdater.py::test_replacing_section_with_differently_named_secti
 tests/test_configupdater.py::test_replacing_section_with_differently_named_section[detached-existing-name] PASSED
 tests/test_configupdater.py::test_replacing_section_with_differently_named_section[detached-new-name] PASSED
 tests/test_configupdater.py::test_replacing_section_with_copy_of_another_section_like_configparser PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[-] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[-\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[-\r\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[b=keep\n-] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[b=keep\n-\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[b=keep\n-\r\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[# note\n-] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[# note\n-\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[# note\n-\r\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[\n-] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[\n-\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[\n-\r\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[[t]\nc=other\n-] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[[t]\nc=other\n-\n] PASSED
+tests/test_configupdater.py::test_replace_option_from_another_file[[t]\nc=other\n-\r\n] PASSED
+tests/test_configupdater.py::test_insert_section_from_file_without_trailing_newline[False] PASSED
+tests/test_configupdater.py::test_insert_section_from_file_without_trailing_newline[True] PASSED
+tests/test_configupdater.py::test_copy_keeps_inserted_line_ending_and_explicit_blank_line PASSED
 tests/test_option.py::test_deepcopy PASSED
 tests/test_option.py::test_str_for_none_value PASSED
 tests/test_option.py::test_str_for_set_values PASSED
@@ -228,6 +281,12 @@ tests/test_option.py::test_space_around_delimiters_false_in_default_updater PASS
 tests/test_option.py::test_options_without_explicit_spaces_follow_the_document[True] PASSED
 tests/test_option.py::test_options_without_explicit_spaces_follow_the_document[False] PASSED
 tests/test_option.py::test_parsed_option_keeps_parser_spaces_when_copied PASSED
+tests/test_option.py::test_updating_option_preserves_inline_comment PASSED
+tests/test_option.py::test_updating_option_preserves_inline_comment_spacing_and_edge_cases PASSED
+tests/test_option.py::test_valueless_option_preserves_inline_comment PASSED
+tests/test_option.py::test_raw_comment_setter_preserves_unmodified_value_and_multiline PASSED
+tests/test_option.py::test_inline_comment_does_not_become_part_of_value_in_other_document[None] PASSED
+tests/test_option.py::test_inline_comment_does_not_become_part_of_value_in_other_document[prefixes1] PASSED
 tests/test_optionxform.py::test_stdlib_docs_compatibility PASSED
 tests/test_optionxform.py::test_custom PASSED
 tests/test_optionxform.py::test_validate_format_uses_optionxform PASSED
@@ -347,6 +406,6 @@ tests/test_section.py::test_replacing_with_attached_option_keeps_existing_option
 tests/test_section.py::test_replacing_option_with_itself_keeps_parent PASSED
 tests/test_section.py::test_replacing_option_with_another_option_of_same_section PASSED
 
-======== 339 passed ========
+======== 398 passed ========
   py$(PYV): OK
   congratulations :)
