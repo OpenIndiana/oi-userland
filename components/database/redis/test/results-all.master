@@ -1,13 +1,16 @@
-###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Instance #5 is still a slave after some time 
-###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Migrated replica reports zero repl offset and rank, and fails to win election - shutdown 
-###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Wait failover by #5 with old epoch 11 
-W[ok]: Key lazy expires during key migration 
-W[ok]: Restarting node #1 
-W[ok]: XADD with MINID > lastid can propagate correctly 
-W[ok]: XADD with ~ MAXLEN and LIMIT can propagate correctly 
-W[ok]: XADD with ~ MAXLEN can propagate correctly 
-W[ok]: XADD with ~ MINID can propagate correctly 
-W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly 
+####################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Migration will be successful after fail points are cleared 
+###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Check digest and replica state 
+###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: Cluster is writable again 
+###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################[ok]: The first master has actually one slave 
+W[ok]: CLUSTER MYSHARDID reports same shard id after cluster restart 
+W[ok]: Continuous slots distribution 
+W[ok]: Empty stream can be rewrite into AOF correctly 
+W[ok]: Killing majority of master nodes 
+W[ok]: Rebalance with --user but no -a should not CROSSSLOT 
+W[ok]: Verify that multiple primaries mark replica as failed 
+W[ok]: XADD with ~ MINID propagates a no-op boundary when nothing was deleted 
+W[ok]: XDELEX wrong number of args 
+W[ok]: XGROUP HELP should not have unexpected options 
 [err]: Test rdbchannel is not used if repl-diskless-sync config is disabled on master in tests/integration/replication-rdbchannel.tcl
 [err]: Test replication with multiple replicas  in tests/integration/replication-rdbchannel.tcl
 [ok]:  AOF Duration - EVAL SET+SPOP counts inner calls not Lua time  
@@ -34,6 +37,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: A big hashtable set gets expirations: only the members that get one change 
 [ok]: A big set with expirations survives a reload 
 [ok]: A big set with expirations survives a reload 
+[ok]: A blocked client of a deleted user does not pop an element pushed before it is freed 
 [ok]: A command with keys in different slots is rejected inside a script 
 [ok]: A copy of a hashtable with expirations keeps them, and is independent of the original 
 [ok]: A field with TTL overridden with another value 
@@ -861,7 +865,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: CLUSTER FORGET command cancels a slot migration task 
 [ok]: CLUSTER FORGET with invalid node ID 
 [ok]: CLUSTER MYSHARDID reports same id for both primary and replica 
-[ok]: CLUSTER MYSHARDID reports same shard id after cluster restart 
 [ok]: CLUSTER MYSHARDID reports same shard id after shard restart 
 [ok]: CLUSTER RESET SOFT test 
 [ok]: CLUSTER RESET can not be invoke from within a script 
@@ -1050,7 +1053,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Changing the limits does not convert the sets that exist 
 [ok]: Check compression with recompress 
 [ok]: Check consistency of different data types after a reload 
-[ok]: Check digest and replica state 
 [ok]: Check disconnected replica not hidden from slots 
 [ok]: Check encoding - btree 
 [ok]: Check encoding - listpack 
@@ -1114,7 +1116,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Cluster is writable 
 [ok]: Cluster is writable 
 [ok]: Cluster is writable 
-[ok]: Cluster is writable again 
 [ok]: Cluster is writable again 
 [ok]: Cluster is writable again 
 [ok]: Cluster is writable again 
@@ -1249,7 +1250,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Consumer group read counter and lag sanity 
 [ok]: Consumer seen-time and active-time 
 [ok]: Consumer without PEL is present in AOF after AOFRW 
-[ok]: Continuous slots distribution 
 [ok]: Continuous slots distribution 
 [ok]: Correct handling of reused argv 
 [ok]: Correct handling of reused argv 
@@ -1447,6 +1447,8 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Detect write load to master 
 [ok]: Detect write load to master 
 [ok]: Detect write load to master 
+[ok]: Detect write load to master 
+[ok]: Detect write load to master 
 [ok]: Different clients can redirect to the same connection 
 [ok]: Different clients using different protocols can track the same key 
 [ok]: Different field orders use same template 
@@ -1607,6 +1609,10 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: EVAL_RO - Successful case 
 [ok]: EVAL_RO - Successful case 
 [ok]: EXEC and script timeout 
+[ok]: EXEC does not run queued work as the default user after ACL LOAD removes the current user 
+[ok]: EXEC does not run queued work as the default user after current-user DELUSER 
+[ok]: EXEC does not run queued work as the default user after current-user DELUSER 
+[ok]: EXEC does not run queued work as the default user after the current user loses a Pub/Sub permission 
 [ok]: EXEC fail on WATCHed key modified 
 [ok]: EXEC fail on WATCHed key modified 
 [ok]: EXEC fail on WATCHed key modified by SORT with STORE even if the result is empty 
@@ -1660,7 +1666,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Each master should have at least two replicas attached 
 [ok]: Each master should have two replicas attached 
 [ok]: Each node has two links with each peer 
-[ok]: Empty stream can be rewrite into AOF correctly 
 [ok]: Empty stream with no lastid can be rewrite into AOF correctly 
 [ok]: Enabling AOF during an appendonly-no backup keeps AOF after SEAL 
 [ok]: Enabling the user allows the login 
@@ -1886,6 +1891,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: For all replicated TTL-related commands, absolute expire times are identical on primary and replica 
 [ok]: For unauthenticated clients multibulk and bulk length are limited 
 [ok]: For unauthenticated clients output buffer is limited 
+[ok]: Forked Lua debugger I/O uses the EVAL client's connection 
 [ok]: Freeing a template-hash key from a GIL-holding module thread 
 [ok]: Full sync buffer limit is reached on destination side 
 [ok]: Full sync replicates 2000 distinct templates 
@@ -2622,6 +2628,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Instance #5 is now a slave 
 [ok]: Instance #5 is now a slave 
 [ok]: Instance #5 is still a slave 
+[ok]: Instance #5 is still a slave after some time 
 [ok]: Instance #5 synced with the master 
 [ok]: Instance #5 synced with the master 
 [ok]: Instance #5 synced with the master 
@@ -2981,6 +2988,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: KEYSIZES - XADD that appends and trims in one command  
 [ok]: KEYSIZES - XDELEX and XACKDEL update the stream histogram 
 [ok]: KEYSIZES - XDELEX and XACKDEL update the stream histogram  
+[ok]: Key lazy expires during key migration 
 [ok]: Keyspace notifications of the SME commands 
 [ok]: Keyspace notifications: AOF replay preserves conversion callback ordering 
 [ok]: Keyspace notifications: BITFIELD conversion module contract 
@@ -3037,7 +3045,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Kill slave #7 of master #2. Only slave left is #12 now 
 [ok]: Killing a client in the middle of blocking module auth 
 [ok]: Killing all the slaves of master #0 and #1 
-[ok]: Killing majority of master nodes 
 [ok]: Killing master node #2, #12 should failover 
 [ok]: Killing one master node 
 [ok]: Killing one master node 
@@ -3307,6 +3314,8 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Locked GIL acquisition from RM_Call 
 [ok]: Locked GIL acquisition from async RM_Call 
 [ok]: Lower the slave validity factor of #5 to the value of 2 
+[ok]: Lua debugger does not retain a disconnected client's connection 
+[ok]: Lua debugger input stays on the EVAL client's connection 
 [ok]: Lua scripts are incompatible with cluster mode 
 [ok]: Lua scripts eviction does not affect script load 
 [ok]: Lua scripts eviction does not generate many scripts 
@@ -3462,8 +3471,8 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Migrate a slot, verify client receives sunsubscribe on replica serving the slot. 
 [ok]: Migrate a slot, verify the shard channel name is uncharged from its subscribers 
 [ok]: Migrate the last slot away from a node using redis-cli 
+[ok]: Migrated replica reports zero repl offset and rank, and fails to win election - shutdown 
 [ok]: Migrated replica reports zero repl offset and rank, and fails to win election - sigstop 
-[ok]: Migration will be successful after fail points are cleared 
 [ok]: Mix SUBSCRIBE and PSUBSCRIBE 
 [ok]: Modified ARGS values are persisted after config rewrite when set through CONFIG commands 
 [ok]: Modify TTL of a field 
@@ -3601,6 +3610,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Multi Part AOF can continue the upgrade from the interrupted upgrade state 
 [ok]: Multi Part AOF can create BASE 
 [ok]: Multi Part AOF can create BASE 
+[ok]: Multi Part AOF can handle appendfilename contains a single quote 
 [ok]: Multi Part AOF can handle appendfilename contains whitespaces 
 [ok]: Multi Part AOF can load data discontinuously increasing sequence 
 [ok]: Multi Part AOF can load data from old version redis 
@@ -3774,10 +3784,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: PSYNC2 #3899 regression: kill chained replica 
 [ok]: PSYNC2 #3899 regression: kill chained replica 
 [ok]: PSYNC2 #3899 regression: kill chained replica 
-[ok]: PSYNC2 #3899 regression: kill chained replica 
-[ok]: PSYNC2 #3899 regression: kill chained replica 
-[ok]: PSYNC2 #3899 regression: kill chained replica 
-[ok]: PSYNC2 #3899 regression: kill chained replica 
 [ok]: PSYNC2 #3899 regression: kill first replica 
 [ok]: PSYNC2 #3899 regression: kill first replica 
 [ok]: PSYNC2 #3899 regression: kill first replica 
@@ -3805,16 +3811,15 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: PSYNC2: Partial resync after restart using RDB aux fields 
 [ok]: PSYNC2: Set #0 to replicate from #1 
 [ok]: PSYNC2: Set #0 to replicate from #1 
-[ok]: PSYNC2: Set #0 to replicate from #1 
-[ok]: PSYNC2: Set #0 to replicate from #3 
+[ok]: PSYNC2: Set #0 to replicate from #2 
 [ok]: PSYNC2: Set #1 to replicate from #0 
-[ok]: PSYNC2: Set #1 to replicate from #2 
-[ok]: PSYNC2: Set #1 to replicate from #2 
-[ok]: PSYNC2: Set #1 to replicate from #4 
-[ok]: PSYNC2: Set #1 to replicate from #4 
+[ok]: PSYNC2: Set #1 to replicate from #0 
+[ok]: PSYNC2: Set #1 to replicate from #3 
 [ok]: PSYNC2: Set #2 to replicate from #0 
-[ok]: PSYNC2: Set #2 to replicate from #3 
+[ok]: PSYNC2: Set #2 to replicate from #1 
 [ok]: PSYNC2: Set #2 to replicate from #4 
+[ok]: PSYNC2: Set #2 to replicate from #4 
+[ok]: PSYNC2: Set #3 to replicate from #0 
 [ok]: PSYNC2: Set #3 to replicate from #0 
 [ok]: PSYNC2: Set #3 to replicate from #1 
 [ok]: PSYNC2: Set #3 to replicate from #2 
@@ -3822,12 +3827,13 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: PSYNC2: Set #4 to replicate from #0 
 [ok]: PSYNC2: Set #4 to replicate from #1 
 [ok]: PSYNC2: Set #4 to replicate from #2 
+[ok]: PSYNC2: Set #4 to replicate from #2 
 [ok]: PSYNC2: Set #4 to replicate from #3 
 [ok]: PSYNC2: [NEW LAYOUT] Set #0 as master 
+[ok]: PSYNC2: [NEW LAYOUT] Set #0 as master 
+[ok]: PSYNC2: [NEW LAYOUT] Set #1 as master 
+[ok]: PSYNC2: [NEW LAYOUT] Set #1 as master 
 [ok]: PSYNC2: [NEW LAYOUT] Set #2 as master 
-[ok]: PSYNC2: [NEW LAYOUT] Set #2 as master 
-[ok]: PSYNC2: [NEW LAYOUT] Set #3 as master 
-[ok]: PSYNC2: [NEW LAYOUT] Set #4 as master 
 [ok]: PSYNC2: cluster is consistent after failover 
 [ok]: PSYNC2: cluster is consistent after failover 
 [ok]: PSYNC2: cluster is consistent after failover 
@@ -4184,7 +4190,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Random testing - staged write/delete workload with verification 
 [ok]: Rdb save during active trim should skip keys in trimmed slots 
 [ok]: Rebalance with --user and -a should succeed 
-[ok]: Rebalance with --user but no -a should not CROSSSLOT 
 [ok]: Rebalance without --user and without -a should succeed 
 [ok]: Redis can resize empty dict 
 [ok]: Redis can rewind and trigger smaller slot resizing 
@@ -4266,6 +4271,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Restarting node #0 
 [ok]: Restarting node #0 
 [ok]: Restarting node #0 
+[ok]: Restarting node #1 
 [ok]: Restarting node #1 
 [ok]: Restarting node #1 
 [ok]: Restarting node #2 
@@ -4959,6 +4965,8 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Slave should be able to synchronize with the master 
 [ok]: Slave should be able to synchronize with the master 
 [ok]: Slave should be able to synchronize with the master 
+[ok]: Slave should be able to synchronize with the master 
+[ok]: Slave should be able to synchronize with the master 
 [ok]: Slaves are both able to receive and acknowledge writes 
 [ok]: Slaves of #0 are instance #3, #6, #9, #12 and #15 as expected 
 [ok]: Slaves of #0 are instance #5 and #10 as expected 
@@ -5378,11 +5386,13 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Test replication partial resync: no backlog 
 [ok]: Test replication partial resync: no backlog 
 [ok]: Test replication partial resync: no backlog 
+[ok]: Test replication partial resync: no backlog 
 [ok]: Test replication partial resync: no reconnection, just sync 
 [ok]: Test replication partial resync: no reconnection, just sync 
 [ok]: Test replication partial resync: no reconnection, just sync 
 [ok]: Test replication partial resync: no reconnection, just sync 
 [ok]: Test replication partial resync: no reconnection, just sync 
+[ok]: Test replication partial resync: ok after delay 
 [ok]: Test replication partial resync: ok after delay 
 [ok]: Test replication partial resync: ok after delay 
 [ok]: Test replication partial resync: ok after delay 
@@ -5453,7 +5463,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: The digest changes when an expiration is set or removed 
 [ok]: The digest changes when an expiration is set or removed 
 [ok]: The first master has actually 5 slaves 
-[ok]: The first master has actually one slave 
 [ok]: The first master has actually two slaves 
 [ok]: The key expiration and the member expirations are independent 
 [ok]: The key expiration and the member expirations are independent 
@@ -5608,7 +5617,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Verify negative arg count is error instead of crash 
 [ok]: Verify no slot shard 
 [ok]: Verify that LUT overhead is properly updated when dicts are emptied or reused 
-[ok]: Verify that multiple primaries mark replica as failed 
 [ok]: Verify that other nodes can correctly output the new master's slots 
 [ok]: Verify that single primary marks replica as failed 
 [ok]: Verify that slot ownership transfer through gossip propagates deletes to replicas 
@@ -5667,10 +5675,11 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: Wait failover by #1 with old epoch 12 
 [ok]: Wait failover by #2 with old epoch 17 
 [ok]: Wait failover by #5 with old epoch 1 
+[ok]: Wait failover by #5 with old epoch 11 
 [ok]: Wait failover by #5 with old epoch 15 
 [ok]: Wait failover by #6 with old epoch 13 
-[ok]: Wait failover by #6 with old epoch 6 
-[ok]: Wait failover by #7 with old epoch 9 
+[ok]: Wait failover by #6 with old epoch 4 
+[ok]: Wait failover by #7 with old epoch 8 
 [ok]: Wait for cluster to be stable 
 [ok]: Wait for cluster to be stable 
 [ok]: Wait for failover 
@@ -5830,11 +5839,14 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: XADD with MAXLEN option and DELREF option 
 [ok]: XADD with MAXLEN option and the '=' argument 
 [ok]: XADD with MAXLEN option and the '~' argument 
+[ok]: XADD with MINID > lastid can propagate correctly 
 [ok]: XADD with MINID option 
 [ok]: XADD with NOMKSTREAM option 
 [ok]: XADD with artial ID with maximal seq 
+[ok]: XADD with ~ MAXLEN and LIMIT can propagate correctly 
+[ok]: XADD with ~ MAXLEN can propagate correctly 
 [ok]: XADD with ~ MINID and LIMIT can propagate correctly 
-[ok]: XADD with ~ MINID propagates a no-op boundary when nothing was deleted 
+[ok]: XADD with ~ MINID can propagate correctly 
 [ok]: XADD with ~ MINID propagates the successor of the largest deleted ID 
 [ok]: XADD wrong number of args 
 [ok]: XAUTOCLAIM COUNT must be > 0 
@@ -5888,7 +5900,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: XDELEX with DELREF option acknowledges will remove entry from all PELs 
 [ok]: XDELEX with DELREF propagates PEL-only changes to replicas 
 [ok]: XDELEX with KEEPREF 
-[ok]: XDELEX wrong number of args 
 [ok]: XGROUP CREATE with ENTRIESREAD larger than stream entries should cap the value 
 [ok]: XGROUP CREATE: automatic stream creation fails without MKSTREAM 
 [ok]: XGROUP CREATE: automatic stream creation works with MKSTREAM 
@@ -5899,7 +5910,6 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: XGROUP DESTROY correctly manage min_cgroup_last_id cache 
 [ok]: XGROUP DESTROY removes all consumer group references 
 [ok]: XGROUP DESTROY should unblock XREADGROUP with -NOGROUP 
-[ok]: XGROUP HELP should not have unexpected options 
 [ok]: XGROUP SETID with ENTRIESREAD larger than stream entries should cap the value 
 [ok]: XIDMP entries expire after DURATION seconds 
 [ok]: XIDMP set evicts entries when MAXSIZE is reached 
@@ -6097,6 +6107,7 @@ W[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly
 [ok]: XTRIM with approx and DELREF deletes entries correctly 
 [ok]: XTRIM with exact MAXLEN and ACKED continues past nodes with unacked entries 
 [ok]: XTRIM with ~ MAXLEN can propagate correctly 
+[ok]: XTRIM with ~ MINID and DELREF can reload from AOF correctly 
 [ok]: XTRIM with ~ MINID can propagate the last ID of a removed node that is a tombstone 
 [ok]: XTRIM with ~ is limited 
 [ok]: XTRIM without ~ and with LIMIT 
