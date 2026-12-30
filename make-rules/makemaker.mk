@@ -112,6 +112,7 @@ COMPONENT_TEST_TRANSFORMS += '-e "0,/test_harness/d"'		# delete any lines up thr
 COMPONENT_TEST_TRANSFORMS += '-e "s/,  *[0-9]* wallclock.*//"'	# delete timings
 COMPONENT_TEST_TRANSFORMS += '-e "/^\#/d"'			# delete comments
 COMPONENT_TEST_TRANSFORMS += '-e "/^make\[/d"'			# delete make logs
+COMPONENT_TEST_TRANSFORMS += "-e 's|$(subst .,\.,$(PERL_VENDOR_DIR))|\$$(PERL_VENDOR_DIR)|g'"	# replace PERL_VENDOR_DIR
 
 # Add the expected 'test_harness' line if it is missing in the test results.
 COMPONENT_POST_TEST_ACTION += \

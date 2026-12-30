@@ -936,16 +936,19 @@ PERL_64_ONLY_VERSIONS = $(PERL_VERSIONS)
 # and PERL_VERSIONS lists MUST be always empty.
 PERL_VERSIONS_OBSOLETING = 5.38
 
+PERL_BASE_DIR =		/usr/perl5
+PERL_DIR =		$(PERL_BASE_DIR)/$(PERL_VERSION)
+PERL_VENDOR_DIR =	$(PERL_BASE_DIR)/vendor_perl/$(PERL_VERSION)
+PERL5BINDIR =		$(PERL_DIR)/bin
+
+POD2MAN =		$(PERL5BINDIR)/pod2man
+
 define perl-path-rule
 PERL.$(1) =		/usr/perl5/$(1)/bin/perl
-POD2MAN.$(1) =		/usr/perl5/$(1)/bin/pod2man
-PERL5BINDIR.$(1) =	/usr/perl5/$(1)/bin
 endef
 $(foreach perlver,$(PERL_VERSIONS),$(eval $(call perl-path-rule,$(perlver))))
 
-PERL5BINDIR = 	$(PERL5BINDIR.$(PERL_VERSION))
 PERL =		$(PERL.$(PERL_VERSION))
-POD2MAN =	$(POD2MAN.$(PERL_VERSION))
 
 PERL_ARCH =	$(shell $(PERL) -e 'use Config; print $$Config{archname}')
 PERL_ARCH_FUNC=	$(shell $(1) -e 'use Config; print $$Config{archname}')
