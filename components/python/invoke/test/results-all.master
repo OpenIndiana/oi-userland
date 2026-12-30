@@ -4,7 +4,7 @@ cachedir: .pytest_cache
 rootdir: $(@D)
 configfile: pytest.ini
 testpaths: tests
-collecting ... collected 979 items / 15 deselected / 964 selected
+collecting ... collected 985 items / 16 deselected / 969 selected
 
 CLIParsing
 
@@ -387,6 +387,7 @@ Context
     init
 
         takes optional config arg
+        takes optional remainder arg
 
     methods exposed
 
@@ -527,7 +528,7 @@ Executor
         allows collection and config
         uses blank config by default
         can grant access to core arg parse result
-        core arg parse result defaults to None
+        core arg parse result defaults to empty ParseResult
 
     execute
 
@@ -597,9 +598,7 @@ Executor
 
 Init
 
-    dunder version info
     dunder version
-    dunder version looks generated from dunder version info
 
     exposes bindings
 
@@ -1363,8 +1362,12 @@ Runner
 
     disown
 
-        starts and returns None but does nothing else
+        starts but does nothing else and returns emptyish Result
         cannot be given alongside asynchronous
+
+    get pid
+
+        returns None by default
 
 Local 
 
@@ -1400,6 +1403,10 @@ Local
         kill uses self pid when pty
         kill uses self process pid when not pty
 
+    get pid
+
+        is process attribute pid when no pty
+
 Result 
 
     nothing is required
@@ -1412,6 +1419,7 @@ Result
     stderr defaults to empty string
     exited defaults to zero
     pty defaults to False
+    pid defaults to None
     repr contains useful info
 
     tail
@@ -1422,6 +1430,8 @@ Result
 
 Promise 
 
+    explicitly inherits from abstract base class
+    repr degrades gracefully
     exposes read only run params
 
     join
@@ -1545,8 +1555,8 @@ Call
 
     make context
 
-        requires config argument
-        creates a new Context from given config
+        requires config and core parse result arguments
+        creates a new Context from given config and core parse result
 
     clone
 
@@ -1565,10 +1575,11 @@ terminals
 
     bytes to read 
 
+        happy path returns FIONREAD result when stream is a tty
         returns 1 when stream lacks fileno
         returns 1 when stream has fileno but is not a tty
-        returns FIONREAD result when stream is a tty
         returns 1 on windows
+        FIONREAD should not buffer overflow
 
 util
 
@@ -1595,4 +1606,4 @@ FailingResponder
     behaves like regular responder by default
     raises failure exception when sentinel detected
 
-======== 953 passed, 11 skipped, 15 deselected ========
+======== 960 passed, 9 skipped, 16 deselected ========
