@@ -1212,8 +1212,12 @@ REQUIRED_PACKAGES_SUBST +=	OPENSSL_PKG
 #
 
 # Rust target triplet
-RUST_TRIPLET = $(RUST_CPU)-$(RUST_VENDOR)-$(RUST_OS)
+ifeq ($(strip $(MACH64)),amd64)
 RUST_CPU = x86_64
+else
+RUST_CPU = sparcv9
+endif
+RUST_TRIPLET = $(RUST_CPU)-$(RUST_VENDOR)-$(RUST_OS)
 RUST_VENDOR = unknown
 RUST_OS = illumos
 
@@ -1313,12 +1317,6 @@ gcc_C99_ENABLE =	-std=c99
 # use -std=c2x for compatibility.
 gcc_C23_ENABLE =	-std=c2x -D_STDC_C23
 
-# Control register usage for generated code.  SPARC ABI requires system
-# libraries not to use application registers.
-gcc_XREGS.sparc =	-mno-app-regs
-gcc_XREGS.i386 =
-gcc_XREGS =		$(gcc_XREGS.$(MACH))
-
 # See CPP_XPG8MODE comment above.
 XPG8MODE =		$(CPP_XPG8MODE)
 
@@ -1358,7 +1356,6 @@ CC_PIC =	$($(COMPILER)_PIC)
 # should not be necessary to add CFLAGS to any environment other than the
 # configure environment.
 CFLAGS.gcc +=	$(gcc_OPT)
-CFLAGS.gcc +=	$(gcc_XREGS)
 
 # Default GNU C++ compiler flags.  Add the required feature to your Makefile
 # with CXXFLAGS += $(FEATURE_MACRO) and add to the component build with
@@ -1366,7 +1363,6 @@ CFLAGS.gcc +=	$(gcc_XREGS)
 # should not be necessary to add CXXFLAGS to any environment other than the
 # configure environment.
 CXXFLAGS.gcc +=	$(gcc_OPT)
-CXXFLAGS.gcc +=	$(gcc_XREGS)
 
 # Default GNU FORTRAN compiler flags.  Add the required feature to your Makefile
 # with FCFLAGS += $(FEATURE_MACRO) and add to the component build with
@@ -1374,7 +1370,6 @@ CXXFLAGS.gcc +=	$(gcc_XREGS)
 # should not be necessary to add FCFLAGS to any environment other than the
 # configure environment.
 FCFLAGS.gcc +=	$(gcc_OPT)
-FCFLAGS.gcc +=	$(gcc_XREGS)
 
 # Build 32 or 64 bit objects.
 CFLAGS +=	$(CC_BITS)
