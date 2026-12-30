@@ -78,6 +78,18 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/auth2-hostbased.c a/auth2-hos
 diff -wpruN --no-dereference '--exclude=*.orig' a~/monitor.c a/monitor.c
 --- a~/monitor.c	1970-01-01 00:00:00
 +++ a/monitor.c	1970-01-01 00:00:00
+@@ -277,6 +277,11 @@
+ 		fatal_f("sshbuf_new failed");
+ 	mm_request_receive_expect(pmonitor->m_sendfd,
+ 	    MONITOR_REQ_PAM_ACCOUNT, m);
++#ifdef HAVE_PAM_AUSER
++	if (hostbased_cuser != NULL)
++		do_pam_set_auser(hostbased_cuser);
++#endif
++
+ 	if ((ret = do_pam_account()) > INT_MAX)
+ 		fatal_f("do_pam_account bad return %u", ret);
+ 	if ((r = sshbuf_put_u32(m, ret)) != 0 ||
 @@ -394,6 +394,12 @@ monitor_child_preauth(struct ssh *ssh, s
  		}
  	}
@@ -109,15 +121,3 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/monitor.c a/monitor.c
  	hostbased_chost = NULL;
  }
  
-@@ -1202,6 +1210,11 @@ mm_answer_pam_account(struct ssh *ssh, i
- 	if (!options.use_pam)
- 		fatal_f("PAM not enabled");
- 
-+#ifdef HAVE_PAM_AUSER
-+	if (hostbased_cuser != NULL)
-+		do_pam_set_auser(hostbased_cuser);
-+#endif
-+
- 	ret = do_pam_account();
- 
- 	if ((r = sshbuf_put_u32(m, ret)) != 0 ||

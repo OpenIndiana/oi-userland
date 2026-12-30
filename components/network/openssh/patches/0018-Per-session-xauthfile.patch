@@ -61,7 +61,7 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/session.c a/session.c
  	if (s->auth_proto != NULL || s->auth_data != NULL) {
  		error("session_x11_req: session %d: "
  		    "x11 forwarding already active", s->self);
-@@ -1971,19 +1990,78 @@ session_x11_req(struct ssh *ssh, Session
+@@ -1983,20 +1983,79 @@
  
  	s->single_connection = single_connection;
  
@@ -72,7 +72,8 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/session.c a/session.c
 +	if (!xauth_valid_string(s->auth_proto) ||
 +	    !xauth_valid_string(s->auth_data)) {
  		success = 0;
- 		error("Invalid X11 forwarding data");
+ 		channel_noisylog(ssh, SYSLOG_LEVEL_ERROR,
+ 		    "Invalid X11 forwarding data");
 +		goto out;
 +	}
 +
@@ -92,7 +93,7 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/session.c a/session.c
 +			    "for the buffer allocated");
 +			success = 0;
 +			goto out;
- 	}
++	}
 +		/*
 +		 * we don't want that "creating new authority file" message to
 +		 * be printed by xauth(1) so we must create that file
@@ -115,7 +116,7 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/session.c a/session.c
 +				    "file: %s", strerror(errno));
 +				success = 0;
 +				goto out;
-+			}
+ 	}
 +			debug("temporary X authority file %s created",
 +			    s->auth_file);
 +			debug("session number = %d", s->self);
