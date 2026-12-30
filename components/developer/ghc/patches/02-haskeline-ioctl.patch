@@ -1,0 +1,16 @@
+Correct include for ioctl() on illumos.  From pkgsrc.
+
+--- a/libraries/haskeline/System/Console/Haskeline/Backend/Posix.hsc
++++ b/libraries/haskeline/System/Console/Haskeline/Backend/Posix.hsc
+@@ -69,7 +69,11 @@ ehOut = eH . hOut
+ posixLayouts :: Handles -> [IO (Maybe Layout)]
+ posixLayouts _ = error "System.Console.Haskeline.Backend.Posix.posixLayouts"
+ #else
++#if defined(__illumos__)
++foreign import capi "stropts.h ioctl" ioctl :: FD -> CULong -> Ptr a -> IO CInt
++#else
+ foreign import capi "sys/ioctl.h ioctl" ioctl :: FD -> CULong -> Ptr a -> IO CInt
++#endif
+ 
+ posixLayouts :: Handles -> [IO (Maybe Layout)]
+ posixLayouts h = [ioctlLayout $ ehOut h, envLayout]
