@@ -1,0 +1,25 @@
+The threads of a process are only walked to set their CPU affinity, which
+is Linux only, but the helpers are built everywhere.  They use d_type of
+struct dirent, which illumos does not have, so build them on Linux only.
+
+Upstream moved this code to src/action-impls/gsm-setaffinity.c in 50.0,
+where it is inside #ifdef __linux__ and no longer uses d_type.
+
+--- gnome-system-monitor-49.1/src/setaffinity.cpp.orig
++++ gnome-system-monitor-49.1/src/setaffinity.cpp
+@@ -136,6 +136,7 @@
+   adw_dialog_present (dialog, GTK_WIDGET (GsmApplication::get ().main_window));
+ }
+ 
++#ifdef __linux__
+ static DIR*
+ gsm_iterate_tasks_init (pid_t pid)
+ {
+@@ -187,6 +188,7 @@
+ {
+   closedir (it);
+ }
++#endif
+ 
+ static guint16 *
+ gsm_set_proc_affinity (glibtop_proc_affinity *buf,
