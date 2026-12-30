@@ -19,11 +19,11 @@ BUILD_STYLE = modulebuild
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		Mail-DMARC
-HUMAN_VERSION =			2.20261227
+HUMAN_VERSION =			2.20261230
 COMPONENT_SUMMARY =		Perl implementation of DMARC
 COMPONENT_CPAN_AUTHOR =		MSIMERSON
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:a7b5f9fac4e90bdc7f2cebead52d1b5f495b138d6973f6dd19c225a85d68a913
+	sha256:5393c606bbe8df41617bd5fe29796f3042056b34f549f659d07abe1d6cd3e1c7
 COMPONENT_LICENSE =		Artistic-1.0-Perl OR GPL-1.0-or-later
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -43,6 +43,8 @@ TEST_REQUIRED_PACKAGES.perl += library/perl-5/dbd-pg
 REQUIRED_PACKAGES.perl += library/perl-5/config-tiny
 REQUIRED_PACKAGES.perl += library/perl-5/dbd-sqlite
 REQUIRED_PACKAGES.perl += library/perl-5/dbix-simple
+REQUIRED_PACKAGES.perl += library/perl-5/digest-md5
+REQUIRED_PACKAGES.perl += library/perl-5/email-address-xs
 REQUIRED_PACKAGES.perl += library/perl-5/email-mime
 REQUIRED_PACKAGES.perl += library/perl-5/email-sender
 REQUIRED_PACKAGES.perl += library/perl-5/email-simple
@@ -55,6 +57,7 @@ REQUIRED_PACKAGES.perl += library/perl-5/io-compress
 REQUIRED_PACKAGES.perl += library/perl-5/io-socket-ssl
 REQUIRED_PACKAGES.perl += library/perl-5/json
 REQUIRED_PACKAGES.perl += library/perl-5/mail-dkim
+REQUIRED_PACKAGES.perl += library/perl-5/mime-base64
 REQUIRED_PACKAGES.perl += library/perl-5/module-build
 REQUIRED_PACKAGES.perl += library/perl-5/module-load
 REQUIRED_PACKAGES.perl += library/perl-5/net-dns
