@@ -4,7 +4,7 @@ platform sunos5 -- Python $(PYTHON_VERSION).X -- $(PYTHON)
 cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: tox.ini
-collecting ... collected 2087 items
+collecting ... collected 2178 items
 
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa1-INVERTED_EXCLAMATION] PASSED
 tests/test_ambiguous.py::test_wcwidth_ambiguous_default[\xa7-SECTION_SIGN] PASSED
@@ -79,6 +79,7 @@ tests/test_benchmarks.py::test_iter_graphemes_reverse_long PASSED
 tests/test_benchmarks.py::test_grapheme_boundary_before_ascii PASSED
 tests/test_benchmarks.py::test_grapheme_boundary_before_latin1 PASSED
 tests/test_benchmarks.py::test_grapheme_boundary_before_cjk PASSED
+tests/test_benchmarks.py::test_grapheme_boundary_before_long_cjk PASSED
 tests/test_benchmarks.py::test_iter_graphemes_reverse_ascii PASSED
 tests/test_benchmarks.py::test_iter_graphemes_reverse_latin1 PASSED
 tests/test_benchmarks.py::test_iter_graphemes_reverse_cjk PASSED
@@ -92,6 +93,7 @@ tests/test_benchmarks.py::test_center_mixed PASSED
 tests/test_benchmarks.py::test_wrap_short_ascii PASSED
 tests/test_benchmarks.py::test_wrap_long_text PASSED
 tests/test_benchmarks.py::test_wrap_long_text_ascii_mode PASSED
+tests/test_benchmarks.py::test_wrap_long_word PASSED
 tests/test_benchmarks.py::test_iter_line_breaks_ascii PASSED
 tests/test_benchmarks.py::test_iter_line_breaks_long_text PASSED
 tests/test_benchmarks.py::test_wrap_regional_indicators PASSED
@@ -149,6 +151,7 @@ tests/test_benchmarks.py::test_wcswidth_brahmic_devanagari PASSED
 tests/test_benchmarks.py::test_wcswidth_brahmic_bengali PASSED
 tests/test_benchmarks.py::test_width_brahmic_devanagari PASSED
 tests/test_benchmarks.py::test_width_brahmic_bengali PASSED
+tests/test_benchmarks.py::test_iter_graphemes_udhr SKIPPED
 tests/test_benchmarks.py::test_wrap_udhr SKIPPED (udhr_combined.txt is
 missing; run bin/update-tables.py)
 tests/test_benchmarks.py::test_width_udhr SKIPPED (udhr_combined.txt is
@@ -185,18 +188,6 @@ tests/test_benchmarks.py::test_clip_dense_ansi_to_end PASSED
 tests/test_benchmarks.py::test_clip_dense_ansi_to_end_no_propagate PASSED
 tests/test_benchmarks.py::test_clip_osc8_hyperlinks_to_end PASSED
 tests/test_benchmarks.py::test_clip_cursor_cr_to_end PASSED
-tests/test_check_release.py::test_wheel_tags[wcwidth-0.9.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl-expected0] PASSED
-tests/test_check_release.py::test_wheel_tags[wcwidth-0.9.0-cp314-cp314t-win_amd64.whl-expected1] PASSED
-tests/test_check_release.py::test_wheel_tags[wcwidth-0.9.0-1-cp310-abi3-win32.whl-expected2] PASSED
-tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier0-wcwidth-0.9.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl] PASSED
-tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier1-wcwidth-0.9.0-cp310-abi3-macosx_11_0_arm64.whl] PASSED
-tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier2-wcwidth-0.9.0-cp310-abi3-win_amd64.whl] PASSED
-tests/test_check_release.py::test_check_artifacts_accepts_abi3_wheels[identifier3-wcwidth-0.9.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl] PASSED
-tests/test_check_release.py::test_check_artifacts_reports_wrong_python_tag PASSED
-tests/test_check_release.py::test_wait_for_run_retries_until_run_appears PASSED
-tests/test_check_release.py::test_wait_for_run_waits_for_in_progress PASSED
-tests/test_check_release.py::test_wait_for_run_picks_up_a_failed_run_retry PASSED
-tests/test_check_release.py::test_wait_for_run_times_out PASSED
 tests/test_clip.py::test_strip_sequences[-] PASSED
 tests/test_clip.py::test_strip_sequences[hello-hello] PASSED
 tests/test_clip.py::test_strip_sequences[hello world-hello world] PASSED
@@ -327,8 +318,8 @@ tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-0-4-\x1b]8
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-0-3-\x1b]8;;http://example.com\x07lin\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-0-2-\x1b]8;;http://example.com\x07li\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-0-1-\x1b]8;;http://example.com\x07l\x1b]8;;\x07] PASSED
-tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-1-4-\x1b]8;;http://example.com\x07ink\x1b]8;;\x07y] PASSED
-tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-1-3-\x1b]8;;http://example.com\x07in\x1b]8;;\x07x] PASSED
+tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-1-4-\x1b]8;;http://example.com\x07ink\x1b]8;;\x07] PASSED
+tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-1-3-\x1b]8;;http://example.com\x07 x\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-1-2-\x1b]8;;http://example.com\x07i\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[ignore-0-20-\x1b]8;;http://example.com\x07link\x1b]8;;\x07\x1b[2Dxy] PASSED
 tests/test_clip.py::test_clip_hyperlink_control_codes_overwrite[parse-0-20-\x1b]8;;http://example.com\x07link\x1b]8;;\x07] PASSED
@@ -337,6 +328,8 @@ tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2D\x1b]8;;http://exam
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2Dab\x1b]8;;http://example.com\x07cde\x1b]8;;\x07-parse-0-2-ab] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com\x07ab\x1b]8;;\x07\x1b[2Dcdef-parse-2-4-ef] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2D\x1b]8;;http://example.com\x07abcdef\x1b]8;;\x07-parse-0-3-\x1b]8;;http://example.com\x07abc\x1b]8;;\x07] PASSED
+tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com\x07link\x1b]8;;\x07\x1b[2Cok-parse-1-8-\x1b]8;;http://example.com\x07ink\x1b]8;;\x07  ok] PASSED
+tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com\x07\u4e2d\u6587\x1b]8;;\x07\x1b[2Cok-parse-1-8-\x1b]8;;http://example.com\x07 \u6587\x1b]8;;\x07  ok] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b[2D\x1b]8;;http://example.com\x07a\x1bb\x1b]8;;\x07-parse-0-4-\x1b]8;;http://example.com\x07a\x1bb\x1b]8;;\x07] PASSED
 tests/test_clip.py::test_clip_hyperlink_painter_cases[\x1b]8;;http://example.com\x07link\x1b]8;;\x07\x1b[5Chi-strict-0-11-\x1b]8;;http://example.com\x07link\x1b]8;;\x07     hi] PASSED
 tests/test_clip.py::test_clip_redundant_hyperlink_close[a-\tb-0-20-a{close}       b{close}-\x07] PASSED
@@ -422,6 +415,14 @@ tests/test_clip.py::test_clip_strict_indeterminate_raises[\x1bD-scroll_forward] 
 tests/test_clip.py::test_clip_strict_indeterminate_raises[\x1bM-scroll_reverse] PASSED
 tests/test_clip.py::test_clip_strict_indeterminate_raises[\x1b8-restore_cursor] PASSED
 tests/test_clip.py::test_clip_strict_indeterminate_raises[\x1bc-full_reset] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_raises[hello\x01world-Illegal control character] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_raises[hello\x85world-Illegal control character] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_raises[hello\nworld-Vertical movement character] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_raises[ab\x08\x01cd-Illegal control character] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_past_window_raises[False] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_past_window_raises[True] PASSED
+tests/test_clip.py::test_clip_strict_bare_control_before_cursor_movement_raises PASSED
+tests/test_clip.py::test_clip_strict_vertical_in_window_painter_raises PASSED
 tests/test_clip.py::test_clip_parse_indeterminate_preserved[\x1b[K-erase_in_line] PASSED
 tests/test_clip.py::test_clip_parse_indeterminate_preserved[\x1b[2K-erase_in_line_params] PASSED
 tests/test_clip.py::test_clip_parse_indeterminate_preserved[\x1b[J-erase_in_display] PASSED
@@ -872,6 +873,30 @@ tests/test_grapheme.py::test_core_grapheme[\n-expected10] PASSED
 tests/test_grapheme.py::test_core_grapheme[ok\nok-expected11] PASSED
 tests/test_grapheme.py::test_core_grapheme[\r\r-expected12] PASSED
 tests/test_grapheme.py::test_core_grapheme[ok\r\rok-expected13] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_out_of_range[-1] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_out_of_range[1114112] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[13-1] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[10-2] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[0-3] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[127-3] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[173-3] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[8205-5] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[769-4] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[2307-8] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[1536-7] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[4352-9] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[4448-10] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[4520-11] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[44032-12] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[44033-13] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[127462-6] PASSED
+tests/test_grapheme.py::test_grapheme_cluster_break_classification[65-0] PASSED
+tests/test_grapheme.py::test_iter_graphemes_above_class_table_max[921600] PASSED
+tests/test_grapheme.py::test_iter_graphemes_above_class_table_max[983040] PASSED
+tests/test_grapheme.py::test_iter_graphemes_above_class_table_max[1048576] PASSED
+tests/test_grapheme.py::test_grapheme_backward_scan_above_class_table_max[921600] PASSED
+tests/test_grapheme.py::test_grapheme_backward_scan_above_class_table_max[983040] PASSED
+tests/test_grapheme.py::test_grapheme_backward_scan_above_class_table_max[1048576] PASSED
 tests/test_grapheme.py::test_iter_graphemes_slice[abcdef-2-None-expected0] PASSED
 tests/test_grapheme.py::test_iter_graphemes_slice[abcdef-0-4-expected1] PASSED
 tests/test_grapheme.py::test_iter_graphemes_slice[abcdef-1-4-expected2] PASSED
@@ -979,6 +1004,11 @@ tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600a\u0301]
 tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600\u0600a\u0301] PASSED
 tests/test_grapheme.py::test_reverse_prepend_ascii_with_extenders[\u0600a\u0301\u0308] PASSED
 tests/test_grapheme.py::test_reverse_prepend_before_delete_control PASSED
+tests/test_grapheme_dfa.py::test_dfa_grapheme_break_test[NOTSET] SKIPPED
+tests/test_grapheme_dfa.py::test_dfa_transition_table_shape PASSED
+tests/test_grapheme_dfa.py::test_dfa_ascii_class_table PASSED
+tests/test_grapheme_dfa.py::test_dfa_matches_iter_graphemes PASSED
+tests/test_grapheme_dfa.py::test_dfa_matches_iter_graphemes_udhr SKIPPED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_valid[\x1b]8;;http://example.com\x07-http://example.com--\x07] PASSED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_valid[\x1b]8;id=a;http://example.com\x1b\\-http://example.com-id=a-\x1b\\] PASSED
 tests/test_hyperlink.py::test_hyperlinkparams_parse_invalid[not an escape] PASSED
@@ -1091,6 +1121,9 @@ tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2:1:2-] PASSED
 tests/test_sgr_state.py::test_sgr_color_parameters[0;38;2;1:2:3-] PASSED
 tests/test_sgr_state.py::test_sgr_color_parameters[0;38;5;196:197-] PASSED
 tests/test_sgr_state.py::test_sgr_color_parameters[0;38;3:1:2:3-] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38;5:196;1-\x1b[1;38;5;196m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38;5:196;48;5:21-\x1b[38;5;196;48;5;21m] PASSED
+tests/test_sgr_state.py::test_sgr_color_parameters[38;2:255:0:0;0-] PASSED
 tests/test_sgr_state.py::test_sgr_state_color_override PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_default_colors PASSED
 tests/test_sgr_state.py::test_sgr_state_parse_compound_and_reset PASSED
@@ -1487,6 +1520,13 @@ tests/test_textwrap.py::test_wrap_long_hyphenated_words[1234567890-1234567890--t
 tests/test_textwrap.py::test_wrap_long_hyphenated_words[1234567890-1234567890--this_is_a_very_long_option_indeed-good-bye"\n-10-kwargs11-expected11] PASSED
 tests/test_textwrap.py::test_wrap_fix_sentence_endings[I say, chaps! Anyone for "tennis?"\nHmmph!-20-expected0] PASSED
 tests/test_textwrap.py::test_wrap_fix_sentence_endings[And she said, "Go to hell!"\nCan you believe that?-20-expected1] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mFailed.\x1b[0m Retry.-15-expected0-unicode] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mFailed.\x1b[0m Retry.-15-expected0-ascii] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mFailed.\x1b[0m Retry.-14-expected1-unicode] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mFailed.\x1b[0m Retry.-14-expected1-ascii] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mOK\x1b[0m. Continue.-15-expected2-unicode] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_sequences[\x1b[31mOK\x1b[0m. Continue.-15-expected2-ascii] PASSED
+tests/test_textwrap.py::test_wrap_fix_sentence_endings_trailing_escape PASSED
 tests/test_textwrap.py::test_wrap_matches_stdlib[3-kwargs0] PASSED
 tests/test_textwrap.py::test_wrap_matches_stdlib[3-kwargs1] PASSED
 tests/test_textwrap.py::test_wrap_matches_stdlib[3-kwargs2] PASSED
@@ -1712,6 +1752,22 @@ tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected9-parse] PASSED
 tests/test_textwrap.py::test_wrap_mandatory_breaks[\n-expected9-strict] PASSED
 tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected10-parse] PASSED
 tests/test_textwrap.py::test_wrap_mandatory_breaks[\r\n-expected10-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31ma\x1b[0m\nb-expected11-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31ma\x1b[0m\nb-expected11-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31ma\x1b[0m\r\nb-expected12-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31ma\x1b[0m\r\nb-expected12-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\x1b[0m\nb-expected13-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\r\x1b[0m\nb-expected13-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\x1b[0m-expected14-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\x1b[0m-expected14-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x1b[31m\nb-expected15-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\x1b[31m\nb-expected15-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31m\nb-expected16-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b[31m\nb-expected16-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\x1b[0m\nb-expected17-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[a\n\x1b[0m\nb-expected17-strict] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b]8;;https://example.com\x07link\x1b]8;;\x07\ny-expected18-parse] PASSED
+tests/test_textwrap.py::test_wrap_mandatory_breaks[\x1b]8;;https://example.com\x07link\x1b]8;;\x07\ny-expected18-strict] PASSED
 tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\nb] PASSED
 tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\rb] PASSED
 tests/test_textwrap.py::test_wrap_ascii_strict_control_codes_raise[a\r\nb] PASSED
@@ -1742,6 +1798,14 @@ tests/test_textwrap.py::test_wrap_tabsize_wide_chars[\u4e2d\ta b-10-8-expected1]
 tests/test_textwrap.py::test_wrap_tabsize_wide_chars[\u263a\ufe0f\ta b-6-4-expected2] PASSED
 tests/test_textwrap.py::test_wrap_tabsize_wide_chars[\u4e2d\u6587\ta-8-4-expected3] PASSED
 tests/test_textwrap.py::test_wrap_tabsize_wide_chars[a\t\u4e2d b-8-4-expected4] PASSED
+tests/test_textwrap.py::test_wrap_tabs_after_sgr[ascii] PASSED
+tests/test_textwrap.py::test_wrap_tabs_after_sgr[unicode] PASSED
+tests/test_textwrap.py::test_wrap_tabs_between_sequences PASSED
+tests/test_textwrap.py::test_wrap_styled_tabs_match_plain_text[\u4e2d] PASSED
+tests/test_textwrap.py::test_wrap_styled_tabs_match_plain_text[e\u0301] PASSED
+tests/test_textwrap.py::test_wrap_styled_tabs_match_plain_text[\u263a\ufe0f] PASSED
+tests/test_textwrap.py::test_wrap_styled_tabs_match_plain_text[\U0001f469\u200d\U0001f469\u200d\U0001f467] PASSED
+tests/test_textwrap.py::test_wrap_tab_after_hyperlink_counts_bytes PASSED
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;http://example.com\x1b\\link\x1b]8;;\x1b\\more-5-expected0] PASSED
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[\x1b]8;;http://example.com\x07link\x1b]8;;\x07more-5-expected1] PASSED
 tests/test_textwrap.py::test_wrap_hyperlink_word_boundary[prefix\x1b]8;;http://example.com\x1b\\link\x1b]8;;\x1b\\-6-expected2] PASSED
@@ -1786,6 +1850,15 @@ tests/test_textwrap.py::test_wrap_max_lines_sequences[\x1b[31mhello\x1b[0m world
 tests/test_textwrap.py::test_wrap_max_lines_sequences[\u4e2d\u6587 \u5b57\u7b26 hello-5-1-~-expected3] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_sequences[\u4e2d\u6587 \u5b57\u7b26 hello world-5-2-~-expected4] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_sequences[\u4e2d\u6587\u5b57\u7b26 hello-12-1-...-expected5] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\n-True] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\n-False] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\n\n-True] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\n\n-False] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\r\n\u2028-True] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_ignores_trailing_mandatory_breaks[\r\n\u2028-False] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_trailing_break_ascii_mode PASSED
+tests/test_textwrap.py::test_wrap_max_lines_styled_trailing_breaks[\n\n] PASSED
+tests/test_textwrap.py::test_wrap_max_lines_styled_trailing_breaks[\r\n\r\n] PASSED
 tests/test_textwrap.py::test_wrap_max_lines_hyperlink_closed PASSED
 tests/test_textwrap.py::test_wrap_max_lines_hyperlink_close_on_prev_line PASSED
 tests/test_textwrap.py::test_wrap_stdlib_params[hello\tworld-kwargs0] PASSED
@@ -1843,6 +1916,24 @@ tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[3] PAS
 tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[5] PASSED
 tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[10] PASSED
 tests/test_textwrap.py::test_wrap_drops_styled_blank_line_at_wider_widths[20] PASSED
+tests/test_textwrap.py::test_wrap_long_word_is_linear[ascii] PASSED
+tests/test_textwrap.py::test_wrap_long_word_is_linear[latin] PASSED
+tests/test_textwrap.py::test_wrap_long_word_is_linear[sequences] PASSED
+tests/test_textwrap.py::test_wrap_long_word_strict_raises PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[] PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[\u0301] PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[\ufe0f] PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[\x08\x08\x08\x08\x08\x08\x08\x08\x08] PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[\x1b[9D] PASSED
+tests/test_textwrap.py::test_wrap_long_word_matches_short_prefix[\u200d\U0001f469] PASSED
+tests/test_textwrap.py::test_wrap_long_word_grapheme_cut_at_prefix PASSED
+tests/test_textwrap.py::test_wrap_long_word_zero_width PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[ \x1b[0m\u3000-expected0-unicode] PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[ \x1b[0m\u3000-expected0-ascii] PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[\xa0\x1b[0m -expected1-unicode] PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[\xa0\x1b[0m -expected1-ascii] PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[hello\n\xa0\x1b[0m -expected2-unicode] PASSED
+tests/test_textwrap.py::test_wrap_ends_with_mixed_whitespace_around_style[hello\n\xa0\x1b[0m -expected2-ascii] PASSED
 tests/test_ucslevel.py::test_list_versions_single PASSED
 tests/test_ucslevel.py::test_latest PASSED
 tests/test_ucslevel.py::test_auto PASSED
@@ -2098,6 +2189,6 @@ wcwidth/textwrap.py::wcwidth.textwrap.wrap PASSED
 
 - generated xml file: $(@D)/.tox/results.py$(PYV).xml -
 ============================= slowest 10 durations =============================
-======== 2074 passed, 13 skipped ========
+======== 2162 passed, 16 skipped ========
   py$(PYV): OK
   congratulations :)
