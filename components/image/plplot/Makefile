@@ -71,6 +71,7 @@ REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/graphics/wxwidgets-3
 REQUIRED_PACKAGES += library/libtool/libltdl
+REQUIRED_PACKAGES += library/wxwidgets-32
 REQUIRED_PACKAGES += runtime/lua
 REQUIRED_PACKAGES += runtime/tcl-8
 REQUIRED_PACKAGES += system/library
