@@ -105,6 +105,7 @@ REQUIRED_PACKAGES += library/desktop/pango
 REQUIRED_PACKAGES += library/gd
 REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/graphics/wxwidgets-3
+REQUIRED_PACKAGES += library/wxwidgets-32
 REQUIRED_PACKAGES += library/libwebp
 REQUIRED_PACKAGES += library/qt6
 REQUIRED_PACKAGES += runtime/lua
