@@ -66,7 +66,7 @@ COMPONENT_TEST_ENV += PATH="$(PATH.gnu)"
 # Testing needs to find Qt5/Qt6 libraries; the ObjC++ sanity-check
 # executables are linked with clang++ against the gcc runtime library,
 # which is not in the default library search path.
-COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(QT5_LIBDIR):$(QT6_LIBDIR):$(GCC_LIBDIR.64)
+COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(QT5_LIBDIR):$(QT6_LIBDIR):$(GCC_LIBDIR)
 # test_meson_installed runs 'pip install --prefix'; pip must ignore the
 # pkg-installed meson, whose RECORD file pkg(5) does not write, otherwise
 # the uninstall attempt fails the test.
@@ -88,6 +88,10 @@ PYTEST_ADDOPTS += --deselect unittests/machinefiletests.py::NativeFileTests::tes
 # skips these on Cygwin/OpenBSD only
 PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_c_link_args_and_env
 PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_env_cflags_ldflags
+# Builds the gnome test tree with the gir subdirectory; g-ir-scanner needs
+# GObject-2.0.gir, which no package in oi-userland delivers (glib 2.90 and
+# newer stopped shipping the GIR files), so the ninja stage cannot succeed.
+PYTEST_ADDOPTS += --deselect unittests/linuxliketests.py::LinuxlikeTests::test_old_gnome_module_codepaths
 
 # Remove timing
 COMPONENT_TEST_TRANSFORMS += "-e '/^Total .*time:/d'"
@@ -102,6 +106,12 @@ COMPONENT_TEST_TRANSFORMS += "-e 's|^Build started at .*|Build started at <times
 COMPONENT_TEST_TRANSFORMS += "-e 's|^\[gw[0-9]+\]|[gwN]|'"
 # pip rebuilds the wheel for every run, its hash is not stable
 COMPONENT_TEST_TRANSFORMS += "-e 's|sha256=[0-9a-f]\{64\}|sha256=<varies>|g'"
+# gpep517 / setuptools log lines carry the wall clock timestamp of the run;
+# it is not always at the beginning of the line (pytest prefixes the first
+# line of the captured output with the test name).
+COMPONENT_TEST_TRANSFORMS += "-e 's|[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\},[0-9]\{3\} |<timestamp> |g'"
+# pip builds the wheel in a randomly named temporary directory
+COMPONENT_TEST_TRANSFORMS += "-e 's|/\.tmp-[a-z0-9]\{1,\}/|/<tmpname>/|g'"
 # The pytest warnings summary and the warning count in the summary line
 # vary between runs (test order and parallel workers); Python 3.14 emits
 # EncodingWarnings while 3.9 does not.  Drop them so the master is stable.
