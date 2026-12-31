@@ -1,0 +1,13 @@
+gpep517 is too chatty by default.
+
+--- meson-1.11.2/run_meson_command_tests.py.orig
++++ meson-1.11.2/run_meson_command_tests.py
+@@ -151,7 +151,7 @@
+         os.environ['PYTHONPATH'] = os.path.join(str(pylibdir), '')
+         os.environ['PATH'] = str(bindir) + os.pathsep + os.environ['PATH']
+         if has_python_module('gpep517'):
+-            self._run(python_command + ['-m', 'gpep517', 'install-from-source', '--destdir', '/', '--prefix', str(prefix)])
++            self._run(python_command + ['-m', 'gpep517', '-q', 'install-from-source', '--destdir', '/', '--prefix', str(prefix)])
+         elif has_python_module('pip'):
+             self._run(python_command + ['-m', 'pip', 'install', '--prefix', str(prefix), '.'])
+         else:
