@@ -28,16 +28,17 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		gnuplot
-COMPONENT_VERSION=	6.0.5
+COMPONENT_VERSION=	6.0.6
 COMPONENT_SUMMARY=	gnuplot - plotting utility
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_PROJECT_URL=  http://www.gnuplot.info/
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:73237f37f03306d68bfae133a9a50d5e9341384e198d5ab37eeca9ab534deed8
+COMPONENT_ARCHIVE_HASH=	sha256:9d39d8499c9533550144092375aac45ba8bf0c18c9cee50897fe411b6d93004e
 COMPONENT_ARCHIVE_URL=	https://sourceforge.net/projects/$(COMPONENT_NAME)/files/$(COMPONENT_NAME)/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)/download
 COMPONENT_FMRI=	image/gnuplot
 COMPONENT_CLASSIFICATION=	Applications/Graphics and Imaging
 COMPONENT_LICENSE=	gnuplot License
+COMPONENT_ANITYA_ID=		1216
 
 COMPONENT_BUILD_TARGETS= all info
 
@@ -58,7 +59,6 @@ PATH= $(PATH.gnu):$(QT6_BINDIR)
 PKG_CONFIG_PATH= $(PKG_CONFIG_PATH.$(BITS)):$(QT6_PKG_CONFIG_PATH)
 LD_OPTIONS += -L$(QT6_LIBDIR) -R$(QT6_LIBDIR)
 
-#CONFIGURE_OPTIONS  += --sysconfdir=$(ETCDIR)/gnu
 CONFIGURE_OPTIONS  += --infodir=$(CONFIGURE_INFODIR)
 CONFIGURE_OPTIONS  += --x-libraries=$(CONFIGURE_LIBDIR.64)
 CONFIGURE_OPTIONS  += --without-libcerf
@@ -82,14 +82,27 @@ COMPONENT_POST_INSTALL_ACTION += ( \
 	$(CP) -r $(BUILD_DIR_64)/docs/gnuplot.info $(PROTOUSRSHAREDIR)/info/ \
 );
 
+# Testing needs an X server.  Use display :99 rather than :0 because :0 might
+# already served by an ordinary X server.
+TEST_X_DISPLAY = :99
+TEST_REQUIRED_PACKAGES += x11/server/xvfb
+COMPONENT_PRE_TEST_ACTION += /usr/bin/Xvfb $(TEST_X_DISPLAY) >/dev/null 2>&1 &
+COMPONENT_TEST_ENV += DISPLAY=$(TEST_X_DISPLAY)
+COMPONENT_POST_TEST_ACTION += /usr/bin/pkill -x Xvfb ;
 COMPONENT_TEST_ENV += QT_DEBUG_PLUGINS=1
 COMPONENT_TEST_ENV += QT_QPA_PLATFORM=offscreen
+# Testing needs the XDG_CACHE_HOME environment variable pointing to a writable
+# directory (the directory does not need to exist) because otherwise Fontconfig
+# complains it is unable to find writable cache directories.
+COMPONENT_PRE_TEST_ACTION += $(RM) -r $(@D)/.xdg_cache_home
+COMPONENT_TEST_ENV += XDG_CACHE_HOME="$(@D)/.xdg_cache_home"
 
 COMPONENT_TEST_TRANSFORMS += \
 	'-e "/This plugin does not support raise/d" ' \
 	'-e "/Hit return to continue/d" ' \
 	'-e "/Hit enter to continue/d" ' \
 	'-e "/^<cr> to continue/d" ' \
+	'-e "/^[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9].*sunrise/d" ' \
 	'-e "/^make/d" '
 
 # Manually added dependencies
@@ -107,6 +120,7 @@ REQUIRED_PACKAGES += library/glib2
 REQUIRED_PACKAGES += library/graphics/wxwidgets-3
 REQUIRED_PACKAGES += library/libwebp
 REQUIRED_PACKAGES += library/qt6
+REQUIRED_PACKAGES += library/wxwidgets-32
 REQUIRED_PACKAGES += runtime/lua
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/math
