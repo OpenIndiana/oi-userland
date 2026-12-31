@@ -19,6 +19,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ffmpeg
 COMPONENT_VERSION=	8.1.4
+COMPONENT_REVISION=	1
 FFMPEG_VERSION=		$(firstword $(subst ., ,$(HUMAN_VERSION)))
 COMPONENT_SUMMARY=      A very fast video and audio converter
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
@@ -35,6 +36,12 @@ COMPONENT_SUMMARY.library =	$(COMPONENT_SUMMARY) (runtime libraries)
 
 COMPONENT_FMRI.developer =	developer/ffmpeg-$(FFMPEG_VERSION)
 COMPONENT_SUMMARY.developer =	$(COMPONENT_SUMMARY) (development files)
+
+# You must run the 'install' target before running the test
+# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
+# to reduce issues with all the test binaries not being able to find
+# ffmpeg's libraries.
+COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
 include $(WS_MAKE_RULES)/encumbered.mk
 include $(WS_MAKE_RULES)/common.mk
@@ -121,12 +128,6 @@ COMPONENT_TEST_ENV += PATH=$(PROTO_DIR)/$(CONFIGURE_BINDIR.$(BITS)):$(PATH)
 COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(PROTO_DIR)/$(CONFIGURE_LIBDIR.$(BITS))
 
 COMPONENT_TEST_TRANSFORMS+= '-n -e "/TEST/p" -e "/^IGNORE/p" '
-
-# You must run the 'install' target before running the test
-# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
-# to reduce issues with all the test binaries not being able to find
-# ffmpeg's libraries.
-COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
 # Dynamic library version numbers
 define sover
