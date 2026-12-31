@@ -17,21 +17,30 @@ BUILD_STYLE= cmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         cmocka
-COMPONENT_VERSION=      1.1.8
+COMPONENT_VERSION=      2.0.5
 COMPONENT_SUMMARY=      Unit testing framework for C with support for mock objects
 COMPONENT_PROJECT_URL=  https://cmocka.org/
-COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_NAME)-$(COMPONENT_VERSION)
-COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:0994a7cd6b67c46b1cbfbb56c3b22ac379e1ac26fbe68e9cf7cea259b60e201c
-COMPONENT_ARCHIVE_URL=	https://gitlab.com/cmocka/cmocka/-/archive/$(COMPONENT_NAME)-$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
+COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
+COMPONENT_ARCHIVE_URL=	https://cmocka.org/files/2.0/$(COMPONENT_ARCHIVE)
+COMPONENT_SIG_URL=		$(COMPONENT_ARCHIVE_URL).asc
+COMPONENT_ARCHIVE_HASH=	sha256:84303d93cff31654a52deb500b2593dac188abd4420bafa9cf7ed346670368c1
 COMPONENT_FMRI=         library/cmocka
 COMPONENT_CLASSIFICATION=Development/C
 COMPONENT_LICENSE=      Apache 2.0
-COMPONENT_LICENSE_FILE= COPYING
+COMPONENT_LICENSE_FILE= LICENSE
+COMPONENT_ANITYA_ID=	11779
 
 include $(WS_MAKE_RULES)/common.mk
 
 CMAKE_OPTIONS += -DCMAKE_BUILD_TYPE=Release
+CMAKE_OPTIONS += -DUNIT_TESTING=ON
+CMAKE_OPTIONS += -DWITH_EXAMPLES=OFF
+
+# Ignore test and total runtimes and blank lines, which vary between runs.
+COMPONENT_TEST_TRANSFORMS += "-e 's/ *[0-9]\{1,\}\.[0-9]\{1,\} sec//'"
+COMPONENT_TEST_TRANSFORMS += "-e '/^Total Test time/d'"
+COMPONENT_TEST_TRANSFORMS += "-e '/^$$/d'"
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += system/library
