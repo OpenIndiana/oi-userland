@@ -23,9 +23,9 @@ USE_COMMON_TEST_MASTER = no
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		glib
-HUMAN_VERSION=		2.90.2
+HUMAN_VERSION=		2.90.3
 COMPONENT_SUMMARY=	GNOME core libraries
-COMPONENT_ARCHIVE_HASH= sha256:edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd
+COMPONENT_ARCHIVE_HASH= sha256:03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
 COMPONENT_FMRI=		library/glib2
 COMPONENT_CLASSIFICATION= Desktop (GNOME)/Libraries
 COMPONENT_LICENSE=	LGPL-2.1-only
@@ -71,9 +71,8 @@ CONFIGURE_OPTIONS += -Dglib_debug=disabled
 # Our 32 bit libelf is missing the large file support
 # https://www.illumos.org/issues/1587
 CONFIGURE_OPTIONS.32 += -Dlibelf=disabled
-
-# disable gir for now. Newer glb builds need this disabled
-CONFIGURE_OPTIONS += -Dintrospection=disabled
+# Disable introspection for 32-bit
+CONFIGURE_OPTIONS.32 += -Dintrospection=disabled
 
 # We need to install libraries and set correct LD_LIBRARY_PATH before test
 $(TEST_TARGET): $(INSTALL_TARGET)
