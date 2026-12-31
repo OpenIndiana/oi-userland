@@ -5,22 +5,21 @@ After talking with Rod, it seems like this should apply to all platforms;
 not just Solaris, otherwise there could be a significant performance
 penalty at startup.  Need to file upstream bug for that.
 
---- glib-2.82.0/gmodule/gmodule-dl.c.orig
-+++ glib-2.82.0/gmodule/gmodule-dl.c
-@@ -133,10 +133,18 @@
-                 GError     **error)
- {
+--- a/gmodule/gmodule-dl.c	2019-09-25 15:16:54.477612239 -0700
++++ b/gmodule/gmodule-dl.c	2019-09-25 15:18:01.146526372 -0700
+@@ -148,8 +148,17 @@ {
    gpointer handle;
+   
+   lock_dlerror ();
 +
-+#if defined(__sun) && defined(__SVR4)
-+  /* 
++#if defined(sun) && defined(__SVR4)
++  /*
 +   * Always use RTLD_LAZY on Solaris; otherwise all relocations are performed
 +   * immediately in all dynamic dependencies.
 +   */
 +  bind_lazy = 1;
 +#endif
-   
-   lock_dlerror ();
++
    handle = dlopen (file_name,
 -                   (bind_local ? RTLD_LOCAL : RTLD_GLOBAL) | (bind_lazy ? RTLD_LAZY : RTLD_NOW));
 +                   (bind_local ? RTLD_LOCAL : RTLD_GLOBAL) | (bind_lazy ? RTLD_LAZY | RTLD_FIRST : RTLD_NOW));

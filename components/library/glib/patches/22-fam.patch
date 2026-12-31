@@ -1,9 +1,9 @@
 Revert 6aa210e6af965a972a1c3a03e9abd556c45872ac 
 Required for some customers - see 31814220
 
---- glib-2.82.0/meson.options.orig
-+++ glib-2.82.0/meson.options
-@@ -92,6 +92,11 @@
+--- a/meson.options	2025-07-17 17:38:15.511345790 -0700
++++ b/meson.options	2025-07-17 17:39:04.797227221 -0700
+@@ -93,6 +93,11 @@
         value : false,
         description : 'Also use posix threads in case the platform defaults to another implementation (on Windows for example)')
  
@@ -15,9 +15,9 @@ Required for some customers - see 31814220
  option('tests',
         type : 'boolean',
         value : true,
---- glib-2.82.0/gio/meson.build.orig
-+++ glib-2.82.0/gio/meson.build
-@@ -1096,6 +1096,7 @@
+--- a/gio/meson.build	2025-07-17 17:39:23.748327888 -0700
++++ b/gio/meson.build	2025-07-17 17:39:40.879957590 -0700
+@@ -1162,6 +1162,7 @@ )
    endforeach
  endif
  
@@ -25,19 +25,58 @@ Required for some customers - see 31814220
  if build_tests
      subdir('tests')
  endif
---- /dev/null
-+++ glib-2.82.0/gio/fam/gfamfilemonitor.map
-@@ -0,0 +1,8 @@
-+{
-+global:
-+  g_io_module_load;
-+  g_io_module_unload;
-+  g_io_module_query;
-+local:
-+  *;
-+};
---- /dev/null
-+++ glib-2.82.0/gio/fam/gfamfilemonitor.c
+--- a/docs/reference/gio/overview.md	2025-07-17 18:37:02.580276547 -0700
++++ b/docs/reference/gio/overview.md	2025-07-17 18:39:46.925423264 -0700
+@@ -268,7 +268,7 @@
+   [class@Gio.FileMonitor] implementation to override the default for debugging
+   purposes. The [class@Gio.FileMonitor] implementation for local files that is included
+   in GIO on Linux has the name `inotify`, others that are built are built as
+-  modules (depending on the platform) are called `kqueue` and `win32`. The
++  modules (depending on the platform) are called 'fam', `kqueue` and `win32`. The
+   special value `help` can be used to print a list of available
+   implementations to standard output.
+ - `GIO_USE_VOLUME_MONITOR`.  This variable can be set to the name of a
+--- a/gio/fam/meson.build	2025-07-17 18:42:02.318069609 -0700
++++ b/gio/fam/meson.build	2025-07-17 18:41:10.838279766 -0700
+@@ -0,0 +1,36 @@
++if not get_option('fam')
++  subdir_done()
++endif
++
++fam_dep = cc.find_library('fam')
++fam_c_args = gio_c_args
++if cc.has_function('FAMNoExists', dependencies : fam_dep)
++  fam_c_args += '-DHAVE_FAM_NO_EXISTS=1'
++endif
++
++deps = [
++  fam_dep,
++  libglib_dep,
++  libgobject_dep,
++  libgio_dep,
++]
++
++symbol_map = join_paths(meson.current_source_dir(), 'gfamfilemonitor.map')
++fam_ldflags = cc.get_supported_link_arguments([
++  '-Wl,--version-script,' + symbol_map,
++  '-Wl,-no-undefined',
++])
++
++module = shared_module('giofam', 'gfamfilemonitor.c',
++  include_directories : [gmoduleinc],
++  dependencies : deps,
++  c_args : [fam_c_args, gio_c_args_internal],
++  link_args : fam_ldflags,
++  link_depends : symbol_map,
++  install_dir : glib_giomodulesdir,
++  install : true,
++)
++
++if not meson.is_cross_build()
++  meson.add_install_script('../gio-querymodules-wrapper.py', gio_querymodules.full_path(), glib_giomodulesdir)
++endif
+--- a/gio/fam/gfamfilemonitor.c	2025-07-17 18:42:02.318069609 -0700
++++ b/gio/fam/gfamfilemonitor.c	2025-07-17 18:41:10.830102103 -0700
 @@ -0,0 +1,235 @@
 +/*
 + * Copyright © 2015 Canonical Limited
@@ -274,47 +313,19 @@ Required for some customers - see 31814220
 +
 +  return g_strdupv (eps);
 +}
---- /dev/null
-+++ glib-2.82.0/gio/fam/meson.build
-@@ -0,0 +1,36 @@
-+if not get_option('fam')
-+  subdir_done()
-+endif
-+
-+fam_dep = cc.find_library('fam')
-+fam_c_args = gio_c_args
-+if cc.has_function('FAMNoExists', dependencies : fam_dep)
-+  fam_c_args += '-DHAVE_FAM_NO_EXISTS=1'
-+endif
-+
-+deps = [
-+  fam_dep,
-+  libglib_dep,
-+  libgobject_dep,
-+  libgio_dep,
-+]
-+
-+symbol_map = join_paths(meson.current_source_dir(), 'gfamfilemonitor.map')
-+fam_ldflags = cc.get_supported_link_arguments([
-+  '-Wl,--version-script,' + symbol_map,
-+  '-Wl,--no-undefined',
-+])
-+
-+module = shared_module('giofam', 'gfamfilemonitor.c',
-+  include_directories : [gmoduleinc],
-+  dependencies : deps,
-+  c_args : [fam_c_args, gio_c_args_internal],
-+  link_args : fam_ldflags,
-+  link_depends : symbol_map,
-+  install_dir : glib_giomodulesdir,
-+  install : true,
-+)
-+
-+if not meson.is_cross_build()
-+  meson.add_install_script('../gio-querymodules-wrapper.py', gio_querymodules.full_path(), glib_giomodulesdir)
-+endif
---- /dev/null
-+++ glib-2.82.0/gio/gio-querymodules-wrapper.py
+--- a/gio/fam/gfamfilemonitor.map 2025-07-17 18:42:02.318069609 -0700
++++ b/gio/fam/gfamfilemonitor.map	2025-07-17 18:41:10.831540576 -0700
+@@ -0,0 +1,8 @@
++{
++global:
++  g_io_module_load;
++  g_io_module_unload;
++  g_io_module_query;
++local:
++  *;
++};
+--- a/gio/gio-querymodules-wrapper.py	2025-07-17 18:42:02.318069609 -0700
++++ b/gio/gio-querymodules-wrapper.py	2025-07-17 18:43:59.118230481 -0700
 @@ -0,0 +1,9 @@
 +#!/usr/bin/env python3
 +
