@@ -1637,6 +1637,19 @@ define create-symlinks
 	done
 endef
 
+# Use this to check all rule prerequisites that contain variable references
+define check-prereqs
+$(foreach f,$(1),
+	$(if $(filter $(f),$^),,
+		@printf '\nERROR: An expected prerequisite does not match any entry in the actual prerequisites list.\n\n'
+		@printf 'Expected prerequisite:\n  %s\n\n' "$(f)"
+		@printf 'The actual prerequisites list:\n'
+		@printf '%s\n\n' "$^" | $(TR) ' ' '\n' | $(GSED) -e 's/^/  /'
+		@exit 1
+	)
+)
+endef
+
 # Targets for some tools rarely used by the build framework.  We do not add
 # these tools to USERLAND_REQUIRED_PACKAGES to do not pollute it.
 $(QUILT):

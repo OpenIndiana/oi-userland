@@ -365,6 +365,7 @@ USERLAND_TEST_REQUIRED_PACKAGES.python += library/python/tox-current-env
 DEPEND_TEST_FILES += $(INSTALL_$(MK_BITS):%.installed=%.depend-test-tox)
 $(foreach v,$(PYTHON_VERSIONS),$(eval $(BUILD_DIR)/%-$(v)/.depend-test-tox: PYTHON_VERSION=$(v)))
 $(BUILD_DIR)/%/.depend-test-tox: $(BUILD_DIR)/%/.installed
+	$(call check-prereqs,$(BUILD_DIR)/%/.installed)
 	if $(TOX) --version 2>/dev/null | $(GNU_GREP) -q tox-current-env ; then \
 		cd $(@D)$(COMPONENT_SUBDIR:%=/%) ; \
 		echo "Testing dependencies:" ; \
@@ -637,6 +638,7 @@ COMPONENT_POST_INSTALL_ACTION += \
 # runtime dependency list.  The dependency on META.depend-test.required here is
 # purely to get the file created as a side effect of this target.
 $(BUILD_DIR)/META.depend-runtime.res:	$(INSTALL_$(MK_BITS)) $(BUILD_DIR)/META.depend-test.required
+	$(call check-prereqs,$(INSTALL_$(MK_BITS)) $(BUILD_DIR)/META.depend-test.required)
 	$(CAT) $(INSTALL_$(MK_BITS):%.installed=%.depend-runtime) | $(SORT) -u \
 		| $(GSED) -e 's/.*/depend type=require fmri=pkg:\/library\/python\/&-$$(PYV)/' > $@
 
@@ -644,6 +646,7 @@ $(BUILD_DIR)/META.depend-runtime.res:	$(INSTALL_$(MK_BITS)) $(BUILD_DIR)/META.de
 DEPEND_TEST_FILES += $(INSTALL_$(MK_BITS):%.installed=%.depend-test)
 $(foreach v,$(PYTHON_VERSIONS),$(eval $(BUILD_DIR)/%-$(v)/.depend-test: PYTHON_VERSION=$(v)))
 $(BUILD_DIR)/%/.depend-test: $(BUILD_DIR)/%/.installed
+	$(call check-prereqs,$(BUILD_DIR)/%/.installed)
 	cd $(@D)$(COMPONENT_SUBDIR:%=/%) ; \
 	( for f in $(TEST_REQUIREMENTS) ; do \
 		$(CAT) $$f | $(DOS2UNIX) -ascii ; \
@@ -658,6 +661,7 @@ $(BUILD_DIR)/%/.depend-test: $(BUILD_DIR)/%/.installed
 # TEST_REQUIRED_PACKAGES entries.  Some Python projects lists their own project
 # as a test dependency so filter this out here too.
 $(BUILD_DIR)/META.depend-test.required:	$(DEPEND_TEST_FILES)
+	$(call check-prereqs,$(DEPEND_TEST_FILES))
 	$(CAT) $^ | $(SORT) -u \
 		| $(GSED) -e 's/.*/TEST_REQUIRED_PACKAGES.python += library\/python\/&/' \
 		| ( $(GNU_GREP) -v ' $(COMPONENT_FMRI)$$' || true ) \

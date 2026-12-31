@@ -157,6 +157,7 @@ REQUIRED_PACKAGES_RESOLVED += $(BUILD_DIR)/META.depend-build.res
 # Generate list of TEST_REQUIRED_PACKAGES entries
 REQUIRED_PACKAGES_EXTRA_DEPS += $(BUILD_DIR)/META.depend-test.required
 $(BUILD_DIR)/META.depend-test.required: $(BUILD_DIR)/META.depend-test.res
+	$(call check-prereqs,$(BUILD_DIR)/META.depend-test.res)
 	$(GSED) -e 's|^depend.*pkg:/\(library/perl-5/.*\)-\$$(PLV).*$$|TEST_REQUIRED_PACKAGES.perl += \1|' \
 		-e '/^TEST_REQUIRED_PACKAGES\.perl/!s/.*/\# TODO: &/' < $< > $@
 
@@ -168,6 +169,7 @@ REQUIRED_PACKAGES_TRANSFORM += -e '$$r $(BUILD_DIR)/META.depend-test.required'
 # need a fallback to use either META.json or META.yml.  We probably (and
 # hopefully) currently have no component requiring such fallback.
 $(BUILD_DIR)/%/MYMETA.json:	$(BUILD_DIR)/%/.configured
+	$(call check-prereqs,$(BUILD_DIR)/%/.configured)
 	if [ ! -f $@ ] ; then \
 		if [ -e $(@D)/META.json ] ; then \
 			$(CAT) $(@D)/META.json ; \
@@ -180,6 +182,7 @@ $(BUILD_DIR)/%/MYMETA.json:	$(BUILD_DIR)/%/.configured
 	$(TOUCH) $@
 
 $(BUILD_DIR)/%/.depend-build:	$(BUILD_DIR)/%/MYMETA.json
+	$(call check-prereqs,$(BUILD_DIR)/%/MYMETA.json)
 	$(WS_TOOLS)/perl-meta-deps $(WS_MACH) $(BUILD_DIR) configure build $(PERL_VERSION) < $< > $@
 	# Get configure requirements from META.json/META.yml too
 	if [ -e $(@D)/META.json ] ; then \
@@ -191,16 +194,21 @@ $(BUILD_DIR)/%/.depend-build:	$(BUILD_DIR)/%/MYMETA.json
 	fi | $(WS_TOOLS)/perl-meta-deps $(WS_MACH) $(BUILD_DIR) configure $(PERL_VERSION) >> $@ ; \
 	$(TOUCH) $@
 $(BUILD_DIR)/%/.depend-runtime:	$(BUILD_DIR)/%/MYMETA.json
+	$(call check-prereqs,$(BUILD_DIR)/%/MYMETA.json)
 	$(WS_TOOLS)/perl-meta-deps $(WS_MACH) $(BUILD_DIR) runtime $(PERL_VERSION) < $< > $@
 $(BUILD_DIR)/%/.depend-test:	$(BUILD_DIR)/%/MYMETA.json
+	$(call check-prereqs,$(BUILD_DIR)/%/MYMETA.json)
 	$(WS_TOOLS)/perl-meta-deps $(WS_MACH) $(BUILD_DIR) test $(PERL_VERSION) < $< > $@
 	$(WS_TOOLS)/perl-meta-deps $(WS_MACH) $(BUILD_DIR) test runtime suggests $(PERL_VERSION) < $< >> $@
 
 $(BUILD_DIR)/META.depend-build.res:	$(BUILD_$(MK_BITS):%.built=%.depend-build)
+	$(call check-prereqs,$(BUILD_$(MK_BITS):%.built=%.depend-build))
 	$(CAT) $^ | $(SORT) -u > $@
 $(BUILD_DIR)/META.depend-runtime.res:	$(BUILD_$(MK_BITS):%.built=%.depend-runtime)
+	$(call check-prereqs,$(BUILD_$(MK_BITS):%.built=%.depend-runtime))
 	$(CAT) $^ | $(SORT) -u > $@
 $(BUILD_DIR)/META.depend-test.res:	$(BUILD_$(MK_BITS):%.built=%.depend-test)
+	$(call check-prereqs,$(BUILD_$(MK_BITS):%.built=%.depend-test))
 	$(CAT) $^ | $(SORT) -u > $@
 
 # jq is needed for perl-meta-deps and to convert META.yml to JSON format

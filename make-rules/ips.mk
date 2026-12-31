@@ -172,6 +172,7 @@ GENERATED_ARCH_MANIFESTS =	$(ARCH_MANIFESTS:%.p5m.$(MACH)=%.ARCH.p5m)
 CANONICAL_MANIFESTS +=  $(GENERATED_ARCH_MANIFESTS)
 
 %.ARCH.p5m: 	%.p5m.$(MACH)
+	$(call check-prereqs,%.p5m.$(MACH))
 	$(CP) $< $@
 
 define ips-print-depend-require-rule
@@ -328,6 +329,7 @@ publish:		pre-publish update-metadata $(PUBLISH_STAMP)
 sample-manifest:	$(GENERATED).p5m
 
 $(GENERATED).p5m:	install $(GENERATE_EXTRA_DEPS)
+	$(call check-prereqs,$(GENERATE_EXTRA_DEPS))
 	$(MKDIR) $(SAMPLE_MANIFEST_DIR)
 	$(PKGSEND) generate $(PKG_HARDLINKS:%=--target %) $(PROTO_DIR) | \
 	$(PKGMOGRIFY) $(PKG_OPTIONS) /dev/fd/0 $(GENERATE_TRANSFORMS) | \
@@ -379,6 +381,7 @@ DEMUX_OUT = $(BUILD_DIR)/demux.out
 
 # generate demux transforms from the configuration
 $(DEMUX_TRANSFORM): $(wildcard $(DEMUX_CONFIG))
+	$(call check-prereqs,$(wildcard $(DEMUX_CONFIG)))
 	$(MKDIR) $(@D)
 	> $@
 	# drop actions from the METADATA_TEMPLATE
@@ -396,10 +399,12 @@ $(DEMUX_TRANSFORM): $(wildcard $(DEMUX_CONFIG))
 
 # apply demux transforms to sample manifest
 $(DEMUX): $(DEMUX_TRANSFORM) $(SAMPLE_MANIFEST_FILE)
+	$(call check-prereqs,$(DEMUX_TRANSFORM) $(SAMPLE_MANIFEST_FILE))
 	$(PKGMOGRIFY) $^ | $(GSED) -e '/^$$/d' -e '/^#/d' | $(PKGFMT) > $@
 
 # create list of demuxed packages
 $(DEMUX_OUT): $(DEMUX)
+	$(call check-prereqs,$(DEMUX))
 	printf '<transform tmp.demux=(.+) -> print %%<1>>\n' \
 	    | $(PKGMOGRIFY) -O /dev/null - $^ \
 	    | $(SORT) -u > $@
@@ -407,6 +412,7 @@ $(DEMUX_OUT): $(DEMUX)
 # create component manifests
 .PHONY: demux
 demux: $(DEMUX_OUT) $(DEMUX) $(wildcard $(DEMUX_CONFIG))
+	$(call check-prereqs,$(DEMUX_OUT) $(DEMUX) $(wildcard $(DEMUX_CONFIG)))
 	$(RM) *.p5m
 	for p in $$($(CAT) $(DEMUX_OUT)) ; do \
 		printf 'demux: %s\n' "$$p" ; \
@@ -479,6 +485,7 @@ endif
 # runtime-version-generic package to pull in the version-specific bits when the
 # corresponding version of python is on the system.
 $(BUILD_DIR)/mkgeneric-python: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ) $(BUILD_DIR)
+	$(call check-prereqs,$(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ) $(BUILD_DIR))
 	$(RM) $@
 	$(foreach ver,$(subst .,,$(PYTHON_VERSIONS)), \
 		$(call mkgeneric,runtime/python,$(ver)))
@@ -486,6 +493,7 @@ $(BUILD_DIR)/mkgeneric-python: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_
 
 # Build Python version-wrapping manifests from the generic version.
 $(MANIFEST_BASE)-%.p5m: %-PYVER.p5m $(BUILD_DIR)/mkgeneric-python
+	$(call check-prereqs,$(BUILD_DIR)/mkgeneric-python)
 	$(PKGMOGRIFY) -D PYV=### $(BUILD_DIR)/mkgeneric-python \
 		$(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
@@ -509,6 +517,7 @@ endif
 # runtime-version-generic package to pull in the version-specific bits when the
 # corresponding version of perl is on the system.
 $(BUILD_DIR)/mkgeneric-perl: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ)
+	$(call check-prereqs,$(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ))
 	$(RM) $@
 	$(foreach ver,$(subst .,,$(PERL_VERSIONS)), \
 		$(call mkgeneric,runtime/perl,$(ver)))
@@ -516,6 +525,7 @@ $(BUILD_DIR)/mkgeneric-perl: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PR
 
 # Build Perl version-wrapping manifests from the generic version.
 $(MANIFEST_BASE)-%.p5m: %-PERLVER.p5m $(BUILD_DIR)/mkgeneric-perl
+	$(call check-prereqs,$(BUILD_DIR)/mkgeneric-perl)
 	$(PKGMOGRIFY) -D PLV=### $(BUILD_DIR)/mkgeneric-perl \
 		$(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
@@ -523,6 +533,7 @@ $(MANIFEST_BASE)-%.p5m: %-PERLVER.p5m $(BUILD_DIR)/mkgeneric-perl
 # Rule to generate historical manifests from the $(HISTORY) file.
 define history-manifest-rule
 $(MANIFEST_BASE)-$(1): $(HISTORY) $(BUILD_DIR)
+	$(call check-prereqs,$(HISTORY) $(BUILD_DIR))
 	$(NAWK) -v TARGET=$(1) -v FUNCTION=manifest -f $(GENERATE_HISTORY) < \
 	    $(HISTORY) > $$@
 endef
@@ -552,6 +563,7 @@ $(foreach ver,$(RUBY_VERSIONS),\
 # runtime-version-generic package to pull in the version-specific bits when the
 # corresponding version of ruby is on the system.
 $(BUILD_DIR)/mkgeneric-ruby: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ)
+	$(call check-prereqs,$(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PREREQ))
 	$(RM) $@
 	$(foreach ver,$(RUBY_VERSIONS),\
 	        $(call mkgeneric,runtime/ruby,$(subst $(space),,$(wordlist 1,2,$(subst ., ,$(ver))))))
@@ -561,6 +573,7 @@ $(BUILD_DIR)/mkgeneric-ruby: $(WS_TOP)/make-rules/shared-macros.mk $(MAKEFILE_PR
 # Creates build/manifest-*-modulename.p5m file.
 #
 $(MANIFEST_BASE)-%.p5m: %-RUBYVER.p5m $(BUILD_DIR)/mkgeneric-ruby
+	$(call check-prereqs,$(BUILD_DIR)/mkgeneric-ruby)
 	$(PKGMOGRIFY) -D RUBYV=### $(BUILD_DIR)/mkgeneric-ruby \
 	        $(WS_TRANSFORMS)/mkgeneric $< > $@
 	if [ -f $*-GENFRAG.p5m ]; then $(CAT) $*-GENFRAG.p5m >> $@; fi
@@ -570,12 +583,14 @@ per-manifest-options = $(foreach var,$(PKG_VARS),$(if $($(var).$(1)),-D $(var)="
 
 # mogrify non-parameterized manifests
 $(MANIFEST_BASE)-%.mogrified:	%.p5m $(BUILD_DIR) $(MAKEFILE_PREREQ)
+	$(call check-prereqs,$(BUILD_DIR) $(MAKEFILE_PREREQ))
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $(call per-manifest-options,$*) $< \
 		$(PUBLISH_TRANSFORMS) | \
 		$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | uniq >$@
 
 # mogrify parameterized manifests
 $(MANIFEST_BASE)-%.mogrified:	$(MANIFEST_BASE)-%.p5m $(BUILD_DIR) $(MAKEFILE_PREREQ)
+	$(call check-prereqs,$(MANIFEST_BASE)-%.p5m $(BUILD_DIR) $(MAKEFILE_PREREQ))
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $< \
 		$(PUBLISH_TRANSFORMS) | \
 		$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | uniq >$@
@@ -585,6 +600,7 @@ $(MANIFEST_BASE)-%.mogrified:	$(MANIFEST_BASE)-%.p5m $(BUILD_DIR) $(MAKEFILE_PRE
 # pkgdepend cannot resolve dependencies on directories, we need to handle
 # depend actions for directory targets manually here.
 $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
+	$(call check-prereqs,$(MANIFEST_BASE)-%.mogrified)
 	# Convert symlink targets to real paths in link depend actions.  This
 	# is a prerequisite for the next step.
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $< $(WS_TRANSFORMS)/print-depend-link-targets \
@@ -621,6 +637,7 @@ $(MANIFEST_BASE)-%.mogrified.transform:	$(MANIFEST_BASE)-%.mogrified
 # Pre-resolve dependencies that can and should be resolved individually, as
 # well as those that pkgdepend cannot resolve
 $(MANIFEST_BASE)-%.mogrified.res:	$(MANIFEST_BASE)-%.mogrified $(MANIFEST_BASE)-%.mogrified.transform
+	$(call check-prereqs,$(MANIFEST_BASE)-%.mogrified $(MANIFEST_BASE)-%.mogrified.transform)
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $^ > $@
 
 # mangle the file contents
@@ -632,6 +649,7 @@ ifeq ($(strip $(USE_CTF)),yes)
 PKGMANGLE_OPTIONS += -c $(CTFCONVERT)
 endif
 $(MANIFEST_BASE)-%.mangled:	$(MANIFEST_BASE)-%.mogrified.res $(MANGLED_DIR)
+	$(call check-prereqs,$(MANIFEST_BASE)-%.mogrified.res $(MANGLED_DIR))
 	$(PKGMANGLE) $(PKGMANGLE_OPTIONS) -m $< >$@
 
 # generate dependencies
@@ -640,6 +658,7 @@ PKGDEPEND_GENERATE_OPTIONS += -m
 PKGDEPEND_GENERATE_OPTIONS += $(PKG_PROTO_DIRS:%=-d %)
 PKGDEPEND_GENERATE_OPTIONS += $(PKGDEPEND_RUNPATH:%=-k %)
 $(MANIFEST_BASE)-%.depend:	$(MANIFEST_BASE)-%.mangled
+	$(call check-prereqs,$(MANIFEST_BASE)-%.mangled)
 	$(PKGDEPEND_GENERATE_ENV) $(PKGDEPEND) generate $(PKGDEPEND_GENERATE_OPTIONS) $< >$@
 
 # pkgdepend resolve builds a map of all installed packages by default.  This
@@ -653,6 +672,7 @@ $(MANIFEST_BASE)-%.depend:	$(MANIFEST_BASE)-%.mangled
 RESOLVE_DEPS=$(BUILD_DIR)/resolve.deps
 
 $(RESOLVE_DEPS):	Makefile $(BUILD_DIR) $(DEPENDED)
+	$(call check-prereqs,$(BUILD_DIR) $(DEPENDED))
 	@(for pkg in $(REQUIRED_PACKAGES:%=/%) $(REQUIRED_PACKAGES.$(MACH):%=/%) ; do \
 	    echo $${pkg} ; \
 	done ; \
@@ -666,16 +686,19 @@ FAKE_MANIFESTS += runtime-ruby.p5m
 FAKE_MANIFESTS += system-mta.p5m
 
 $(BUILD_DIR)/%.p5m: $(WS_TOOLS)/%.p5m
+	$(call check-prereqs,$(WS_TOOLS)/%.p5m)
 	$(CP) $< $@
 
 # resolve the dependencies all at once
 $(BUILD_DIR)/.resolved-$(MACH):	$(DEPENDED) $(RESOLVE_DEPS) $(FAKE_MANIFESTS:%=$(BUILD_DIR)/%)
+	$(call check-prereqs,$(DEPENDED) $(RESOLVE_DEPS) $(FAKE_MANIFESTS:%=$(BUILD_DIR)/%))
 	$(PKGDEPEND) resolve $(RESOLVE_DEPS:%=-e %) -m $(DEPENDED) $(FAKE_MANIFESTS:%=$(BUILD_DIR)/%)
 	$(TOUCH) $@
 
 # generate list of sed rules to filter out component's own packages from
 # REQUIRED_PACKAGES list
 $(BUILD_DIR)/filter-own-pkgs: $(DEPENDED)
+	$(call check-prereqs,$(DEPENDED))
 	$(PKGMOGRIFY) $(WS_TRANSFORMS)/PRINT_COMPONENT_FMRIS $(DEPENDED) \
 		| $(GSED) -e '/^[\t ]*$$/d' -e '/^#/d' -e 's/^\///g' -e 's/\//\\\//g' \
 		| $(SORT) -u \
@@ -691,6 +714,7 @@ REQUIRED_PACKAGES_TRANSFORM += $(foreach p,$(REQUIRED_PACKAGES_SUBST), -e 's|$($
 # You must still include packages for tools you build and test with.
 #
 REQUIRED_PACKAGES::     $(RESOLVED) $(REQUIRED_PACKAGES_RESOLVED) $(BUILD_DIR)/filter-own-pkgs $(REQUIRED_PACKAGES_EXTRA_DEPS)
+	$(call check-prereqs,$(RESOLVED) $(REQUIRED_PACKAGES_RESOLVED) $(BUILD_DIR)/filter-own-pkgs $(REQUIRED_PACKAGES_EXTRA_DEPS))
 	$(GMAKE) RESOLVE_DEPS= $(BUILD_DIR)/.resolved-$(MACH)
 	@$(GSED) -i -e '/^# Auto-generated dependencies$$/,$$d' Makefile
 	@echo "# Auto-generated dependencies" >>Makefile
@@ -706,6 +730,7 @@ REQUIRED_PACKAGES::     $(RESOLVED) $(REQUIRED_PACKAGES_RESOLVED) $(BUILD_DIR)/f
 
 # lint the manifests all at once
 $(BUILD_DIR)/.linted-$(MACH):	$(BUILD_DIR)/.resolved-$(MACH)
+	$(call check-prereqs,$(BUILD_DIR)/.resolved-$(MACH))
 	@echo "VALIDATING MANIFEST CONTENT: $(RESOLVED)"
 	$(ENV) PYTHONPATH=$(WS_TOOLS)/python PROTO_PATH="$(PKG_PROTO_DIRS)" $(COMPONENT_PKGLINT_ENV)\
 		$(PKGLINT) $(CANONICAL_REPO:%=-c $(WS_LINT_CACHE)) \
@@ -729,27 +754,33 @@ PKGSEND_PUBLISH_OPTIONS += -T \*.py
 # Do all the hard work that is needed to ensure the package is consistent
 # and ready for publishing, except actually pushing bits to a repository
 $(MANIFEST_BASE)-%.pre-published:	$(MANIFEST_BASE)-%.depend.res $(BUILD_DIR)/.linted-$(MACH)
+	$(call check-prereqs,$(MANIFEST_BASE)-%.depend.res $(BUILD_DIR)/.linted-$(MACH))
 	$(PKGMOGRIFY) $(PKG_OPTIONS) $< \
 		$(FINAL_TRANSFORMS) | \
 		$(GSED) -e '/^$$/d' -e '/^#.*$$/d' | uniq >$@
 	@echo "NEW PACKAGE CONTENTS ARE LOCALLY VALIDATED AND READY TO GO"
 
 $(MANIFEST_BASE)-%.histogrified: $(MANIFEST_BASE)-%.p5m
+	$(call check-prereqs,$(MANIFEST_BASE)-%.p5m)
 	$(PKGMOGRIFY) -D CONSOLIDATION="$(CONSOLIDATION)" $< > $@
 
 # Push to the repo
 $(MANIFEST_BASE)-%.published:	$(MANIFEST_BASE)-%.pre-published
+	$(call check-prereqs,$(MANIFEST_BASE)-%.pre-published)
 	$(PKGSEND) $(PKGSEND_PUBLISH_OPTIONS) $<
 	$(PKGFMT) <$< >$@
 
 $(MANIFEST_BASE)-%.published:	$(MANIFEST_BASE)-%.histogrified
+	$(call check-prereqs,$(MANIFEST_BASE)-%.histogrified)
 	$(PKGSEND) -s $(PKG_REPO) publish --fmri-in-manifest --no-catalog $<
 	$(CP) $< $@
 
 $(BUILD_DIR)/.pre-published-$(MACH):	$(PRE_PUBLISHED)
+	$(call check-prereqs,$(PRE_PUBLISHED))
 	$(TOUCH) $@
 
 $(BUILD_DIR)/.published-$(MACH):	$(PUBLISHED)
+	$(call check-prereqs,$(PUBLISHED))
 	$(TOUCH) $@
 
 print-depend-require:	canonical-manifests
@@ -757,6 +788,7 @@ print-depend-require:	canonical-manifests
 		$(foreach t,$(VERSIONED_MANIFEST_TYPES),$(call ips-print-depend-require-type-rule,$(t))) | tr ' ' '\n'
 
 print-package-names:	canonical-manifests $(MKGENERIC_SCRIPTS)
+	$(call check-prereqs,$(MKGENERIC_SCRIPTS))
 	@echo $(foreach m,$(NONVER_MANIFESTS),\
 		$(call ips-print-names-rule,$(m))) \
 	    $(foreach t,$(VERSIONED_MANIFEST_TYPES),\
@@ -783,6 +815,7 @@ install-packages:	publish
 $(RESOLVED):	install
 
 canonical-manifests:	$(CANONICAL_MANIFESTS) Makefile $(PATCHES)
+	$(call check-prereqs,$(CANONICAL_MANIFESTS) $(PATCHES))
 ifeq	($(strip $(CANONICAL_MANIFESTS)),)
 	# If there were no canonical manifests in the workspace, nothing will
 	# be published and we should fail.  A sample manifest can be generated

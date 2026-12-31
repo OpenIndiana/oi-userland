@@ -54,6 +54,7 @@ download::	$$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1))
 # changeset ID.  If that fails, create an archive by cloning the SCM repo,
 # updating to the selected changeset, archiving that directory, and cleaning up # when complete.
 $$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1)):	$(MAKEFILE_PREREQ)
+	$$(call check-prereqs,$(MAKEFILE_PREREQ))
 	$$(FETCH) --file $$@ $$(SVN_HASH$(1):%=--hash %) --url SVN || \
 	(TMP_REPO=$$$$($(MKTEMP) --directory --dry-run) && \
 	 $(SVN) export $$(SVN_REPO$(1)) $$(SVN_REV$(1):%=--revision %) \
