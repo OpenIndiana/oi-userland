@@ -18,12 +18,12 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ffmpeg
-COMPONENT_VERSION=	7.1.5
+COMPONENT_VERSION=	7.1.6
 FFMPEG_VERSION=		$(firstword $(subst ., ,$(HUMAN_VERSION)))
 COMPONENT_SUMMARY=      A very fast video and audio converter
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f
+COMPONENT_ARCHIVE_HASH=	sha256:d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f
 COMPONENT_PROJECT_URL=  https://www.ffmpeg.org
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/releases/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         video/ffmpeg
@@ -35,6 +35,12 @@ COMPONENT_SUMMARY.library =	$(COMPONENT_SUMMARY) (runtime libraries)
 
 COMPONENT_FMRI.developer =	developer/ffmpeg-$(FFMPEG_VERSION)
 COMPONENT_SUMMARY.developer =	$(COMPONENT_SUMMARY) (development files)
+
+# You must run the 'install' target before running the test
+# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
+# to reduce issues with all the test binaries not being able to find
+# ffmpeg's libraries.
+COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
 include $(WS_MAKE_RULES)/encumbered.mk
 include $(WS_MAKE_RULES)/common.mk
@@ -120,11 +126,31 @@ COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(PROTO_DIR)/$(CONFIGURE_LIBDIR.$(BITS))
 
 COMPONENT_TEST_TRANSFORMS+= '-n -e "/TEST/p" -e "/^IGNORE/p" '
 
-# You must run the 'install' target before running the test
-# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
-# to reduce issues with all the test binaries not being able to find
-# ffmpeg's libraries.
-COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
+# Dynamic library version numbers
+define sover
+$(eval $(1)_SOVER = $(2))
+$(eval SOVERS += $(1))
+endef
+
+$(call sover,LIBAVUTIL,59.39.100)
+$(call sover,LIBAVCODEC,61.19.101)
+$(call sover,LIBAVFORMAT,61.7.103)
+$(call sover,LIBAVDEVICE,61.3.100)
+$(call sover,LIBAVFILTER,10.5.100)
+$(call sover,LIBSWSCALE,8.3.100)
+$(call sover,LIBSWRESAMPLE,5.3.100)
+$(call sover,LIBPOSTPROC,58.3.100)
+
+# Undo some unvanted HUMAN_VERSION replacements
+GENERATE_EXTRA_SED += -e 's/\(lib[^ ]*\)$$(HUMAN_VERSION)/\1$(HUMAN_VERSION)/'
+
+# Replace library version numbers by macros
+define sover-replace
+GENERATE_EXTRA_SED += -e 's/so\.$(subst .,\.,$($(1)_SOVER))$$$$/so.$$$$($(1)_SOVER)/'
+PKG_VARS += $(1)_SOVER
+endef
+
+$(foreach lib,$(SOVERS),$(eval $(call sover-replace,$(lib))))
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
@@ -145,7 +171,7 @@ REQUIRED_PACKAGES += library/video/libass
 REQUIRED_PACKAGES += library/video/libvpx
 REQUIRED_PACKAGES += library/video/x264
 REQUIRED_PACKAGES += library/video/x265
-REQUIRED_PACKAGES += library/video/x265-41
+REQUIRED_PACKAGES += library/video/x265-44
 REQUIRED_PACKAGES += library/video/xvid
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += system/library
