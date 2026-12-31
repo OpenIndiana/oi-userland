@@ -532,10 +532,10 @@ $(MANIFEST_BASE)-%.p5m: %-PERLVER.p5m $(BUILD_DIR)/mkgeneric-perl
 
 # Rule to generate historical manifests from the $(HISTORY) file.
 define history-manifest-rule
-$(MANIFEST_BASE)-$(1): $(HISTORY) $(BUILD_DIR)
-	$(call check-prereqs,$(HISTORY) $(BUILD_DIR))
-	$(NAWK) -v TARGET=$(1) -v FUNCTION=manifest -f $(GENERATE_HISTORY) < \
-	    $(HISTORY) > $$@
+$$(MANIFEST_BASE)-$(1): $$(HISTORY) $$(BUILD_DIR)
+	$$(call check-prereqs,$$(HISTORY) $$(BUILD_DIR))
+	$$(NAWK) -v TARGET=$(1) -v FUNCTION=manifest -f $$(GENERATE_HISTORY) < \
+	    $$(HISTORY) > $$@
 endef
 $(foreach mfst,$(HISTORICAL_MANIFESTS),$(eval $(call history-manifest-rule,$(mfst))))
 
