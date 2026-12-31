@@ -29,19 +29,21 @@ ENV=/usr/bin/env
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         7zip
-COMPONENT_VERSION=	26.6
-HUMAN_VERSION=		26.06
+COMPONENT_VERSION=	26.7
+HUMAN_VERSION=		26.07
 COMPONENT_SUMMARY=      File archiver for extremely high compression
 COMPONENT_PROJECT_URL=  https://www.7-zip.org
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(HUMAN_VERSION).tar.gz
-COMPONENT_ARCHIVE_HASH= sha256:63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa
+COMPONENT_ARCHIVE_HASH= sha256:6e0abc1da308f547ffeb832d349de41b37c4f853e516d6fb19e7d6b5d368fa25
 COMPONENT_ARCHIVE_URL=	https://github.com/ip7z/7zip/archive/refs/tags/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         compress/7zip
 COMPONENT_CLASSIFICATION= Applications/System Utilities
 COMPONENT_LICENSE=      LGPL-2.1-or-later, BSD-3-Clause, LicenseRef-UnRAR
 COMPONENT_LICENSE_FILE= 7zip.license
+COMPONENT_ANITYA_ID= 372314
 
+TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
 
 COMPONENT_BUILD_ARGS += -f ../../cmpl_gcc.mak
@@ -67,10 +69,6 @@ COMPONENT_INSTALL_ACTION = \
 	$(INSTALL) -m 444 $(@D)/DOC/src-history.txt $(PROTODOC) ; \
 	$(INSTALL) -m 444 $(@D)/DOC/unRarLicense.txt $(PROTODOC) ; \
 	$(INSTALL) -m 444 files/7zz.1 $(PROTOUSRSHAREMAN1DIR)/7zz.1 ;
-
-# No tests. p7zip tests can be used eventually with 7-Zip binary.
-test:	$(NO_TESTS)
-system-test:	$(NO_TESTS)
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
