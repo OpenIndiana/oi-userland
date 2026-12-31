@@ -44,6 +44,7 @@ $(CARGO_TOML_DIR)/Cargo.toml: unpack
 
 # Download all dependencies
 $(SOURCE_DIR)/.cargo-fetched: $(CARGO_TOML_DIR)/Cargo.toml
+	$(call check-prereqs,$(CARGO_TOML_DIR)/Cargo.toml)
 	$(ENV) CARGO_HOME=$(CARGO_ARCHIVES) \
 		$(CARGO) fetch --manifest-path $(CARGO_TOML_DIR)/Cargo.toml
 	# Some crates contain files or directories with restrictive permissions.
@@ -56,6 +57,7 @@ $(SOURCE_DIR)/.cargo-fetched: $(CARGO_TOML_DIR)/Cargo.toml
 
 # Vendor all dependencies locally
 $(SOURCE_DIR)/.cargo-vendored: $(SOURCE_DIR)/.cargo-fetched $(CARGO_TOML_DIR)/Cargo.toml
+	$(call check-prereqs,$(SOURCE_DIR)/.cargo-fetched $(CARGO_TOML_DIR)/Cargo.toml)
 	$(RM) -r $(CARGO_VENDOR_DIR)
 	$(RM) -r $(CARGO_CONFIG_DIR) ; $(MKDIR) $(CARGO_CONFIG_DIR)
 	$(ENV) CARGO_HOME=$(CARGO_ARCHIVES) \
@@ -106,6 +108,7 @@ $(SOURCE_DIR_cargo)/.patched: PATCH_LEVEL = 0
 #
 $(SOURCE_DIR_cargo)/.patched: $(SOURCE_DIR_cargo)/.cargo-checksum
 $(SOURCE_DIR_cargo)/.cargo-checksum: $(SOURCE_DIR)/.cargo-vendored
+	$(call check-prereqs,$(SOURCE_DIR)/.cargo-vendored)
 	$(FIND) $(@D) -name .cargo-checksum.json \
 		  -exec $(GSED) -i -e 's/\("files":{\)[^}]*}/\1 }/' '{}' '+'
 	$(TOUCH) $@

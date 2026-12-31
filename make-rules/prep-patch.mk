@@ -75,10 +75,12 @@ $$(PATCH_STAMPS$(1)):	unpack
 # re-evaluate the need for patching.  If we ever move the stamps to the build
 # directory, we may not need the dependency any more.
 $$(SOURCE_DIR$(1))/.patched-%:	$(PATCH_DIR)/% $(MAKEFILE_PREREQ)
+	$$(call check-prereqs,$(PATCH_DIR)/% $(MAKEFILE_PREREQ))
 	$(GPATCH) -d $$(@D) $$(GPATCH_FLAGS) < $$<
 	$(TOUCH) $$(@)
 
 $$(SOURCE_DIR$(1))/.patched:	$$(PATCH_STAMPS$(1))
+	$$(call check-prereqs,$$(PATCH_STAMPS$(1)))
 	$(TOUCH) $$(@)
 
 patch::	$$(SOURCE_DIR$(1))/.patched
@@ -97,6 +99,7 @@ $(eval $(call patch-rule,))	# this must be last so we don't drop *.patch_%.
 
 # Helper target for patches refresh
 refresh-patches: $(QUILT) patch
+	$(call check-prereqs,$(QUILT))
 	# Unapply all patches
 	for p in $(PATCHES) ; do \
 		echo $$p ; \

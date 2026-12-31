@@ -37,6 +37,7 @@ COMPONENT_CONFIGURE_ACTION ?= \
 		$(CONFIGURE_SCRIPT) $(CONFIGURE_OPTIONS)
 
 $(BUILD_DIR)/%/.configured:	$(SOURCE_DIR)/.prep
+	$(call check-prereqs,$(SOURCE_DIR)/.prep)
 	$(RM) -r $(@D) ; $(MKDIR) $(@D)$(COMPONENT_SUBDIR:%=/%)
 	$(COMPONENT_COPY_ACTION)
 	$(COMPONENT_PRE_CONFIGURE_ACTION)
@@ -51,6 +52,7 @@ COMPONENT_BUILD_ACTION ?= \
 		$(COMPONENT_BUILD_TARGETS)
 
 $(BUILD_DIR)/%/.built:	$(BUILD_DIR)/%/.configured
+	$(call check-prereqs,$(BUILD_DIR)/%/.configured)
 	$(COMPONENT_PRE_BUILD_ACTION)
 	$(COMPONENT_BUILD_ACTION)
 	$(COMPONENT_POST_BUILD_ACTION)
@@ -93,6 +95,7 @@ COMPONENT_SYMLINKS_MANGLE_ACTION = \
 	done ;
 
 $(BUILD_DIR)/%/.installed:	$(BUILD_DIR)/%/.built
+	$(call check-prereqs,$(BUILD_DIR)/%/.built)
 	$(COMPONENT_PRE_INSTALL_ACTION)
 	$(COMPONENT_INSTALL_ACTION)
 	$(COMPONENT_POST_INSTALL_ACTION)
@@ -103,6 +106,7 @@ $(BUILD_DIR)/%/.installed:	$(BUILD_DIR)/%/.built
 COMPONENT_TEST_DEP +=	$(BUILD_DIR)/%/.built
 
 $(BUILD_DIR)/%/.tested-and-compared:    $(COMPONENT_TEST_DEP)
+	$(call check-prereqs,$(COMPONENT_TEST_DEP))
 	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
 	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
 	$(COMPONENT_PRE_TEST_ACTION)
@@ -120,6 +124,7 @@ $(BUILD_DIR)/%/.tested-and-compared:    $(COMPONENT_TEST_DEP)
 
 $(BUILD_DIR)/%/.tested:    SHELLOPTS=pipefail
 $(BUILD_DIR)/%/.tested:    $(COMPONENT_TEST_DEP)
+	$(call check-prereqs,$(COMPONENT_TEST_DEP))
 	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
 	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
 	$(COMPONENT_PRE_TEST_ACTION)

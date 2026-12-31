@@ -37,21 +37,25 @@ $(PROTOUSRSHAREMAN4DIR)/%:    manpages/%
 PROTOSFWLINKS= $(SFWPROGS:%=$(PROTOSFWBIN)/%)
 
 $(PROTOSFWLINKS):	$(PROTOSFWBIN)
+	$(call check-prereqs,$(PROTOSFWBIN))
 	$(RM) $@ ; $(SYMLINK) ../../bin/$(@F) $@
 
 PROTOSFWMAN1LINKS= $(SFWMAN1:%=$(PROTOSFWSHAREMAN1)/%)
 
 $(PROTOSFWMAN1LINKS):	$(PROTOSFWSHAREMAN1)
+	$(call check-prereqs,$(PROTOSFWSHAREMAN1))
 	$(RM) $@ ; $(SYMLINK) ../../../../share/man/man1/$(@F) $@
 
 PROTOGNULINKS= $(GNUPROGS:%=$(PROTOGNUBIN)/%)
 
 $(PROTOGNULINKS):       $(PROTOGNUBIN)
+	$(call check-prereqs,$(PROTOGNUBIN))
 	$(RM) $@ ; $(SYMLINK) ../../bin/g$(@F) $@
 
 PROTOGNUMAN1LINKS = $(GNUMAN1:%=$(PROTOGNUSHAREMAN1)/%)
 
 $(PROTOGNUMAN1LINKS):   $(PROTOGNUSHAREMAN1)
+	$(call check-prereqs,$(PROTOGNUSHAREMAN1))
 	$(RM) $@ ; $(SYMLINK) ../../../../share/man/man1/g$(@F) $@
 
 

@@ -90,6 +90,7 @@ download::	$$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1))
 # reliably reproduce archives created from the result since git clone (unlike
 # mercurial) currently has no way of cloning to a specific commit id.
 $$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1)):	$(MAKEFILE_PREREQ)
+	$$(call check-prereqs,$(MAKEFILE_PREREQ))
 	$$(FETCH) --file $$@ $$(GIT_HASH$(1):%=--hash %) --url GIT || \
 	($$(FETCH) --file $$@ $$(COMPONENT_ARCHIVE_URL$(1):%=--url %) || \
 	(TMP_REPO=$$$$($(MKTEMP) --directory) && \

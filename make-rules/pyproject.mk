@@ -68,6 +68,7 @@ endif
 # https://github.com/tox-dev/tox/issues/2538
 $(foreach v,$(PYTHON_VERSIONS),$(eval $(BUILD_DIR)/%-$(v)/.depend-test-pyproject: PYTHON_VERSION=$(v)))
 $(BUILD_DIR)/%/.depend-test-pyproject: $(BUILD_DIR)/%/.installed
+	$(call check-prereqs,$(BUILD_DIR)/%/.installed)
 	cd $(@D)$(COMPONENT_SUBDIR:%=/%) ; \
 	cfg=$(BUILD_DIR)/pyproject_deps-$(PYTHON_VERSION).json ; \
 	$(RM) $$cfg ; \
@@ -102,6 +103,7 @@ $(BUILD_DIR)/%/.depend-test-pyproject: $(BUILD_DIR)/%/.installed
 REQUIRED_PACKAGES_RESOLVED += $(BUILD_DIR)/META.depend.res
 $(BUILD_DIR)/META.depend.res: PYTHON_VERSION := $(firstword $(PYTHON_VERSIONS))
 $(BUILD_DIR)/META.depend.res: $(SOURCE_DIR)/.prep
+	$(call check-prereqs,$(SOURCE_DIR)/.prep)
 	$(MKDIR) $(BUILD_DIR)
 	# PYTHON_ENV is needed four times here to have the PYTHONPATH set
 	# properly when we bootstrap the pyproject_installer bootstrapper.

@@ -68,6 +68,7 @@ download::	$$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1))
 # updating to the selected changeset, archiving that directory, and cleaning up
 # when complete.
 $$(USERLAND_ARCHIVES)$$(COMPONENT_ARCHIVE$(1)):	$(MAKEFILE_PREREQ)
+	$$(call check-prereqs,$(MAKEFILE_PREREQ))
 	$$(FETCH) --file $$@ $$(HG_HASH$(1):%=--hash %)  --url HG || \
 	(TMP_REPO=$$$$($(MKTEMP) --directory) && \
 	 $(HG) clone $$(HG_REPO$(1)) $$(HG_REV$(1):%=--rev %) \

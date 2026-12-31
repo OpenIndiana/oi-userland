@@ -73,6 +73,7 @@ CABAL_FETCH_TARGETS ?= $(CABAL_TARGETS)
 # Download all dependencies
 $(SOURCE_DIR)/.cabal-fetched: private BITS = 64
 $(SOURCE_DIR)/.cabal-fetched: $(SOURCE_DIR)/.prep $(CABAL_PROJECT_FILES)
+	$(call check-prereqs,$(SOURCE_DIR)/.prep $(CABAL_PROJECT_FILES))
 	$(if $(strip $(CABAL_INDEX_STATE)),,$(error CABAL_INDEX_STATE is not set))
 	$(if $(strip $(CABAL_PROJECT_FILES)),$(CP) $(CABAL_PROJECT_FILES) $(CABAL_PROJECT_DIR))
 	$(MKDIR) $(CABAL_ARCHIVES)
