@@ -18,19 +18,29 @@ USE_PARALLEL_BUILD= yes
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         ffmpeg
-COMPONENT_VERSION=	6.1.6
-COMPONENT_SUMMARY=	A very fast video and audio converter (runtime libraries)
+COMPONENT_VERSION=	6.1.7
+FFMPEG_VERSION=		$(firstword $(subst ., ,$(HUMAN_VERSION)))
+COMPONENT_SUMMARY=      A very fast video and audio converter
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH=	sha256:d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a
+COMPONENT_ARCHIVE_HASH=	sha256:bda602e66efa78163a8c6d3280b984f75e680d6fe4d521761fa8d72c816e2e08
 COMPONENT_PROJECT_URL=  https://www.ffmpeg.org
 COMPONENT_ARCHIVE_URL=	$(COMPONENT_PROJECT_URL)/releases/$(COMPONENT_ARCHIVE)
-COMPONENT_FMRI=		library/ffmpeg-6
+COMPONENT_FMRI=         video/ffmpeg
 COMPONENT_CLASSIFICATION= System/Multimedia Libraries
 COMPONENT_LICENSE=      LGPLv2.1+, GPLv2, MIT/X11/BSD-style
 
-COMPONENT_FMRI.developer =	developer/ffmpeg-6
+COMPONENT_FMRI.library =	library/ffmpeg-$(FFMPEG_VERSION)
+COMPONENT_SUMMARY.library =	$(COMPONENT_SUMMARY) (runtime libraries)
+
+COMPONENT_FMRI.developer =	developer/ffmpeg-$(FFMPEG_VERSION)
 COMPONENT_SUMMARY.developer =	$(COMPONENT_SUMMARY) (development files)
+
+# You must run the 'install' target before running the test
+# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
+# to reduce issues with all the test binaries not being able to find
+# ffmpeg's libraries.
+COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
 
 include $(WS_MAKE_RULES)/encumbered.mk
 include $(WS_MAKE_RULES)/common.mk
@@ -59,7 +69,7 @@ CONFIGURE_OPTIONS += --mandir=$(CONFIGURE_MANDIR)
 CONFIGURE_OPTIONS += --bindir=$(CONFIGURE_BINDIR.$(BITS))
 CONFIGURE_OPTIONS += --libdir=$(CONFIGURE_LIBDIR.$(BITS))
 CONFIGURE_OPTIONS += --cc=$(CC)
-CONFIGURE_OPTIONS += --enable-runtime-cpudetect 
+CONFIGURE_OPTIONS += --enable-runtime-cpudetect
 CONFIGURE_OPTIONS += --enable-mmx --enable-sse --enable-ssse3
 # force additional new CPU instruction enablement
 CONFIGURE_OPTIONS += --enable-avx
@@ -75,7 +85,7 @@ CONFIGURE_OPTIONS += --enable-libx264
 CONFIGURE_OPTIONS += --enable-libx265
 CONFIGURE_OPTIONS += --enable-libdav1d
 CONFIGURE_OPTIONS += --enable-libwebp
-# Don't enable it, resulting binary is not 
+# Don't enable it, resulting binary is not
 # redistributable
 #CONFIGURE_OPTIONS += --enable-libfaac
 CONFIGURE_OPTIONS += --enable-libtheora
@@ -110,28 +120,50 @@ CONFIGURE_OPTIONS += --ignore-tests=source
 
 CONFIGURE_ENV += CPPFLAGS="$(CPPFLAGS)"
 
-# We do not need documentation for old ffmpeg version
+ifneq ($(FFMPEG_VERSION),$(FFMPEG_DEFAULT))
+# We do not need documentation for non-default ffmpeg version
 CONFIGURE_OPTIONS += --disable-doc
-# Install ffmpeg-6 development support into dedicated directories
-CONFIGURE_OPTIONS += --incdir=$(CONFIGURE_PREFIX)/include/ffmpeg-6
-CONFIGURE_OPTIONS += --pkgconfigdir=$(PKG_CONFIG_PATH.$(BITS))/ffmpeg-6
+# Install development support into dedicated directories
+CONFIGURE_OPTIONS += --incdir=$(CONFIGURE_INCLUDEDIR)/ffmpeg-$(FFMPEG_VERSION)
+CONFIGURE_OPTIONS += --pkgconfigdir=$(PKG_CONFIG_DIR)/ffmpeg-$(FFMPEG_VERSION)
 
 # We do not need programs in /usr/bin.  We cannot use --disable-programs
 # configure option because testing needs the ffmpeg binary.
 COMPONENT_POST_INSTALL_ACTION += $(RM) -r $(PROTOUSRBINDIR) ;
 # We do not need examples and other share files needed for programs
 COMPONENT_POST_INSTALL_ACTION += $(RM) -r $(PROTOUSRSHAREDIR)/ffmpeg ;
+endif
 
 COMPONENT_TEST_ENV += PATH=$(PROTO_DIR)/$(CONFIGURE_BINDIR.$(BITS)):$(PATH)
 COMPONENT_TEST_ENV += LD_LIBRARY_PATH=$(PROTO_DIR)/$(CONFIGURE_LIBDIR.$(BITS))
 
 COMPONENT_TEST_TRANSFORMS+= '-n -e "/TEST/p" -e "/^IGNORE/p" '
 
-# You must run the 'install' target before running the test
-# suite, as we use binaries and libraries from $(PROTO_DIR) for tests
-# to reduce issues with all the test binaries not being able to find
-# ffmpeg's libraries.
-COMPONENT_TEST_DEP += $(BUILD_DIR)/%/.installed
+# Dynamic library version numbers
+define sover
+$(eval $(1)_SOVER = $(2))
+$(eval SOVERS += $(1))
+endef
+
+$(call sover,LIBAVUTIL,58.29.100)
+$(call sover,LIBAVCODEC,60.31.102)
+$(call sover,LIBAVFORMAT,60.16.101)
+$(call sover,LIBAVDEVICE,60.3.100)
+$(call sover,LIBAVFILTER,9.12.100)
+$(call sover,LIBSWSCALE,7.5.100)
+$(call sover,LIBSWRESAMPLE,4.12.100)
+$(call sover,LIBPOSTPROC,57.3.100)
+
+# Undo some unvanted HUMAN_VERSION replacements
+GENERATE_EXTRA_SED += -e 's/\(lib[^ ]*\)$$(HUMAN_VERSION)/\1$(HUMAN_VERSION)/'
+
+# Replace library version numbers by macros
+define sover-replace
+GENERATE_EXTRA_SED += -e 's/so\.$(subst .,\.,$($(1)_SOVER))$$$$/so.$$$$($(1)_SOVER)/'
+PKG_VARS += $(1)_SOVER
+endef
+
+$(foreach lib,$(SOVERS),$(eval $(call sover-replace,$(lib))))
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES += $(OPENSSL_PKG)
@@ -152,7 +184,7 @@ REQUIRED_PACKAGES += library/video/libass
 REQUIRED_PACKAGES += library/video/libvpx
 REQUIRED_PACKAGES += library/video/x264
 REQUIRED_PACKAGES += library/video/x265
-REQUIRED_PACKAGES += library/video/x265-41
+REQUIRED_PACKAGES += library/video/x265-44
 REQUIRED_PACKAGES += library/video/xvid
 REQUIRED_PACKAGES += library/zlib
 REQUIRED_PACKAGES += system/library
