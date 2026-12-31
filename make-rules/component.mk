@@ -57,6 +57,9 @@ update:
 update-latest:
 	$(COMPONENT_TOOL) --path $(COMPONENT_DIR) --bump latest;
 
+.PHONY: update-license-file
+update-license-file:
+
 # Check the working tree to make sure everything is committed to git
 .PHONY: git-status
 git-status:
@@ -74,6 +77,7 @@ sanity:
 		clobber \
 		sample-manifest \
 		demux \
+		update-license-file \
 		publish \
 		test \
 		REQUIRED_PACKAGES \
