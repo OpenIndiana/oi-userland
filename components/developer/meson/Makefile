@@ -137,6 +137,7 @@ TEST_REQUIRED_PACKAGES.python += library/python/gpep517
 
 # Manually added test dependencies to make sure we test as much as possible and
 # to get consistent test results
+TEST_REQUIRED_PACKAGES += developer/documentation-tool/doxygen
 TEST_REQUIRED_PACKAGES += developer/documentation-tool/gtk-doc
 TEST_REQUIRED_PACKAGES += library/c++/hdf5
 TEST_REQUIRED_PACKAGES += library/qt5
