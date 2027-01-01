@@ -27,17 +27,19 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		mutt
-COMPONENT_VERSION=	2.3.3
+COMPONENT_VERSION=	2.5.1
 COMPONENT_SUMMARY=	Mutt is a small but very powerful text-based mail client for Unix operating systems.
+# Neither www.mutt.org nor ftp.mutt.org serves a valid certificate for https
 COMPONENT_PROJECT_URL=	http://www.mutt.org/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC).tar.gz
-COMPONENT_ARCHIVE_HASH=	sha256:bce753399b28c0efcfa8a446115f0d30d9c27e551ab51b0e53799dd0c373dcc4
+COMPONENT_ARCHIVE_HASH=	sha256:7df614ae6d25053d864840d62eacfc2c3bab6455c402f7c31a8453443a76a034
 COMPONENT_ARCHIVE_URL=	http://ftp.mutt.org/pub/mutt/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=		mail/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=	Applications/Internet
 COMPONENT_LICENSE=	GPLv2
 COMPONENT_LICENSE_FILE=	COPYRIGHT
+COMPONENT_ANITYA_ID=	2035
 
 TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
@@ -55,11 +57,9 @@ CONFIGURE_OPTIONS += --enable-hcache
 CONFIGURE_OPTIONS += --enable-sidebar
 CONFIGURE_OPTIONS += --enable-debug
 CONFIGURE_OPTIONS += --with-gdbm
-CONFIGURE_OPTIONS += --with-regex
 CONFIGURE_OPTIONS += --with-slang
 CONFIGURE_OPTIONS += --with-ssl=$(OPENSSL_PREFIX)
 CONFIGURE_OPTIONS += --with-idn2
-CONFIGURE_OPTIONS += --with-wc-funcs
 CONFIGURE_OPTIONS += --with-sasl
 
 # Auto-generated dependencies
