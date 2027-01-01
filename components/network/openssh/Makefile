@@ -30,6 +30,7 @@ COMPONENT_NAME=		openssh
 #   OpenSSH <x>.<y>p<n>     => IPS <x>.<y>.0.<n>
 #   OpenSSH <x>.<y>.<z>p<n> => IPS <x>.<y>.<z>.<n>
 COMPONENT_VERSION=	10.7.0.2
+COMPONENT_REVISION=	1
 HUMAN_VERSION=		10.7p2
 COMPONENT_SUMMARY=	OpenSSH client and associated utilities
 # The openssh-10.7p2.tar.gz is byte-identical to openssh-10.7p1.tar.gz;
