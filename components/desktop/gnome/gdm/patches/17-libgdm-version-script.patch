@@ -1,0 +1,17 @@
+Do not pass --version-script to the linker: the illumos link-editor does
+not know this GNU ld option.  libgdm then exports all its global symbols.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0025-meson.patch
+Not for upstream (illumos link-editor).
+
+--- gdm-45.0.1/libgdm/meson.build.orig
++++ gdm-45.0.1/libgdm/meson.build
+@@ -60,7 +60,6 @@
+ ]
+ 
+ libgdm_link_flags = [
+-  '-Wl,--version-script,@0@/libgdm.map'.format(meson.current_source_dir()),
+ ]
+ 
+ libgdm = library('gdm',

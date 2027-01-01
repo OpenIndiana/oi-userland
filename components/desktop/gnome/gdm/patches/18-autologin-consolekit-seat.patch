@@ -1,0 +1,31 @@
+Allow automatic login on the first local seat: with ConsoleKit the seat
+is not called "seat0", so use display_is_on_seat0() from patches/02.
+
+From solaris-userland:
+https://github.com/oracle/solaris-userland/blob/9d7a6555ef26b2ea30297a4c30c5c64a81a947d3/components/gnome/gdm/patches/0026-32656283.patch
+Not for upstream (only without logind).
+
+--- gdm-45.0.1/daemon/gdm-manager.c.orig
++++ gdm-45.0.1/daemon/gdm-manager.c
+@@ -1935,20 +1935,11 @@
+         ActUserManager *user_manager;
+         ActUser *user;
+         gboolean loaded;
+-        gboolean seat_can_autologin = FALSE, seat_did_autologin = FALSE;
+         gboolean autologin_enabled = FALSE;
+         g_autofree char *seat_id = NULL;
+         char *username = NULL;
+ 
+-        g_object_get (G_OBJECT (display), "seat-id", &seat_id, NULL);
+-
+-        if (g_strcmp0 (seat_id, "seat0") == 0)
+-                seat_can_autologin = TRUE;
+-
+-        if (manager->did_automatic_login || manager->automatic_login_display != NULL)
+-                seat_did_autologin = TRUE;
+-
+-        if (seat_can_autologin && !seat_did_autologin)
++	if (!manager->did_automatic_login && display_is_on_seat0 (display))
+                 autologin_enabled = get_automatic_login_details (manager, &username);
+ 
+         if (!autologin_enabled) {

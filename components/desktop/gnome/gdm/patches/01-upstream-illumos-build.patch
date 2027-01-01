@@ -1,0 +1,91 @@
+Build fixes for illumos and Solaris from upstream, all in gdm 48.0: define
+HAVE_SYS_SOCKIO_H for SIOCGIFCONF and friends, build and link the Solaris
+audit (BSM/ADT) module, and use _POSIX_HOST_NAME_MAX, which illumos has
+instead of HOST_NAME_MAX.
+
+https://gitlab.gnome.org/GNOME/gdm/-/merge_requests/267
+(commits 78d89897, 2fd38433, d75fc84b, abd50499 and 4f448e82)
+
+--- gdm-45.0.1/meson.build.orig
++++ gdm-45.0.1/meson.build
+@@ -126,6 +126,9 @@
+ # required.  Solaris auditing is only supported on systems that
+ # support the ADT_USER enumeration value.
+ have_adt = cc.has_header_symbol('bsm/adt.h', 'ADT_USER')
++if have_adt
++  adt_dep = cc.find_library('bsm')
++endif
+ # libaudit
+ libaudit_dep = dependency('audit', required: get_option('libaudit'))
+ # unit testsheadername
+@@ -264,6 +267,7 @@
+ conf.set('HAVE_UT_UT_TV', utmp_has_tv_field)
+ conf.set('HAVE_UT_UT_SYSLEN', utmp_has_syslen_field)
+ conf.set('ENABLE_IPV6', get_option('ipv6'))
++conf.set('HAVE_SYS_SOCKIO_H', cc.has_header('sys/sockio.h'))
+ configure_file(output: 'config.h', configuration: conf)
+ 
+ # Subdirs
+--- gdm-45.0.1/daemon/gdm-session-solaris-auditor.c.orig
++++ gdm-45.0.1/daemon/gdm-session-solaris-auditor.c
+@@ -25,6 +25,7 @@
+  */
+ #include "config.h"
+ #include "gdm-session-solaris-auditor.h"
++#include "gdm-common.h"
+ 
+ #include <syslog.h>
+ #include <security/pam_appl.h>
+@@ -38,7 +39,7 @@
+ #include <glib-object.h>
+ #include <glib/gi18n.h>
+ 
+-struct GdmSessionSolarisAuditor
++struct _GdmSessionSolarisAuditor
+ {
+         GdmSessionAuditor parent;
+ 
+--- gdm-45.0.1/daemon/meson.build.orig
++++ gdm-45.0.1/daemon/meson.build
+@@ -122,6 +122,7 @@
+ endif
+ 
+ if have_adt
++  gdm_session_worker_deps += adt_dep
+   gdm_session_worker_src += 'gdm-session-solaris-auditor.c'
+ endif
+ 
+--- gdm-45.0.1/daemon/gdm-display-access-file.c.orig
++++ gdm-45.0.1/daemon/gdm-display-access-file.c
+@@ -429,9 +429,9 @@
+                  *
+                  * https://bugs.freedesktop.org/show_bug.cgi?id=43425
+                  */
+-                char localhost[HOST_NAME_MAX + 1] = "";
++                char localhost[_POSIX_HOST_NAME_MAX + 1] = "";
+                 *family = FamilyLocal;
+-                if (gethostname (localhost, HOST_NAME_MAX) == 0) {
++                if (gethostname (localhost, _POSIX_HOST_NAME_MAX) == 0) {
+                         *address = g_strdup (localhost);
+                 } else {
+                         *address = g_strdup ("localhost");
+--- gdm-45.0.1/daemon/gdm-x-session.c.orig
++++ gdm-45.0.1/daemon/gdm-x-session.c
+@@ -114,7 +114,7 @@
+         GError   *error = NULL;
+         gboolean  prepared = FALSE;
+         Xauth     auth_entry = { 0 };
+-        char      localhost[HOST_NAME_MAX + 1] = "";
++        char      localhost[_POSIX_HOST_NAME_MAX + 1] = "";
+ 
+         g_debug ("Preparing auth file for X server");
+ 
+@@ -124,7 +124,7 @@
+                 return NULL;
+         }
+ 
+-        if (gethostname (localhost, HOST_NAME_MAX) < 0) {
++        if (gethostname (localhost, _POSIX_HOST_NAME_MAX) < 0) {
+                 strncpy (localhost, "localhost", sizeof (localhost) - 1);
+         }
+ 
