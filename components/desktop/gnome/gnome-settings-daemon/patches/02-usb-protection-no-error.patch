@@ -1,0 +1,21 @@
+usb-protection: do not read a GError that was never set.
+
+gnome_settings_bus_get_screen_saver_proxy () takes no GError, so when it
+returns NULL, error is still NULL and the warning dereferences it:
+https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/issues/792
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-settings-daemon/patches/05-37635441.patch
+
+--- gnome-settings-daemon-45.1/plugins/usb-protection/gsd-usb-protection-manager.c.orig
++++ gnome-settings-daemon-45.1/plugins/usb-protection/gsd-usb-protection-manager.c
+@@ -1089,8 +1089,7 @@
+ 
+         manager->screensaver_proxy = gnome_settings_bus_get_screen_saver_proxy ();
+         if (!manager->screensaver_proxy) {
+-                if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+-                        g_warning ("Failed to connect to screensaver service: %s", error->message);
++		g_warning ("Failed to connect to screensaver service");
+                 g_clear_object (&manager->usb_protection);
+                 return;
+         }

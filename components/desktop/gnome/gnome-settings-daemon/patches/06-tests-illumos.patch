@@ -1,0 +1,48 @@
+Run test-power on Linux only, and do not run test-xsettings.
+
+test-power preloads umockdev (libumockdev-preload.so.0), which exists on
+Linux only.
+
+test-xsettings waits for the line "Done adding required components" that
+gnome-session --debug logs.  gnome-session copies its log to stderr only
+through the LOG_PERROR option of openlog(), which illumos does not have,
+so the line never comes and the test fails.  gnome-session 49 dropped that
+logger and logs through GLib, which writes to stderr:
+https://gitlab.gnome.org/GNOME/gnome-session/-/commit/dcddc50ac10eb9a3bee9103c7813690a9fce7917
+
+--- gnome-settings-daemon-45.1/plugins/power/meson.build.orig
++++ gnome-settings-daemon-45.1/plugins/power/meson.build
+@@ -121,6 +121,7 @@
+   command: [gsd_power_enums_update]
+ )
+ 
++if host_is_linux
+ test_py = find_program('test.py')
+ 
+ envs = environment()
+@@ -146,4 +147,5 @@
+     timeout: i == 1 ? 180 : 120
+   )
+ endforeach
++endif
+ 
+--- gnome-settings-daemon-45.1/plugins/xsettings/meson.build.orig
++++ gnome-settings-daemon-45.1/plugins/xsettings/meson.build
+@@ -53,17 +53,3 @@
+   files('00-xrdb'),
+   install_dir: join_paths(gsd_sysconfdir, 'xdg/Xwayland-session.d')
+ )
+-
+-test_py = find_program('test.py')
+-
+-envs = [
+-  'BUILDDIR=' + meson.current_build_dir(),
+-  'TOP_BUILDDIR=' + meson.build_root()
+-]
+-
+-test(
+-  'test-xsettings',
+-  test_py,
+-  env: envs,
+-  timeout: 300
+-)
