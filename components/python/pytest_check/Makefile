@@ -15,24 +15,28 @@
 #
 
 BUILD_STYLE = pyproject
-USE_COMMON_TEST_MASTER = no
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pytest_check
-HUMAN_VERSION =			3.0.3
+HUMAN_VERSION =			3.2.1
 COMPONENT_SUMMARY =		A pytest plugin that allows multiple failures per test.
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:e2aa90b678b6a2e0f42b5fe034051c9867450c99b3e61393070a4e480c32ba57
+	sha256:9be77adfa8934fbd7f614515b612bff7b7d2578d56ab5c688acc8ab69d2d262c
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 
+# Python 3.9 is not supported by pytest-check >= 3.1.0
+PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
+
 include $(WS_MAKE_RULES)/common.mk
+
+# https://github.com/okken/pytest-check/issues/255
+TEST_REQUIRED_PACKAGES.python += library/python/pytest-run-parallel
+TEST_REQUIRED_PACKAGES.python += library/python/pytest-xdist
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/hatchling
 REQUIRED_PACKAGES.python += library/python/packaging
 REQUIRED_PACKAGES.python += library/python/pytest
-REQUIRED_PACKAGES.python += library/python/typing-extensions
 REQUIRED_PACKAGES.python += runtime/python
-TEST_REQUIRED_PACKAGES.python += library/python/pytest-run-parallel
