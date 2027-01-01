@@ -24,6 +24,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		glib
 HUMAN_VERSION=		2.90.3
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	GNOME core libraries
 COMPONENT_ARCHIVE_HASH= sha256:03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
 COMPONENT_FMRI=		library/glib2
