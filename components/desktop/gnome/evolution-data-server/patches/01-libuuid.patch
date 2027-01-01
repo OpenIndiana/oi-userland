@@ -1,0 +1,39 @@
+Build with any libuuid that has uuid_generate_random() and
+uuid_unparse_lower(), not only util-linux's: illumos' uuid.pc says 1.0.0,
+and UUID_STR_LEN is a util-linux macro.
+
+Backport of https://gitlab.gnome.org/GNOME/evolution-data-server/-/commit/1fb340902544360112d1139a82390eb900c12b60
+
+--- evolution-data-server-3.62.2/CMakeLists.txt.orig
++++ evolution-data-server-3.62.2/CMakeLists.txt
+@@ -121,7 +121,6 @@
+ set(libsecret_minimum_version 0.5)
+ set(libxml_minimum_version 2.0.0)
+ set(sqlite_minimum_version 3.7.17)
+-set(uuid_minimum_version 2.0)
+ 
+ # Optional Packages
+ set(goa_minimum_version 3.8)
+@@ -435,7 +434,7 @@
+ # **************************************************************
+ 
+ pkg_check_modules(JSON_GLIB REQUIRED json-glib-1.0>=${json_glib_minimum_version})
+-pkg_check_modules(UUID REQUIRED uuid>=${uuid_minimum_version})
++pkg_check_modules(UUID REQUIRED uuid)
+ 
+ if(ENABLE_GTK)
+ 	add_printable_option(ENABLE_OAUTH2_WEBKITGTK "Enable WebKitGTK gtk3 for built-in OAuth2 authentications" ON)
+--- evolution-data-server-3.62.2/src/libedataserver/e-ms-oapxbc.c.orig
++++ evolution-data-server-3.62.2/src/libedataserver/e-ms-oapxbc.c
+@@ -33,6 +33,11 @@
+ #include <libsoup/soup.h>
+ #include <uuid/uuid.h>
+ 
++/* util-linux defines it, other libuuids (e.g. illumos) do not */
++#ifndef UUID_STR_LEN
++#define UUID_STR_LEN 37
++#endif
++
+ #include "e-dbus-identity-broker.h"
+ 
+ #include "e-ms-oapxbc.h"
