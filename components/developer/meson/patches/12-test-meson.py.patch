@@ -1,0 +1,18 @@
+meson.py is not installed (into proto area) and so if we run test from the
+proto area then the test framework is unable to find it and so we look for
+meson too.
+
+--- meson-1.11.2/run_tests.py.orig
++++ meson-1.11.2/run_tests.py
+@@ -203,6 +203,11 @@
+     meson_script = mesonbuild_dir / 'meson.py'
+     if meson_script.is_file():
+         return str(meson_script)
++    # Is there a meson next to the mesonbuild currently in use?
++    mesonbuild_dir = Path(mesonmain.__file__).resolve().parent.parent.parent.parent.parent
++    meson_script = mesonbuild_dir / 'bin/meson'
++    if meson_script.is_file():
++        return str(meson_script)
+     # Then if mesonbuild is in PYTHONPATH, meson must be in PATH
+     mlog.warning('Could not find meson.py next to the mesonbuild module. '
+                  'Trying system meson...')

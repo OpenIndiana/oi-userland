@@ -1,0 +1,21 @@
+https://github.com/mesonbuild/meson/issues/15795
+
+--- meson-1.11.2/mesonbuild/modules/codegen.py.orig
++++ meson-1.11.2/mesonbuild/modules/codegen.py
+@@ -411,7 +411,7 @@
+                     node=state.current_node)
+             return YaccGenerator(name, bin, kwargs['native'])
+ 
+-        yacc_args: T.List[str] = ['@INPUT@', '-o', '@OUTPUT0@']
++        yacc_args: T.List[str] = []
+ 
+         impl = T.cast('YaccImpls', bin.name)
+         if impl == 'yacc' and isinstance(bin, ExternalProgram):
+@@ -433,6 +433,7 @@
+                          'output location be configurable, and may not work.',
+                          fatal=False)
+             yacc_args.append('-H')
++        yacc_args.extend(['-o', '@OUTPUT0@', '@INPUT@'])
+         return YaccGenerator(name, bin, kwargs['native'], T.cast('ImmutableListProtocol[str]', yacc_args))
+ 
+ 

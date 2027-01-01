@@ -1,6 +1,6 @@
---- meson-1.7.2/mesonbuild/dependencies/misc.py.orig
-+++ meson-1.7.2/mesonbuild/dependencies/misc.py
-@@ -360,10 +360,10 @@
+--- meson-1.11.2/mesonbuild/dependencies/misc.py.orig
++++ meson-1.11.2/mesonbuild/dependencies/misc.py
+@@ -363,10 +363,10 @@
          super().__init__(name, env, kwargs)
  
          candidates = [
@@ -12,12 +12,12 @@
          ]
  
          # Not sure how else to elegantly break out of both loops
-@@ -385,6 +385,8 @@
-                             v_major, _ = self.clib_compiler.get_define('PDC_VER_MAJOR', f'#include <{header}>', env, [], [self])
-                             v_minor, _ = self.clib_compiler.get_define('PDC_VER_MINOR', f'#include <{header}>', env, [], [self])
+@@ -388,6 +388,8 @@
+                             v_major, _ = self.clib_compiler.get_define('PDC_VER_MAJOR', f'#include <{header}>', [], [self])
+                             v_minor, _ = self.clib_compiler.get_define('PDC_VER_MINOR', f'#include <{header}>', [], [self])
                              self.version = f'{v_major}.{v_minor}'
 +                        if lib.startswith('curses'):
 +                            self.version = f'0'
  
                          # Check the version if possible, emit a warning if we can't
-                         req = kwargs.get('version')
+                         req = kwargs.get('version', [])
