@@ -22,7 +22,7 @@
 #
 # Copyright (c) 2013, 2014, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2023,2025 Friedrich Kink
-# Copyright 2024, Klaus Ziegler
+# Copyright 2027, Klaus Ziegler
 #
 
 USE_PARALLEL_BUILD = yes
@@ -30,6 +30,7 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		ruby
 COMPONENT_VERSION=	4.0.10
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	Ruby, RubyGems, and Rake
 COMPONENT_PROJECT_URL=	https://www.ruby-lang.org/
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
@@ -63,6 +64,8 @@ PROTORUBYDIR= $(PROTO_DIR)/usr/ruby/$(RUBY_VER)
 
 ifeq ($(MACH), i386)
 RUBY_CPU=x86_64
+CONFIGURE_OPTIONS +=    --enable-yjit
+CONFIGURE_OPTIONS +=    --enable-zjit
 else
 RUBY_CPU=sparc
 endif
@@ -130,8 +133,6 @@ CONFIGURE_OPTIONS +=	--with-rubylibprefix=$(CONFIGURE_LIBDIR.32)/ruby
 CONFIGURE_OPTIONS +=	--enable-shared
 CONFIGURE_OPTIONS +=	--enable-rpath
 CONFIGURE_OPTIONS +=	--disable-dtrace
-CONFIGURE_OPTIONS +=    --enable-yjit
-CONFIGURE_OPTIONS +=    --enable-zjit
 CONFIGURE_OPTIONS +=    --enable-debug-env
 CONFIGURE_OPTIONS +=    --with-thread=pthread
 CONFIGURE_OPTIONS +=    --with-rdoc=ri,html
