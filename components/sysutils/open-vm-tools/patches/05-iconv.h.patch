@@ -1,14 +1,12 @@
---- open-vm-tools-stable-9.4.6/lib/misc/codesetOld.c.orig	2016-05-26 12:35:43.465450741 +0300
-+++ open-vm-tools-stable-9.4.6/lib/misc/codesetOld.c	2016-05-26 12:36:29.023823413 +0300
-@@ -934,10 +934,10 @@
+diff -ur open-vm-tools-stable-13.1.10.orig/lib/misc/codesetOld.c open-vm-tools-stable-13.1.10/lib/misc/codesetOld.c
+--- open-vm-tools-stable-13.1.10.orig/lib/misc/codesetOld.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/lib/misc/codesetOld.c	2026-12-22 00:21:45.067672567 -0600
+@@ -928,7 +928,7 @@
         * change bufIn so a simple cast is safe. --plangdale
         */
-
--#ifdef __linux__
-+#if defined (__linux_) || defined (__sun)
+ 
+-#if defined(__linux__) || defined(__EMSCRIPTEN__)
++#if defined(__linux__) || defined(__EMSCRIPTEN__) || defined(__sun)
        status = iconv(cd, (char **)&bufIn, &sizeIn, &out, &outLeft);
  #else
        status = iconv(cd, &bufIn, &sizeIn, &out, &outLeft);
- #endif
-
-       DynBuf_SetSize(db, size + out - outOrig);

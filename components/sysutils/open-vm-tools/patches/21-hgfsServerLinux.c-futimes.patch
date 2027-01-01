@@ -1,0 +1,23 @@
+diff -ur open-vm-tools-stable-13.1.10.orig/lib/hgfsServer/hgfsServerLinux.c open-vm-tools-stable-13.1.10/lib/hgfsServer/hgfsServerLinux.c
+--- open-vm-tools-stable-13.1.10.orig/lib/hgfsServer/hgfsServerLinux.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/lib/hgfsServer/hgfsServerLinux.c	2026-12-22 01:14:19.314707703 -0600
+@@ -231,6 +231,11 @@
+ #define O_NOFOLLOW 0
+ #endif
+ 
++#if !defined(__illumos__)
++/*
++ * Illumos/OI has futimes, but the prototype is different from this older
++ * version.  Just skip this block on Illumos.
++ */
+ 
+ #if defined(sun) || defined(__linux__)
+ /*
+@@ -267,6 +272,7 @@
+ #undef PROC_SELF_FD
+ #undef STRLEN_OF_MAXINT_AS_STRING
+ #endif
++#endif /* !defined(__illumos__) */
+ 
+ #if defined(__APPLE__)
+ struct FInfoAttrBuf {

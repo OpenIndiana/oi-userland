@@ -1,0 +1,24 @@
+diff -ur open-vm-tools-stable-13.1.10.orig/lib/misc/hostinfoPosix.c open-vm-tools-stable-13.1.10/lib/misc/hostinfoPosix.c
+--- open-vm-tools-stable-13.1.10.orig/lib/misc/hostinfoPosix.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/lib/misc/hostinfoPosix.c	2026-12-22 01:26:40.039285555 -0600
+@@ -94,6 +94,11 @@
+ #endif
+ 
+ #if defined(__linux__) || defined(__APPLE__)
++/*
++ * Illumos and Solaris have dlfcn.h and dladdr(), but it's only used in
++ * one place, below, and it depends upon /proc/self, so that section of
++ * code needs to be ifdef'ed out on sun, and this therefore isn't needed
++ */
+ #include <dlfcn.h>
+ #endif
+ 
+@@ -4513,7 +4518,7 @@
+     * Does NOT work for iOS and FreeBSD, as iOS does not support dynamic loading
+     * and FreeBSD (non-linux) doesn't support the file system /proc/self/ .
+     */
+-#if !TARGET_OS_IPHONE && !defined(__FreeBSD__)
++#if !TARGET_OS_IPHONE && !defined(__FreeBSD__) && !defined(sun)
+    Dl_info info;
+ 
+    if (dladdr(addr, &info)) {

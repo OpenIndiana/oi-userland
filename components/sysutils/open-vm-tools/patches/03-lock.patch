@@ -1,7 +1,7 @@
-diff -pruN '--exclude=*.orig' open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.c open-vm-tools-10.1.15/lib/file/fileLockPrimitive.c
---- open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.c	2017-09-29 21:15:57.000000000 +0000
-+++ open-vm-tools-10.1.15/lib/file/fileLockPrimitive.c	2017-10-03 09:31:21.681628379 +0000
-@@ -60,8 +60,8 @@
+diff -pruN open-vm-tools-stable-13.1.10.orig/lib/file/fileLockPrimitive.c open-vm-tools-stable-13.1.10/open-vm-tools/lib/file/fileLockPrimitive.c
+--- open-vm-tools-stable-13.1.10.orig/lib/file/fileLockPrimitive.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/open-vm-tools/lib/file/fileLockPrimitive.c	2026-12-22 00:11:33.597214487 -0600
+@@ -62,8 +62,8 @@
  #define LOGLEVEL_MODULE main
  #include "loglevel_user.h"
  
@@ -12,7 +12,7 @@ diff -pruN '--exclude=*.orig' open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.
  #define FILELOCK_PROGRESS_DEARTH 8000 // Dearth of progress time in milliseconds
  #define FILELOCK_PROGRESS_SAMPLE 200  // Progress sampling time in milliseconds
  
-@@ -472,8 +472,8 @@ fixedUp:
+@@ -476,8 +476,8 @@ fixedUp:
        goto corrupt;
     }
  
@@ -23,7 +23,7 @@ diff -pruN '--exclude=*.orig' open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.
        goto corrupt;
     }
  
-@@ -1096,8 +1096,8 @@ FileLockWaitForPossession(const char *lo
+@@ -1103,8 +1103,8 @@ FileLockWaitForPossession(const char *lo
         ((memberValues->lamportNumber == myValues->lamportNumber) &&
            (Unicode_Compare(memberValues->memberName,
                             myValues->memberName) < 0))) &&
@@ -31,10 +31,10 @@ diff -pruN '--exclude=*.orig' open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.
 -         (strcmp(myValues->lockType, LOCK_EXCLUSIVE) == 0))) {
 +        ((strcmp(memberValues->lockType, __LOCK_EXCLUSIVE) == 0) ||
 +         (strcmp(myValues->lockType, __LOCK_EXCLUSIVE) == 0))) {
-       char *path;
-       uint32 loopCount;
-       Bool   thisMachine;
-@@ -1675,7 +1675,7 @@ FileLockIntrinsicPortable(const char *pa
+       Bool thisMachine = FileLockMachineIDMatch(myValues->machineID,
+                                                 memberValues->machineID);
+       char *path = Unicode_Join(lockDir, DIRSEPS, fileName, NULL);
+@@ -1713,7 +1713,7 @@ FileLockIntrinsicPortable(const char *pa
            */
  
           Warning(LGPFX" %s implicit %s lock succeeded on '%s'.\n",
@@ -43,13 +43,12 @@ diff -pruN '--exclude=*.orig' open-vm-tools-10.1.15~/lib/file/fileLockPrimitive.
  
           *err = 0;
           memberFilePath = &implicitReadToken;
-@@ -1838,7 +1838,7 @@ FileLockIntrinsic(const char *pathName,
+@@ -1877,7 +1877,7 @@ FileLockIntrinsic(const char *pathName,
     /* Construct the locking directory path */
     lockBase = Unicode_Append(pathName, FILELOCK_SUFFIX);
  
 -   myValues.lockType = exclusivity ? LOCK_EXCLUSIVE : LOCK_SHARED;
 +   myValues.lockType = exclusivity ? __LOCK_EXCLUSIVE : __LOCK_SHARED;
     myValues.exclusivity = exclusivity;
-    myValues.waitTime = 0;
-    myValues.msecMaxWaitTime = msecMaxWaitTime;
-
+    myValues.startTimeMsec = Hostinfo_SystemTimerMS();
+    myValues.maxWaitTimeMsec = maxWaitTimeMsec;

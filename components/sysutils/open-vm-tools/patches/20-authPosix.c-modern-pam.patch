@@ -1,0 +1,20 @@
+Modern illumos defaults to const for the PAM_conv prototype 2nd arg.
+
+Reported upstream as https://github.com/vmware/open-vm-tools/issues/825
+
+diff -ur open-vm-tools-stable-13.1.10.orig/lib/auth/authPosix.c open-vm-tools-stable-13.1.10/lib/auth/authPosix.c
+--- open-vm-tools-stable-13.1.10.orig/lib/auth/authPosix.c	2026-12-01 06:18:13.000000000 -0600
++++ open-vm-tools-stable-13.1.10/lib/auth/authPosix.c	2026-12-29 21:50:58.000396748 -0600
+@@ -181,7 +181,11 @@
+ static const char *PAM_username;
+ static const char *PAM_password;
+ 
+-#if defined(sun)
++#if    (defined(sun) && !defined(__illumos__)) \
++    || (defined(__illumos__) && defined(_PAM_LEGACY_NONCONST))
++/*
++ * Either Oracle Solaris or illumos with the legacy function prototype
++ */
+ static int PAM_conv (int num_msg,                     // IN:
+ 		     struct pam_message **msg,        // IN:
+ 		     struct pam_response **resp,      // OUT:
