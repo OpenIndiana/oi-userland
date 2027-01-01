@@ -22,13 +22,15 @@
 #
 TEST_REQUIRED_PACKAGES += $(if $(TESTING_NEEDS_XSERVER),x11/server/xvfb)
 COMPONENT_PRE_TEST_ACTION += $(if $(TESTING_NEEDS_XSERVER), \
+	$(RM) $(@D)/.xvfb-display ; \
 	/usr/bin/Xvfb -displayfd 3 3> $(@D)/.xvfb-display & \
 	echo $$! > $(@D)/.xvfb-pid && \
 	SECONDS=0 && \
 	while ((SECONDS < 60)) ; do \
-		[[ -s "$(@D)/.xvfb-display" ]] && break ; \
+		[[ -s $(@D)/.xvfb-display ]] && break ; \
 		sleep 1 ; \
 	done ; \
+	[[ -s $(@D)/.xvfb-display ]] || exit 1 ; \
 )
 COMPONENT_TEST_ENV += $(if $(TESTING_NEEDS_XSERVER), \
 	DISPLAY=:$$($(CAT) $(@D)/.xvfb-display) \
