@@ -1,0 +1,63 @@
+diff --git a/ldap/servers/slapd/agtmmap.c b/ldap/servers/slapd/agtmmap.c
+index 7e6ddd249..d3d5cec78 100644
+--- a/ldap/servers/slapd/agtmmap.c
++++ b/ldap/servers/slapd/agtmmap.c
+@@ -84,6 +84,7 @@ agt_sem_open(const char *name, int oflag, mode_t mode, unsigned int value)
+     sem_t *sem = sem_open(name, oflag, mode, value);
+     char *semname = NULL;
+ 
++#ifdef LINUX
+     if (sem != NULL) {
+         if (asprintf(&semname, "/dev/shm/sem.%s", name+1) > 0) {
+             int fd = open(semname, O_RDONLY);
+@@ -95,6 +96,7 @@ agt_sem_open(const char *name, int oflag, mode_t mode, unsigned int value)
+             semname = NULL;
+         }
+     }
++#endif
+     return sem;
+ }
+ 
+diff --git a/ldap/servers/slapd/snmp_collator.c b/ldap/servers/slapd/snmp_collator.c
+index 8b71ff2fc..4cbd00ac3 100644
+--- a/ldap/servers/slapd/snmp_collator.c
++++ b/ldap/servers/slapd/snmp_collator.c
+@@ -470,6 +470,12 @@ snmp_collator_stop()
+  * the SNMP sub-agent.  NSPR doesn't support a trywait function
+  * for semaphores, so we just use POSIX semaphores directly.
+  */
++#ifdef SOLARIS
++#define SEM_PRE "/tmp/.SEM"
++#else
++#define SEM_PRE "/dev/shm/sem."
++#endif
++
+ static void
+ snmp_collator_create_semaphore(void)
+ {
+@@ -480,7 +486,7 @@ snmp_collator_create_semaphore(void)
+              * around.  Recreate it since we don't know what state it is in. */
+             if (sem_unlink(stats_sem_name) != 0) {
+                 slapi_log_err(SLAPI_LOG_EMERG, "snmp_collator_create_semaphore",
+-                              "Failed to delete old semaphore for stats file (/dev/shm/sem.%s). "
++                              "Failed to delete old semaphore for stats file (",SEM_PRE,".%s). "
+                               "Error %d (%s).\n",
+                               stats_sem_name + 1, errno, slapd_system_strerror(errno));
+                 exit(1);
+@@ -489,14 +495,14 @@ snmp_collator_create_semaphore(void)
+             if ((stats_sem = agt_sem_open(stats_sem_name, O_CREAT | O_EXCL, SLAPD_DEFAULT_SNMP_FILE_MODE, 1)) == SEM_FAILED) {
+                 /* No dice */
+                 slapi_log_err(SLAPI_LOG_EMERG, "snmp_collator_create_semaphore",
+-                              "Failed to create semaphore for stats file (/dev/shm/sem.%s). Error %d (%s).\n",
++                              "Failed to create semaphore for stats file (",SEM_PRE,".%s). Error %d (%s).\n",
+                               stats_sem_name + 1, errno, slapd_system_strerror(errno));
+                 exit(1);
+             }
+         } else {
+             /* Some other problem occurred creating the semaphore. */
+             slapi_log_err(SLAPI_LOG_EMERG, "snmp_collator_create_semaphore",
+-                          "Failed to create semaphore for stats file (/dev/shm/sem.%s). Error %d.(%s)\n",
++                          "Failed to create semaphore for stats file (",SEM_PRE,".%s). Error %d.(%s)\n",
+                           stats_sem_name + 1, errno, slapd_system_strerror(errno));
+             exit(1);
+         }
