@@ -21,12 +21,11 @@ BUILD_STYLE=		cmake
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         webkitgtk-60
-COMPONENT_VERSION=      2.54.5
-COMPONENT_REVISION=     1
+COMPONENT_VERSION=      2.54.6
 COMPONENT_SUMMARY=      Web content engine library for GTK+
 COMPONENT_SRC=          webkitgtk-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tar.xz
-COMPONENT_ARCHIVE_HASH= sha256:006a84c92c71a7f168d4dce7db8b3cbe7bd92fe6cb5c87565cdbfd56aedbd7b1
+COMPONENT_ARCHIVE_HASH= sha256:805aa90870a94c22832cf2630acb92af3e9ef7fc8992bc70134c443483d1ca1b
 COMPONENT_ARCHIVE_URL=  https://webkitgtk.org/releases/$(COMPONENT_ARCHIVE)
 COMPONENT_PROJECT_URL=  https://webkitgtk.org
 COMPONENT_FMRI=         library/desktop/webkitgtk2-60
