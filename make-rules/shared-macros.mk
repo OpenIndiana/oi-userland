@@ -1626,10 +1626,10 @@ TEST_CONFLICTING_PACKAGES += $(foreach ver,$(PYTHON_VERSIONS),$(TEST_CONFLICTING
 # This is useful for symlinks creation in the post-install step
 define create-symlinks
 	$(MKDIR) "$(PROTO_DIR)/$(2)" ; \
-	for t in $(1) ; do \
-		[ -e "$(PROTO_DIR)/$$t" ] || continue ; \
+	for t in $(1:%=$(PROTO_DIR)/%) ; do \
+		[ -e "$$t" ] || continue ; \
 		l="$(2)/$$($(BASENAME) "$$t")$(3)" ; \
-		t="/$$($(REALPATH) -mLs --relative-to="$(PROTO_DIR)" "$(PROTO_DIR)/$$t")" ; \
+		t="/$$($(REALPATH) -mLs --relative-to="$(PROTO_DIR)" "$$t")" ; \
 		l="$$($(REALPATH) -mLs --relative-to="$(PROTO_DIR)" "$(PROTO_DIR)/$$l")" ; \
 		printf 'Create symlink: %s -> %s\n' "$$l" "$$t" ; \
 		$(RM) "$(PROTO_DIR)/$$l" ; \
