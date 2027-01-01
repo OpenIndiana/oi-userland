@@ -583,7 +583,7 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/monitor.c a/monitor.c
  		start_pam(ssh);
  		monitor_permit(mon_dispatch, MONITOR_REQ_PAM_INIT_CTX, 1);
  	}
-@@ -1048,7 +1058,31 @@
+@@ -1048,7 +1058,33 @@
  	return (0);
  }
  
@@ -604,8 +604,10 @@ diff -wpruN --no-dereference '--exclude=*.orig' a~/monitor.c a/monitor.c
 +	}
 +
 +	/* Per-method PAM: start PAM now that the auth method is known */
-+	if (options.use_pam && options.pam_service_per_authmethod)
++	if (options.use_pam && options.pam_service_per_authmethod) {
 +		start_pam(ssh);
++		monitor_permit(mon_dispatch, MONITOR_REQ_PAM_INIT_CTX, 1);
++	}
 +
 +	return (0);
 +}
