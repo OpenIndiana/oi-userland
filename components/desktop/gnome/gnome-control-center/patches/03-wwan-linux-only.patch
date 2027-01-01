@@ -1,0 +1,25 @@
+Build the Mobile Network (wwan) panel on Linux only, like the Network
+panel.  It needs ModemManager and NetworkManager, whose dependencies
+meson.build only defines on Linux, so elsewhere meson stops with
+"Unknown variable network_manager_deps"; BUILD_WWAN is already Linux-only.
+
+https://gitlab.gnome.org/GNOME/gnome-control-center/-/work_items/3876
+
+--- gnome-control-center-45.5/panels/meson.build.orig
++++ gnome-control-center-45.5/panels/meson.build
+@@ -19,11 +19,13 @@
+   'search',
+   'sound',
+   'universal-access',
+- 'wwan',
+ ]
+ 
+ if host_is_linux
+-  panels += ['network']
++  panels += [
++    'network',
++    'wwan',
++  ]
+ endif
+ 
+ if host_is_linux_not_s390

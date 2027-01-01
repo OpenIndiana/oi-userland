@@ -1,0 +1,129 @@
+Leave out the panels whose services OpenIndiana does not have, and the
+build dependencies only they use:
+- Online Accounts: no gnome-online-accounts (goa-1.0);
+- Printers: printers are added and changed through cups-pk-helper;
+- Sharing: remote login and remote desktop are switched as systemd units,
+  media and file sharing need Rygel and gnome-user-share;
+- Users: needs libpwquality and changes passwords by parsing the output
+  of Linux passwd(1).
+
+OpenIndiana-specific.  solaris-userland leaves out the same panels except
+Sharing:
+https://github.com/oracle/solaris-userland/tree/master/components/gnome/gnome-control-center/patches
+
+--- gnome-control-center-45.5/meson.build.orig
++++ gnome-control-center-45.5/meson.build
+@@ -172,7 +172,6 @@
+ gnome_bg_dep = dependency('gnome-bg-4')
+ gnome_rr_dep = dependency('gnome-rr-4')
+ gnome_settings_dep = dependency('gnome-settings-daemon', version: '>= 41.0')
+-goa_dep = dependency('goa-1.0', version: goa_req_version)
+ gsettings_desktop_dep = dependency('gsettings-desktop-schemas', version: '>= 42.alpha')
+ libxml_dep = dependency('libxml-2.0')
+ pulse_dep = dependency('libpulse', version: pulse_req_version)
+@@ -188,7 +187,6 @@
+ xi_dep = dependency('xi', version: '>= 1.2')
+ epoxy_dep = dependency('epoxy')
+ gcr_dep = dependency('gcr-base-3')
+-pwquality_dep = dependency('pwquality', version: '>= 1.2.2')
+ 
+ m_dep = cc.find_library('m')
+ 
+@@ -211,30 +209,6 @@
+   assert(r.returncode() == 0, 'ITS support missing from polkit, please upgrade or contact your distribution')
+ endforeach
+ 
+-# Check for CUPS 1.4 or newer
+-cups_dep = dependency('cups', version : '>= 1.4', required: false)
+-assert(cups_dep.found(), 'CUPS 1.4 or newer not found')
+-
+-# https://bugzilla.gnome.org/show_bug.cgi?id=696766
+-cups_cflags = []
+-if cups_dep.version().version_compare('>= 1.6')
+-  cups_cflags += '-D_PPD_DEPRECATED='
+-endif
+-
+-# cups headers
+-check_headers = [
+-  ['HAVE_CUPS_CUPS_H', 'cups/cups.h'],
+-  ['HAVE_CUPS_PPD_H', 'cups/ppd.h']
+-]
+-
+-foreach header: check_headers
+-  assert(cc.has_header(header[1], args: cups_cflags), 'CUPS headers not found: ' + header[1])
+-endforeach
+-
+-config_h.set10('HAVE_CUPS_HTTPCONNECT2',
+-               cc.has_function('httpConnect2', dependencies: cups_dep),
+-               description: 'Define if httpConnect2() is available in CUPS')
+-
+ # IBus support
+ enable_ibus = get_option('ibus')
+ if enable_ibus
+--- gnome-control-center-45.5/panels/meson.build.orig
++++ gnome-control-center-45.5/panels/meson.build
+@@ -12,17 +12,13 @@
+   'mouse',
+   'multitasking',
+   'notifications',
+-  'online-accounts',
+   'power',
+-  'printers',
+   'privacy',
+   'region',
+   'removable-media',
+   'search',
+-  'sharing',
+   'sound',
+   'universal-access',
+-  'user-accounts',
+  'wwan',
+ ]
+ 
+--- gnome-control-center-45.5/shell/cc-panel-loader.c.orig
++++ gnome-control-center-45.5/shell/cc-panel-loader.c
+@@ -49,17 +49,13 @@
+ extern GType cc_wifi_panel_get_type (void);
+ #endif /* BUILD_NETWORK */
+ extern GType cc_notifications_panel_get_type (void);
+-extern GType cc_online_accounts_panel_get_type (void);
+ extern GType cc_power_panel_get_type (void);
+-extern GType cc_printers_panel_get_type (void);
+ extern GType cc_privacy_panel_get_type (void);
+ extern GType cc_region_panel_get_type (void);
+ extern GType cc_removable_media_panel_get_type (void);
+ extern GType cc_search_panel_get_type (void);
+-extern GType cc_sharing_panel_get_type (void);
+ extern GType cc_sound_panel_get_type (void);
+ extern GType cc_ua_panel_get_type (void);
+-extern GType cc_user_panel_get_type (void);
+ #ifdef BUILD_WACOM
+ extern GType cc_wacom_panel_get_type (void);
+ #endif /* BUILD_WACOM */
+@@ -106,17 +102,13 @@
+   PANEL_TYPE("wifi",             cc_wifi_panel_get_type,                 cc_wifi_panel_static_init_func),
+ #endif
+   PANEL_TYPE("notifications",    cc_notifications_panel_get_type,        NULL),
+-  PANEL_TYPE("online-accounts",  cc_online_accounts_panel_get_type,      NULL),
+   PANEL_TYPE("power",            cc_power_panel_get_type,                NULL),
+-  PANEL_TYPE("printers",         cc_printers_panel_get_type,             NULL),
+   PANEL_TYPE("privacy",          cc_privacy_panel_get_type,              NULL),
+   PANEL_TYPE("region",           cc_region_panel_get_type,               NULL),
+   PANEL_TYPE("removable-media",  cc_removable_media_panel_get_type,      NULL),
+   PANEL_TYPE("search",           cc_search_panel_get_type,               NULL),
+-  PANEL_TYPE("sharing",          cc_sharing_panel_get_type,              NULL),
+   PANEL_TYPE("sound",            cc_sound_panel_get_type,                NULL),
+   PANEL_TYPE("universal-access", cc_ua_panel_get_type,                   NULL),
+-  PANEL_TYPE("user-accounts",    cc_user_panel_get_type,                 NULL),
+ #ifdef BUILD_WACOM
+   PANEL_TYPE("wacom",            cc_wacom_panel_get_type,                cc_wacom_panel_static_init_func),
+ #endif
+--- gnome-control-center-45.5/tests/meson.build.orig
++++ gnome-control-center-45.5/tests/meson.build
+@@ -9,6 +9,5 @@
+   subdir('interactive-panels')
+ endif
+ 
+-subdir('printers')
+ subdir('info')
+ subdir('keyboard')

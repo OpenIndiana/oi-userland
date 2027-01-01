@@ -1,0 +1,25 @@
+Show the current time zone without timedated, which is part of systemd:
+when org.freedesktop.timedate1 gives no zone, take it from TZ, which
+OpenIndiana sets for the session from /etc/default/init.  Without this
+the panel shows Europe/London.  Changing the zone still needs timedated.
+
+Based on solaris-userland's patch for the same problem:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-control-center/patches/04-timezone.patch
+
+--- gnome-control-center-45.5/panels/datetime/cc-datetime-panel.c.orig
++++ gnome-control-center-45.5/panels/datetime/cc-datetime-panel.c
+@@ -449,6 +449,14 @@
+ 
+   timezone = timedate1_get_timezone (self->dtm);
+ 
++  /* No timedated (it is part of systemd): use the zone from TZ */
++  if (timezone == NULL)
++    {
++      timezone = g_getenv ("TZ");
++      if (timezone != NULL && *timezone == ':')
++        timezone++;
++    }
++
+   if (timezone == NULL ||
+       !cc_tz_dialog_set_tz (self->timezone_dialog, timezone))
+     {

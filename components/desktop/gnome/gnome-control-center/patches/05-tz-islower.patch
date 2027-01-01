@@ -1,0 +1,18 @@
+datetime: test the first character of the zone name, not its address.
+In the __sun block of tz_load_db(), islower() gets the pointer loc->zone
+instead of a character; illumos' islower() indexes its character table
+with that value, and Settings crashed when the Date & Time panel opened.
+
+https://gitlab.gnome.org/GNOME/gnome-control-center/-/work_items/3877
+
+--- gnome-control-center-45.5/panels/datetime/tz.c.orig
++++ gnome-control-center-45.5/panels/datetime/tz.c
+@@ -96,7 +96,7 @@
+ 		if (tmpstrarr[3] && *tmpstrarr[3] == '-' && tmpstrarr[4])
+ 			loc->comment = g_strdup (tmpstrarr[4]);
+ 
+-		if (tmpstrarr[3] && *tmpstrarr[3] != '-' && !islower(loc->zone)) {
++		if (tmpstrarr[3] && *tmpstrarr[3] != '-' && !g_ascii_islower (*loc->zone)) {
+ 			TzLocation *locgrp;
+ 
+ 			/* duplicate entry */
