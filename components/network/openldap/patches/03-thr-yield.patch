@@ -1,0 +1,13 @@
+--- openldap-2.7.2/libraries/libldap/thr_posix.c.orig
++++ openldap-2.7.2/libraries/libldap/thr_posix.c
+@@ -17,6 +17,10 @@
+ 
+ #include "portable.h"
+ 
++#ifdef HAVE_THR_YIELD
++#include <thread.h>
++#endif
++
+ #if defined( HAVE_PTHREADS )
+ 
+ #ifdef __GLIBC__

@@ -25,33 +25,28 @@
 # Copyright (c) 2022, Friedrich Kink
 #
 
-
 USE_PARALLEL_BUILD=yes
 
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         openldap
-COMPONENT_VERSION=      2.6.16
-COMPONENT_REVISION=	1
+COMPONENT_VERSION=      2.7.2
 COMPONENT_SUMMARY=      OpenLDAP is an open source implementation of the Lightweight Directory Access Protocol
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).tgz
 COMPONENT_PROJECT_URL=  https://www.openldap.org/
-COMPONENT_ARCHIVE_HASH= sha256:8d8452bc3f56aa7a392c62dd377733f83d1314eed6c52fe44028439a3bb4df18
+COMPONENT_ARCHIVE_HASH= sha256:aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2
 COMPONENT_ARCHIVE_URL=  https://openldap.org/software/download/OpenLDAP/openldap-release/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         library/openldap
 COMPONENT_CLASSIFICATION=System/Libraries
 COMPONENT_LICENSE=      The OpenLDAP Public License
 COMPONENT_LICENSE_FILE= LICENSE
+COMPONENT_ANITYA_ID= 2551
 
 include $(WS_MAKE_RULES)/common.mk
 
-CLONEY_MODE =
-
 # we need to enable large file support and build PIC for our shared libraries
 CFLAGS += $(CPP_LARGEFILES) $(CC_PIC)
-# check below for a newer release is still needed for a gcc14 build.
-CFLAGS += -Wno-implicit-function-declaration
 
 # Set non-default directories
 CONFIGURE_LIBEXECDIR =		$(CONFIGURE_LIBDIR)
@@ -85,12 +80,8 @@ CONFIGURE_OPTIONS += --with-cyrus-sasl
 CONFIGURE_OPTIONS += --with-threads
 CONFIGURE_OPTIONS += --with-tls=openssl
 CONFIGURE_OPTIONS += --with-mp=gmp
-CONFIGURE_OPTIONS += --with-odbc=unixodbc
 CONFIGURE_OPTIONS += LDFLAGS=-L$(OPENSSL_LIBDIR.$(BITS))
-CONFIGURE_OPTIONS += CPPFLAGS="-I$(OPENSSL_INCDIR) -I/usr/include/odbc"
-
-# Force known perl version
-CONFIGURE_ENV += PERLBIN=$(PERL)
+CONFIGURE_OPTIONS += CPPFLAGS="-I$(OPENSSL_INCDIR)"
 
 COMPONENT_TEST_ENV += LD_LIBRARY_PATH="$(PROTOUSRLIBDIR):$(PROTOUSRLIBDIR64):"
 # Put /usr/gnu/bin before /usr/bin first as the test suite uses "date -d"
@@ -125,9 +116,7 @@ REQUIRED_PACKAGES += $(OPENSSL_PKG)
 REQUIRED_PACKAGES += SUNWcs
 REQUIRED_PACKAGES += library/gmp
 REQUIRED_PACKAGES += library/libtool/libltdl
-REQUIRED_PACKAGES += library/unixodbc
 REQUIRED_PACKAGES += security/argon2
 REQUIRED_PACKAGES += shell/ksh93
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/security/libsasl
-REQUIRED_PACKAGES.perl += runtime/perl
