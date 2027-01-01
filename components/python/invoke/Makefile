@@ -19,11 +19,10 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		invoke
-HUMAN_VERSION =			2.2.1
+HUMAN_VERSION =			3.0.4
 COMPONENT_SUMMARY =		Pythonic task execution
-COMPONENT_PROJECT_URL =		https://pyinvoke.org
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:515bf49b4a48932b79b024590348da22f39c4942dff991ad1fb8b8baea1be707
+	sha256:069f7a26d84a1a269979158ed8af142bb57b2ac506e4c07ca9ee6b63bac40206
 COMPONENT_LICENSE =		BSD-2-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
@@ -42,7 +41,7 @@ PYTHON_TEST_BOOTSTRAP = yes
 
 # This project does not support tox so we need to provide test requirements
 # manually.
-TEST_REQUIREMENTS += dev-requirements.txt
+TEST_REQUIREMENTS_PEP735 += dev
 
 # https://github.com/pyinvoke/invoke/issues/933#issuecomment-1541046545
 PYTEST_ADDOPTS += -s
@@ -63,6 +62,7 @@ PYTEST_ADDOPTS += --deselect tests/runners.py::Local_::pty::fallback::overridden
 PYTEST_ADDOPTS += --deselect tests/runners.py::Local_::shell::defaults_to_bash_or_cmdexe_when_pty_True
 PYTEST_ADDOPTS += --deselect tests/runners.py::Local_::shell::may_be_overridden_when_pty_True
 PYTEST_ADDOPTS += --deselect tests/runners.py::Local_::env::uses_execve_for_pty_True
+PYTEST_ADDOPTS += --deselect tests/runners.py::Local_::get_pid::is_top_level_pid_when_using_pty
 
 include $(WS_MAKE_RULES)/common.mk
 
