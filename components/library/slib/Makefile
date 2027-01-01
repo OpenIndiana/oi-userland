@@ -17,27 +17,27 @@
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=         slib
-COMPONENT_VERSION=      3.3.3
-HUMAN_VERSION=          3c3
+COMPONENT_VERSION=      3.3.4
+HUMAN_VERSION=          3c4
 COMPONENT_SUMMARY=      GNU slib - a portable library for the Scheme programming language
 COMPONENT_DESCRIPTION=	SLIB is a portable scheme library providing compatibility and utility functions for standard Scheme implementations.
-COMPONENT_PROJECT_URL=  https://people.csail.mit.edu/jaffer/SLIB.html
+COMPONENT_PROJECT_URL=  https://www.gnu.org/software/slib/index.html
 COMPONENT_SRC=          $(COMPONENT_NAME)-$(HUMAN_VERSION)
 COMPONENT_ARCHIVE=      $(COMPONENT_SRC).zip
-COMPONENT_ARCHIVE_HASH= sha256:75de909ba42f1af2d1ac036eb52a2c7c6be62e61ec0d452809455390da08d942
-COMPONENT_ARCHIVE_URL=  https://groups.csail.mit.edu/mac/ftpdir/scm/$(COMPONENT_ARCHIVE)
+COMPONENT_ARCHIVE_HASH= sha256:30814c6cffd755cf458fb2b55a19f281c486c704e27b790e3ea1b11b2fa4087c
+COMPONENT_ARCHIVE_URL=  https://ftp.gnu.org/gnu/slib/$(COMPONENT_ARCHIVE)
 COMPONENT_FMRI=         library/slib
 COMPONENT_CLASSIFICATION=Development/Other Languages
 COMPONENT_LICENSE=      BSD-like, PD
+COMPONENT_LICENSE_FILE=	COPYING
+COMPONENT_ANITYA_ID=    4832
 
 TEST_TARGET= $(NO_TESTS)
 include $(WS_MAKE_RULES)/common.mk
 
 COMPONENT_POST_UNPACK_ACTION = ( $(MV) $(COMPONENT_NAME) $(COMPONENT_SRC) )
-COMPONENT_PRE_CONFIGURE_ACTION += $(CLONEY) $(SOURCE_DIR) $(@D)
+CLONEY_MODE= symlink
 
-# Remove configure options it does not understand, it is very simple.
-# These as scripts, but binaries might look in the 32/64bit library path.
 CONFIGURE_OPTIONS  = --prefix=$(CONFIGURE_PREFIX)
 CONFIGURE_OPTIONS += --mandir=$(CONFIGURE_MANDIR)
 CONFIGURE_OPTIONS += --bindir=$(CONFIGURE_BINDIR.$(BITS))
