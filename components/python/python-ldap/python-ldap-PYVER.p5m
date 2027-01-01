@@ -1,0 +1,90 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 <contributor>
+#
+
+set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)-$(PYV)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.human-version value=$(HUMAN_VERSION)
+set name=pkg.summary value="$(COMPONENT_SUMMARY)"
+set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
+set name=info.upstream-url value=$(COMPONENT_PROJECT_URL)
+set name=info.source-url value=$(COMPONENT_ARCHIVE_URL)
+set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
+
+license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
+
+file path=usr/lib/python$(PYVER)/vendor-packages/_ldap.cpython-$(PYV).so
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/__init__.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/async.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/asyncsearch.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/cidict.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/compat.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/constants.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/__init__.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/deref.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/libldap.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/openldap.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/pagedresults.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/ppolicy.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/psearch.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/pwdpolicy.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/readentry.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/sessiontrack.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/simple.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/sss.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/controls/vlv.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/dn.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/extop/__init__.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/extop/dds.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/extop/passwd.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/filter.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/functions.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/ldapobject.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/logger.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/modlist.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/pkginfo.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/resiter.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/sasl.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/schema/__init__.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/schema/models.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/schema/subentry.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/schema/tokenizer.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldap/syncrepl.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldapurl.py
+file path=usr/lib/python$(PYVER)/vendor-packages/ldif.py
+file path=usr/lib/python$(PYVER)/vendor-packages/python_ldap-$(HUMAN_VERSION).dist-info/METADATA
+file path=usr/lib/python$(PYVER)/vendor-packages/python_ldap-$(HUMAN_VERSION).dist-info/WHEEL
+file path=usr/lib/python$(PYVER)/vendor-packages/python_ldap-$(HUMAN_VERSION).dist-info/licenses/LICENCE
+file path=usr/lib/python$(PYVER)/vendor-packages/python_ldap-$(HUMAN_VERSION).dist-info/licenses/LICENCE.MIT
+file path=usr/lib/python$(PYVER)/vendor-packages/python_ldap-$(HUMAN_VERSION).dist-info/top_level.txt
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/__init__.py
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/_slapdtest.py
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/README
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/ca.conf
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/ca.pem
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/client.conf
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/client.key
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/client.pem
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/gencerts.sh
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/gennssdb.sh
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/server.conf
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/server.key
+file path=usr/lib/python$(PYVER)/vendor-packages/slapdtest/certs/server.pem
+
+# python modules are unusable without python runtime binary
+depend type=require fmri=__TBD pkg.debug.depend.file=python$(PYVER) \
+    pkg.debug.depend.path=usr/bin
+
+# Automatically generated dependencies based on distribution metadata
+depend type=require fmri=pkg:/library/python/pyasn1-$(PYV)
+depend type=require fmri=pkg:/library/python/pyasn1-modules-$(PYV)
