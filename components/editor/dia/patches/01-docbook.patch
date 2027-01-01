@@ -1,0 +1,13 @@
+Use local docbook.xsl
+
+--- dia-1339609fdbbecc9cd54f11c68a740a6fcb90ad52/meson.build.orig
++++ dia-1339609fdbbecc9cd54f11c68a740a6fcb90ad52/meson.build
+@@ -42,7 +42,7 @@
+     error_message: 'xsltproc is required for doc targets'
+ )
+ if xsltproc.found()
+-    stylesheet = 'http://docbook.sourceforge.net/release/xsl/current/xhtml/chunk.xsl'
++    stylesheet = 'file:///usr/share/sgml/docbook/xsl-stylesheets/xhtml/chunk.xsl'
+     testrun = run_command(xsltproc, '--nonet', stylesheet, check: false)
+     doc_feature = doc_feature.disable_if(
+         testrun.returncode() != 0,
