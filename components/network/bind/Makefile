@@ -30,6 +30,8 @@ include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		bind
 COMPONENT_VERSION=	9.20.32
+# Rebuild against cmocka 2.0.5, which removed exported symbols.
+COMPONENT_REVISION=	1
 COMPONENT_SUMMARY=	BIND DNS name server and configuration tools.
 COMPONENT_DESCRIPTION=	BIND is open source software that implements the Domain Name System \
                         (DNS) protocols for the Internet.  This package contains the DNS \
@@ -43,6 +45,7 @@ COMPONENT_FMRI=		network/dns/$(COMPONENT_NAME)
 COMPONENT_CLASSIFICATION=	Applications/Internet
 COMPONENT_LICENSE=	MPL v2.0
 COMPONENT_LICENSE_FILE=	COPYRIGHT
+COMPONENT_ANITYA_ID=	383859
 
 include $(WS_MAKE_RULES)/common.mk
 
