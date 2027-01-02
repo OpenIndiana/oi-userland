@@ -18,11 +18,11 @@
 #
 # CDDL HEADER END
 #
-.NOTPARALLEL:
 
 #
 # Copyright (c) 2014, 2016, Oracle and/or its affiliates. All rights reserved.
 #
+
 GEM=/usr/ruby/$(RUBY_VERSION)/bin/gem
 
 VENDOR_GEM_DIR=/usr/ruby/$(RUBY_VERSION)/lib/ruby/vendor_ruby/gems/$(RUBY_LIB_VERSION)
@@ -31,75 +31,33 @@ VENDOR_GEM_DIR=/usr/ruby/$(RUBY_VERSION)/lib/ruby/vendor_ruby/gems/$(RUBY_LIB_VE
 # <component_name>.gemspec
 GEMSPEC=$(COMPONENT_NAME).gemspec
 
+# Configure
+CLONEY_MODE = copy
+COMPONENT_CONFIGURE_ACTION = true
 
-# Some gems projects have to be built using rake
-# Allow GEM build/install commands to be overwritten
-# to account for possible differences
-GEM_BUILD_ACTION=(cd $(@D); $(GEM) build $(GEM_BUILD_ARGS) $(GEMSPEC))
+# Build
+COMPONENT_BUILD_CMD = $(GEM) build
+COMPONENT_BUILD_TARGETS += $(GEMSPEC)
 
-GEM_INSTALL_ARGS += -V --local --force
-GEM_INSTALL_ARGS += --install-dir $(PROTO_DIR)/$(VENDOR_GEM_DIR)
-GEM_INSTALL_ARGS += --bindir $(PROTO_DIR)/$(VENDOR_GEM_DIR)/bin
+# Install
+COMPONENT_INSTALL_CMD = $(GEM) install
+COMPONENT_INSTALL_ARGS += -V
+COMPONENT_INSTALL_ARGS += --local
+COMPONENT_INSTALL_ARGS += --force
+COMPONENT_INSTALL_ARGS += --install-dir $(PROTO_DIR)/$(VENDOR_GEM_DIR)
+COMPONENT_INSTALL_ARGS += --bindir $(PROTO_DIR)/$(VENDOR_GEM_DIR)/bin
+# this is needed to override the default set in shared-macros.mk
+COMPONENT_INSTALL_TARGETS =
+COMPONENT_INSTALL_TARGETS += $(COMPONENT_NAME)
 
-GEM_INSTALL_ACTION= (cd $(@D); $(GEM) install $(GEM_INSTALL_ARGS) $(COMPONENT_NAME))
-
-
-$(BUILD_DIR)/%/.built:  $(SOURCE_DIR)/.prep
-	$(RM) -r $(@D) ; $(MKDIR) $(@D)
-	$(GTAR) -C $(SOURCE_DIR) -cpf - . | $(GTAR) -C $(@D) -xpf -
-	$(COMPONENT_PRE_BUILD_ACTION)
-	# Build the gem and cause the generation of a new gem spec
-	# file in $(COMPONENT_SRC)
-	$(GEM_BUILD_ACTION)
-	$(COMPONENT_POST_BUILD_ACTION)
-	$(TOUCH) $@
-
-$(BUILD_DIR)/%/.installed:      $(BUILD_DIR)/%/.built
-	$(COMPONENT_PRE_INSTALL_ACTION)
-	$(MKDIR) $(PROTO_DIR)/$(GEM_DIR)
-	# Install the new recreated gem
-	$(GEM_INSTALL_ACTION)
-	$(COMPONENT_POST_INSTALL_ACTION)
-	$(TOUCH) $@
-
+# Test
 COMPONENT_TEST_TARGETS =
 
-# Test the built source.  If the output file shows up in the environment or
-# arguments, don't redirect stdout/stderr to it.
-$(BUILD_DIR)/%/.tested-and-compared:    $(COMPONENT_TEST_DEP)
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(COMPONENT_PRE_TEST_ACTION)
-	-(cd $(COMPONENT_TEST_DIR) ; \
-	    $(COMPONENT_TEST_ENV_CMD) $(COMPONENT_TEST_ENV) \
-	    $(COMPONENT_TEST_CMD) \
-	    $(COMPONENT_TEST_ARGS) $(COMPONENT_TEST_TARGETS)) \
-	    $(if $(findstring $(COMPONENT_TEST_OUTPUT),$(COMPONENT_TEST_ENV)$(COMPONENT_TEST_ARGS)),,&> $(COMPONENT_TEST_OUTPUT))
-	$(COMPONENT_POST_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_TEST_COMPARE)
-	$(COMPONENT_TEST_CLEANUP)
-	$(TOUCH) $@
-
-
-$(BUILD_DIR)/%/.tested:    SHELLOPTS=pipefail
-$(BUILD_DIR)/%/.tested:    $(COMPONENT_TEST_DEP)
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(COMPONENT_PRE_TEST_ACTION)
-	(cd $(COMPONENT_TEST_DIR) ; \
-	    $(COMPONENT_TEST_ENV_CMD) $(COMPONENT_TEST_ENV) \
-	    $(COMPONENT_TEST_CMD) \
-	    $(COMPONENT_TEST_ARGS) $(COMPONENT_TEST_TARGETS)) \
-	    $(if $(findstring $(COMPONENT_TEST_OUTPUT),$(COMPONENT_TEST_ENV)$(COMPONENT_TEST_ARGS)),,|& $(TEE) $(COMPONENT_TEST_OUTPUT))
-	$(COMPONENT_POST_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_TEST_CLEANUP)
-	$(TOUCH) $@
-
+# Cleanup
 clean::
 	$(RM) -r $(SOURCE_DIR) $(BUILD_DIR)
 
 USERLAND_REQUIRED_PACKAGES += runtime/ruby
+
+# Use common rules
+USE_COMMON_RULES = yes
