@@ -11,18 +11,26 @@
 
 #
 # Copyright 2016 Jim Klimov
+# Copyright 2026 isoriano1968
 #
 
 set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.human-version value=$(HUMAN_VERSION)
 set name=pkg.summary value="$(COMPONENT_SUMMARY)"
 set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
 set name=info.upstream-url value=$(COMPONENT_PROJECT_URL)
 set name=info.source-url value=$(COMPONENT_ARCHIVE_URL)
 set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
 
-license license.txt license='GPLv2'
+license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
 
-depend fmri=games/openttd/openttd-core type=require
-
-### According to docs, it suffices to provide the tarball which is in the ZIP
-file $(COMPONENT_SRC).tar path=$(OPENTTD_SHARE_DIR)/baseset/$(COMPONENT_SRC).tar
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/changelog.txt
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/license.txt
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfx1_base.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfxc_arctic.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfxe_extra.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfxh_tropical.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfxi_logos.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/ogfxt_toyland.grf
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/opengfx.obg
+file path=usr/share/openttd/baseset/opengfx-$(HUMAN_VERSION)/readme.txt
