@@ -19,10 +19,10 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pytest_check
-HUMAN_VERSION =			3.2.1
+HUMAN_VERSION =			3.3.0
 COMPONENT_SUMMARY =		A pytest plugin that allows multiple failures per test.
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:9be77adfa8934fbd7f614515b612bff7b7d2578d56ab5c688acc8ab69d2d262c
+	sha256:a654c2079abca0fe3a0047d13fffdf9e575e06945fe6996ce7c96b0016a90ba5
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE.txt
 

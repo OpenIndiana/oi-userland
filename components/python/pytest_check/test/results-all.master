@@ -5,7 +5,7 @@ cachedir: .tox/py$(PYV)/.pytest_cache
 rootdir: $(@D)
 configfile: tox.ini
 testpaths: tests
-collecting ... collected 209 items
+collecting ... collected 219 items
 Collected 0 items to run in parallel
 
 tests/control_flow/test_control_flow_exit.py::test_plain_exit_stops_the_session PASSED
@@ -78,9 +78,13 @@ tests/test_check_context_manager.py::test_nested_context_messages_remain_separat
 tests/test_check_context_manager.py::test_saved_context_messages_remain_separate PASSED
 tests/test_check_context_manager.py::test_thread_context_messages_remain_separate PASSED
 tests/test_check_context_manager.py::test_configured_context_keeps_bound_helpers PASSED
+tests/test_check_context_manager.py::test_configured_context_keeps_attributes_and_leaves_original_alone PASSED
+tests/test_check_context_manager.py::test_tracebacks_are_only_formatted_if_shown PASSED
 tests/test_check_fixture.py::test_check_fixture PASSED
 tests/test_check_func_decorator.py::test_passing_check_helper_functions PASSED
 tests/test_check_func_decorator.py::test_failing_check_helper_functions PASSED
+tests/test_check_func_decorator.py::test_async_check_helper_functions PASSED
+tests/test_check_func_decorator.py::test_async_check_helper_respects_the_check_failure_limit PASSED
 tests/test_contextvars.py::test_failure_in_empty_context_is_reported PASSED
 tests/test_contextvars.py::test_failure_in_task_with_empty_context_is_reported PASSED
 tests/test_contextvars.py::test_thread_gets_the_context_python_gives_it PASSED
@@ -177,6 +181,10 @@ tests/test_speedup_functions.py::test_no_tb PASSED
 tests/test_stop_on_fail.py::test_stop_on_fail PASSED
 tests/test_stop_on_fail.py::test_context_manager_stop_on_fail PASSED
 tests/test_stop_on_fail.py::test_context_manager_stop_on_fail_with_msg PASSED
+tests/test_subtests.py::test_checks_are_isolated_from_parent_and_nested_subtests PASSED
+tests/test_subtests.py::test_custom_subtests_fixture_without_a_subtests_plugin PASSED
+tests/test_subtests.py::test_failure_in_thread_that_outlives_its_subtest PASSED
+tests/test_subtests.py::test_subtest_uses_settings_of_enclosing_test PASSED
 tests/test_summary.py::test_baseline PASSED
 tests/test_summary.py::test_message PASSED
 tests/test_tb_line.py::test_max_tb_line_uses_inner_line_for_with_check PASSED
@@ -194,6 +202,7 @@ tests/test_thread.py::test_xfailed_state_is_aggregated_from_child_thread PASSED
 tests/test_thread.py::test_thread_tracking_is_idempotent PASSED
 tests/test_thread.py::test_concurrent_check_failures_are_tracked_per_thread PASSED
 tests/test_thread.py::test_reused_worker_failures_are_reported PASSED
+tests/test_thread.py::test_max_report_across_threads PASSED
 tests/test_thread.py::test_running_thread_is_tracked_after_its_parent_finishes PASSED
 tests/test_thread.py::test_thread_that_reports_its_own_tests_is_not_counted_by_parent PASSED
 tests/test_thread_runner_compat.py::test_check_failures_are_isolated_across_pytest_swarm_items SKIPPED
@@ -217,8 +226,9 @@ tests/test_xfail.py::test_xfail_raises_multiple_marks_one_matches PASSED
 tests/test_xfail.py::test_xfail_mypy PASSED
 tests/test_xfail.py::test_xfail_raises_uses_exception_types PASSED
 tests/test_xfail.py::test_check_raises_preserves_falsey_exception_type PASSED
+tests/test_xfail.py::test_xfail_raises_ignores_statically_inactive_marks PASSED
 
 =========================== short test summary info ============================
-======== 206 passed, 3 skipped ========
+======== 216 passed, 3 skipped ========
   py$(PYV): OK
   congratulations :)
