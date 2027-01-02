@@ -15,34 +15,35 @@
 #
 # Rules to install a common lisp library package.
 #
-# To use these rules, just include ../make-rules/common-lisp.mk in your
-# Makefile and define "build" and "install" targets.  E.g.,
+# To use these rules, set BUILD_STYLE to common-lisp and include
+# $(WS_MAKE_RULES)/common.mk in your Makefile.
 #
-#	build: $(BUILD_32)
+# Common lisp libraries are all source code.
 #
-# 	install: $(INSTALL_32)
-#
-# Since common lisp libraries are all source code, there is no need for
-# BUILD_64 and INSTALL_64.
-
-.NOTPARALLEL:
 
 INSTALL_DIR =	$(PROTOCLDIR)/source/$(COMPONENT_NAME)
 
-$(BUILD_DIR)/%/.built:	$(SOURCE_DIR)/.prep
-	$(MKDIR) $(@D)
-	$(TOUCH) $@
+# Configure
+CLONEY_MODE = none
+COMPONENT_CONFIGURE_ACTION = true
 
-$(BUILD_DIR)/%/.installed:	$(BUILD_DIR)/%/.built
-	$(MKDIR) $(PROTOCLDIR)
-	$(MKDIR) $(PROTOCLDIR)/source
-	$(MKDIR) $(PROTOCLDIR)/systems
-	$(MKDIR) $(INSTALL_DIR)
-	$(CP) -a $(SOURCE_DIR)/* $(INSTALL_DIR)
-	(cd $(PROTOCLDIR)/systems; \
-		$(RM) $(COMPONENT_NAME).asd; \
-		$(LN) -s ../source/$(COMPONENT_NAME)/$(COMPONENT_NAME).asd)
-	$(TOUCH) $@
+# Build
+COMPONENT_BUILD_ACTION = true
 
+# Install
+COMPONENT_INSTALL_ACTION = \
+	$(MKDIR) $(INSTALL_DIR) \
+	&& $(CP) -a $(SOURCE_DIR)/* $(INSTALL_DIR) \
+	&& $(MKDIR) $(PROTOCLDIR)/systems \
+	&& $(RM) $(PROTOCLDIR)/systems/$(COMPONENT_NAME).asd \
+	&& $(SYMLINK) ../source/$(COMPONENT_NAME)/$(COMPONENT_NAME).asd $(PROTOCLDIR)/systems/
+
+# Test
+COMPONENT_TEST_CMD = true
+
+# Cleanup
 clean::
 	$(RM) -r $(BUILD_DIR) $(PROTO_DIR)
+
+# Use common rules
+USE_COMMON_RULES = yes
