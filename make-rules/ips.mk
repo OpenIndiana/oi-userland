@@ -363,11 +363,16 @@ $(GENERATED).p5m:	install $(GENERATE_EXTRA_DEPS)
 #	All %demux% directives are executed, and the last matching one applies.
 #	If no REGEXP matches, the action is targeted to $(COMPONENT_NAME).p5m.
 #
-# %demux-header% MANIFEST
+# %demux-header% [MANIFEST]
 #
 #	This adds verbatim text, placed between %demux-header% and the next
 #	tag (a line starting with %), to the beginning of the MANIFEST.p5m
 #	file.
+#
+#	If MANIFEST is not specified, this generic %demux-header% directive
+#	applies to all generated manifests (p5m files).  If both a
+#	MANIFEST-specific and a generic %demux-header% directive are supplied,
+#	the generic directive is applied first.
 #
 #	This can be used to add transforms, additional dependencies, etc. to
 #	the manifest that are otherwise difficult or impossible to generate
@@ -427,6 +432,7 @@ demux: $(DEMUX_OUT) $(DEMUX) $(wildcard $(DEMUX_CONFIG))
 		    | ( \
 			$(CAT) $(METADATA_TEMPLATE) ; \
 			for f in $(wildcard $(DEMUX_CONFIG)) ; do \
+				$(GSED) -e "0,/^%demux-header%\s*$$/d" -e '/^%/,$$d' < $$f ; \
 				$(GSED) -e "0,/^%demux-header%\s*$$p$$/d" -e '/^%/,$$d' < $$f ; \
 			done | $(GSED) -e '$$a'$$'\n\n' ; \
 			$(CAT) \
