@@ -1,0 +1,9 @@
+packages: .
+
+-- Without this the solver disables some features
+package pandoc-cli
+  flags: +lua +repl +server
+
+-- isocline needs struct winsize and TIOCGWINSZ
+package isocline
+  ghc-options: -optc-D__EXTENSIONS__ -optc-include -optcsys/termios.h
