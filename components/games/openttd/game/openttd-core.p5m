@@ -13,9 +13,11 @@
 # Copyright 2014 Josef 'Jeff' Sipek <jeffpc@josefsipek.net>
 # Copyright 2018 Harry Liebel <hliebel@gmail.com>
 # Copyright 2019 Solene Rapenne <solene@perso.pw>
+# Copyright 2026 isoriano1968
 #
 
 set name=pkg.fmri value=pkg:/$(COMPONENT_FMRI)@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.human-version value=$(HUMAN_VERSION)
 set name=pkg.summary value="$(COMPONENT_SUMMARY): core game"
 set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
 set name=info.upstream-url value=$(COMPONENT_PROJECT_URL)
@@ -24,12 +26,32 @@ set name=org.opensolaris.consolidation value=$(CONSOLIDATION)
 
 license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
 
+# The extmidi music driver runs timidity.
+depend type=require fmri=__TBD pkg.debug.depend.file=usr/bin/timidity
+
 file path=usr/bin/openttd
-file path=usr/share/doc/openttd/COPYING
+file path=usr/share/applications/openttd.desktop
+file path=usr/share/doc/openttd/CONTRIBUTING.md
+file path=usr/share/doc/openttd/COPYING.md
+file path=usr/share/doc/openttd/CREDITS.md
 file path=usr/share/doc/openttd/README.md
-file path=usr/share/doc/openttd/changelog.txt
-file path=usr/share/doc/openttd/known-bugs.txt
-file path=usr/share/doc/openttd/multiplayer.txt
+file path=usr/share/doc/openttd/changelog.md
+file path=usr/share/doc/openttd/docs/admin_network.md
+file path=usr/share/doc/openttd/docs/debugging_desyncs.md
+file path=usr/share/doc/openttd/docs/desync.md
+file path=usr/share/doc/openttd/docs/directory_structure.md
+file path=usr/share/doc/openttd/docs/eints.md
+file path=usr/share/doc/openttd/docs/fonts.md
+file path=usr/share/doc/openttd/docs/game_coordinator.md
+file path=usr/share/doc/openttd/docs/linkgraph.md
+file path=usr/share/doc/openttd/docs/logging_and_performance_metrics.md
+file path=usr/share/doc/openttd/docs/multiplayer.md
+file path=usr/share/doc/openttd/docs/obg_format.txt
+file path=usr/share/doc/openttd/docs/obm_format.txt
+file path=usr/share/doc/openttd/docs/obs_format.txt
+file path=usr/share/doc/openttd/docs/savegame_format.md
+file path=usr/share/doc/openttd/docs/symbol_server.md
+file path=usr/share/doc/openttd/known-bugs.md
 file path=usr/share/icons/hicolor/128x128/apps/openttd.png
 file path=usr/share/icons/hicolor/16x16/apps/openttd.png
 file path=usr/share/icons/hicolor/256x256/apps/openttd.png
@@ -40,6 +62,8 @@ file path=usr/share/man/man6/openttd.6
 file path=usr/share/openttd/ai/compat_0.7.nut
 file path=usr/share/openttd/ai/compat_1.0.nut
 file path=usr/share/openttd/ai/compat_1.1.nut
+file path=usr/share/openttd/ai/compat_1.10.nut
+file path=usr/share/openttd/ai/compat_1.11.nut
 file path=usr/share/openttd/ai/compat_1.2.nut
 file path=usr/share/openttd/ai/compat_1.3.nut
 file path=usr/share/openttd/ai/compat_1.4.nut
@@ -48,8 +72,16 @@ file path=usr/share/openttd/ai/compat_1.6.nut
 file path=usr/share/openttd/ai/compat_1.7.nut
 file path=usr/share/openttd/ai/compat_1.8.nut
 file path=usr/share/openttd/ai/compat_1.9.nut
+file path=usr/share/openttd/ai/compat_12.nut
+file path=usr/share/openttd/ai/compat_13.nut
+file path=usr/share/openttd/ai/compat_14.nut
+file path=usr/share/openttd/baseset/OpenTTD-Mono.ttf
+file path=usr/share/openttd/baseset/OpenTTD-Sans.ttf
+file path=usr/share/openttd/baseset/OpenTTD-Serif.ttf
+file path=usr/share/openttd/baseset/OpenTTD-Small.ttf
 file path=usr/share/openttd/baseset/no_music.obm
 file path=usr/share/openttd/baseset/no_sound.obs
+file path=usr/share/openttd/baseset/openttd.32.bmp
 file path=usr/share/openttd/baseset/openttd.grf
 file path=usr/share/openttd/baseset/opntitle.dat
 file path=usr/share/openttd/baseset/orig_dos.obg
@@ -61,6 +93,8 @@ file path=usr/share/openttd/baseset/orig_tto.obm
 file path=usr/share/openttd/baseset/orig_win.obg
 file path=usr/share/openttd/baseset/orig_win.obm
 file path=usr/share/openttd/baseset/orig_win.obs
+file path=usr/share/openttd/game/compat_1.10.nut
+file path=usr/share/openttd/game/compat_1.11.nut
 file path=usr/share/openttd/game/compat_1.2.nut
 file path=usr/share/openttd/game/compat_1.3.nut
 file path=usr/share/openttd/game/compat_1.4.nut
@@ -69,6 +103,9 @@ file path=usr/share/openttd/game/compat_1.6.nut
 file path=usr/share/openttd/game/compat_1.7.nut
 file path=usr/share/openttd/game/compat_1.8.nut
 file path=usr/share/openttd/game/compat_1.9.nut
+file path=usr/share/openttd/game/compat_12.nut
+file path=usr/share/openttd/game/compat_13.nut
+file path=usr/share/openttd/game/compat_14.nut
 file path=usr/share/openttd/lang/afrikaans.lng
 file path=usr/share/openttd/lang/arabic_egypt.lng
 file path=usr/share/openttd/lang/basque.lng
@@ -76,6 +113,7 @@ file path=usr/share/openttd/lang/belarusian.lng
 file path=usr/share/openttd/lang/brazilian_portuguese.lng
 file path=usr/share/openttd/lang/bulgarian.lng
 file path=usr/share/openttd/lang/catalan.lng
+file path=usr/share/openttd/lang/chuvash.lng
 file path=usr/share/openttd/lang/croatian.lng
 file path=usr/share/openttd/lang/czech.lng
 file path=usr/share/openttd/lang/danish.lng
@@ -88,13 +126,16 @@ file path=usr/share/openttd/lang/estonian.lng
 file path=usr/share/openttd/lang/faroese.lng
 file path=usr/share/openttd/lang/finnish.lng
 file path=usr/share/openttd/lang/french.lng
+file path=usr/share/openttd/lang/frisian.lng
 file path=usr/share/openttd/lang/gaelic.lng
 file path=usr/share/openttd/lang/galician.lng
 file path=usr/share/openttd/lang/german.lng
 file path=usr/share/openttd/lang/greek.lng
 file path=usr/share/openttd/lang/hebrew.lng
+file path=usr/share/openttd/lang/hindi.lng
 file path=usr/share/openttd/lang/hungarian.lng
 file path=usr/share/openttd/lang/icelandic.lng
+file path=usr/share/openttd/lang/ido.lng
 file path=usr/share/openttd/lang/indonesian.lng
 file path=usr/share/openttd/lang/irish.lng
 file path=usr/share/openttd/lang/italian.lng
@@ -104,9 +145,14 @@ file path=usr/share/openttd/lang/latin.lng
 file path=usr/share/openttd/lang/latvian.lng
 file path=usr/share/openttd/lang/lithuanian.lng
 file path=usr/share/openttd/lang/luxembourgish.lng
+file path=usr/share/openttd/lang/macedonian.lng
 file path=usr/share/openttd/lang/malay.lng
+file path=usr/share/openttd/lang/maltese.lng
+file path=usr/share/openttd/lang/maori.lng
+file path=usr/share/openttd/lang/marathi.lng
 file path=usr/share/openttd/lang/norwegian_bokmal.lng
 file path=usr/share/openttd/lang/norwegian_nynorsk.lng
+file path=usr/share/openttd/lang/persian.lng
 file path=usr/share/openttd/lang/polish.lng
 file path=usr/share/openttd/lang/portuguese.lng
 file path=usr/share/openttd/lang/romanian.lng
@@ -123,6 +169,7 @@ file path=usr/share/openttd/lang/thai.lng
 file path=usr/share/openttd/lang/traditional_chinese.lng
 file path=usr/share/openttd/lang/turkish.lng
 file path=usr/share/openttd/lang/ukrainian.lng
+file path=usr/share/openttd/lang/urdu.lng
 file path=usr/share/openttd/lang/vietnamese.lng
 file path=usr/share/openttd/lang/welsh.lng
 file path=usr/share/openttd/scripts/autoexec.scr.example
@@ -135,3 +182,4 @@ file path=usr/share/openttd/scripts/pre_dedicated.scr.example
 file path=usr/share/openttd/scripts/pre_server.scr.example
 file path=usr/share/openttd/scripts/readme.txt
 file path=usr/share/pixmaps/openttd.32.xpm
+file path=usr/share/pixmaps/openttd.64.xpm

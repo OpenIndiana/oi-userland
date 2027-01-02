@@ -12,70 +12,82 @@
 # Copyright 2016 Josef 'Jeff' Sipek <jeffpc@josefsipek.net>
 # Copyright 2016 Jim Klimov <jimklimov@gmail.com>
 # Copyright 2018 Harry Liebel <hliebel@gmail.com>
+# Copyright 2026 isoriano1968
 #
 
-PREFERRED_BITS=		64
-
+BUILD_STYLE=		cmake
+USE_DEFAULT_TEST_TRANSFORMS=	yes
+USE_PARALLEL_BUILD=	yes
 include ../../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME=		openttd
-COMPONENT_VERSION=	1.9.3
-COMPONENT_PROJECT_URL=	http://www.openttd.org/en/
+COMPONENT_VERSION=	15.3
+COMPONENT_PROJECT_URL=	https://www.openttd.org/
 COMPONENT_FMRI=		games/openttd/openttd-core
 COMPONENT_SRC=		$(COMPONENT_NAME)-$(COMPONENT_VERSION)
 COMPONENT_ARCHIVE=	$(COMPONENT_SRC)-source.tar.xz
 COMPONENT_ARCHIVE_HASH=	\
-	sha256:1988e17f5b6f4b8f423c849ef1c579c21f678722ae4440f87b27a5fea6385846
-COMPONENT_ARCHIVE_URL=	https://proxy.binaries.openttd.org/openttd-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
-COMPONENT_LICENSE=	GPLv2
-COMPONENT_LICENSE_FILE=	$(COMPONENT_NAME).license
+	sha256:5ea21eea7d59c78a42071924ac18c6bc0116088f2e96b14cfee9369175973be7
+COMPONENT_ARCHIVE_URL=	https://cdn.openttd.org/openttd-releases/$(COMPONENT_VERSION)/$(COMPONENT_ARCHIVE)
+COMPONENT_LICENSE=	GPL-2.0-only AND Zlib AND MIT AND Unicode-DFS-2016 AND (BSD-2-Clause OR CC0-1.0)
 COMPONENT_SUMMARY=	OpenTTD is an open source simulation game based upon Transport Tycoon Deluxe
-COMPONENT_CLASSIFICATION="Applications/Games"
+COMPONENT_CLASSIFICATION=	Applications/Games
 
-CONFIGURE_DEFAULT_DIRS=no
+include $(WS_MAKE_RULES)/common.mk
 
-include $(WS_MAKE_RULES)/prep.mk
-include $(WS_MAKE_RULES)/configure.mk
-include $(WS_MAKE_RULES)/ips.mk
+# Without a build type OpenTTD builds a Debug binary.
+CMAKE_OPTIONS += -DCMAKE_BUILD_TYPE=Release
 
-CONFIGURE_OPTIONS += --prefix-dir=$(CONFIGURE_PREFIX)
-CONFIGURE_OPTIONS += --binary-dir=bin
-CONFIGURE_OPTIONS += --data-dir=share/openttd
-CONFIGURE_OPTIONS += --install-dir=$(PROTO_DIR)
-CONFIGURE_OPTIONS += --disable-strip
-CONFIGURE_OPTIONS += --without-allegro
-CONFIGURE_OPTIONS += --with-sdl
-CONFIGURE_OPTIONS += --with-zlib
-CONFIGURE_OPTIONS += --with-liblzma
-CONFIGURE_OPTIONS += --with-liblzo2
-CONFIGURE_OPTIONS += --with-png
-CONFIGURE_OPTIONS += --with-freetype
-CONFIGURE_OPTIONS += --with-fontconfig
-CONFIGURE_OPTIONS += --without-icu
-CONFIGURE_OPTIONS += --without-iconv
-CONFIGURE_OPTIONS += --without-menu-entry
+# std::source_location puts the full path of each source file into the
+# binary (assertion and window messages); map it so no build path is
+# delivered.
+CXXFLAGS += -ffile-prefix-map=$(COMPONENT_DIR)/=
 
-COMPONENT_BUILD_ARGS += DO_NOT_INSTALL_CHANGE_LOG=1
-COMPONENT_BUILD_ARGS += DO_NOT_INSTALL_LICENSE=1
+# The socket functions are in libsocket on illumos.
+LDFLAGS += -lsocket
 
-COMPONENT_PRE_CONFIGURE_ACTION=$(CLONEY) $(SOURCE_DIR) $(@D)
+# Upstream installs the man page gzipped; ship it uncompressed.
+COMPONENT_POST_INSTALL_ACTION += \
+	$(GUNZIP) $(PROTOUSRSHAREMANDIR)/man6/openttd.6.gz ;
 
-build:		$(BUILD_64)
+# The binary links in third-party code under other licenses; collect them
+# from the source archive.
+update-license-file: patch
+	( \
+		$(CAT) $(SOURCE_DIR)/COPYING.md ; \
+		printf -- '\n\n--- src/3rdparty/squirrel/COPYRIGHT ---------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/squirrel/COPYRIGHT ; \
+		printf -- '\n\n--- src/3rdparty/md5/md5.h ------------------------------------------------\n\n' ; \
+		$(GSED) -n '3,25p' $(SOURCE_DIR)/src/3rdparty/md5/md5.h ; \
+		printf -- '\n\n--- src/3rdparty/fmt/LICENSE.rst ------------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/fmt/LICENSE.rst ; \
+		printf -- '\n\n--- src/3rdparty/nlohmann/LICENSE.MIT -------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/nlohmann/LICENSE.MIT ; \
+		printf -- '\n\n--- src/3rdparty/icu/LICENSE ----------------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/icu/LICENSE ; \
+		printf -- '\n\n--- src/3rdparty/monocypher/LICENCE.md ------------------------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/monocypher/LICENCE.md ; \
+		printf -- '\n\n--- src/3rdparty/openttd_social_integration_api/LICENSE -------------------\n\n' ; \
+		$(CAT) $(SOURCE_DIR)/src/3rdparty/openttd_social_integration_api/LICENSE \
+	) > $(COMPONENT_DIR)/$(COMPONENT_LICENSE_FILE)
 
-install:	$(INSTALL_64)
-
-test:		$(NO_TESTS)
+# The regression tests play a game and need a graphics base set.
+TEST_REQUIRED_PACKAGES += games/openttd/opengfx
 
 # Auto-generated dependencies
+REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
+REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
+REQUIRED_PACKAGES += $(ICU_LIBRARY_PKG)
 REQUIRED_PACKAGES += compress/xz
+REQUIRED_PACKAGES += developer/icu
 REQUIRED_PACKAGES += image/library/libpng16
+REQUIRED_PACKAGES += library/c++/harfbuzz
 REQUIRED_PACKAGES += library/lzo
-REQUIRED_PACKAGES += library/sdl
-REQUIRED_PACKAGES += library/xdg/libxdg-basedir
+REQUIRED_PACKAGES += library/sdl2
 REQUIRED_PACKAGES += library/zlib
+REQUIRED_PACKAGES += multimedia/timidity++
 REQUIRED_PACKAGES += system/library
 REQUIRED_PACKAGES += system/library/fontconfig
 REQUIRED_PACKAGES += system/library/freetype-2
-REQUIRED_PACKAGES += $(GXX_RUNTIME_PKG)
-REQUIRED_PACKAGES += $(GCC_RUNTIME_PKG)
 REQUIRED_PACKAGES += system/library/math
+REQUIRED_PACKAGES += web/curl

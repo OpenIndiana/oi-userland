@@ -1,0 +1,57 @@
+Backport of upstream 8d0a0b5e16 (https://github.com/OpenTTD/OpenTTD/pull/15686):
+the title bar buttons took their aspect ratio from the still unset scaled size
+(0/0 = NaN), which SPARC converts to UINT_MAX, so the company news window got
+1 pixel wide and the regression tests crashed.
+
+--- openttd-15.3/src/widget.cpp.orig
++++ openttd-15.3/src/widget.cpp
+@@ -1021,6 +1021,7 @@
+  */
+ void NWidgetResizeBase::SetAspect(int x_ratio, int y_ratio, AspectFlags flags)
+ {
++	assert(x_ratio > 0 && y_ratio > 0);
+ 	this->SetAspect(static_cast<float>(x_ratio) / static_cast<float>(y_ratio), flags);
+ }
+ 
+@@ -2754,28 +2755,28 @@
+ 			this->SetFill(0, 0);
+ 			this->SetMinimalSize(WidgetDimensions::WD_STICKYBOX_WIDTH, WidgetDimensions::WD_CAPTION_HEIGHT);
+ 			this->SetToolTip(STR_TOOLTIP_STICKY);
+-			this->SetAspect(this->min_x, this->min_y);
++			this->SetAspect(this->uz_min_x, this->uz_min_y);
+ 			break;
+ 
+ 		case WWT_SHADEBOX:
+ 			this->SetFill(0, 0);
+ 			this->SetMinimalSize(WidgetDimensions::WD_SHADEBOX_WIDTH, WidgetDimensions::WD_CAPTION_HEIGHT);
+ 			this->SetToolTip(STR_TOOLTIP_SHADE);
+-			this->SetAspect(this->min_x, this->min_y);
++			this->SetAspect(this->uz_min_x, this->uz_min_y);
+ 			break;
+ 
+ 		case WWT_DEBUGBOX:
+ 			this->SetFill(0, 0);
+ 			this->SetMinimalSize(WidgetDimensions::WD_DEBUGBOX_WIDTH, WidgetDimensions::WD_CAPTION_HEIGHT);
+ 			this->SetToolTip(STR_TOOLTIP_DEBUG);
+-			this->SetAspect(this->min_x, this->min_y);
++			this->SetAspect(this->uz_min_x, this->uz_min_y);
+ 			break;
+ 
+ 		case WWT_DEFSIZEBOX:
+ 			this->SetFill(0, 0);
+ 			this->SetMinimalSize(WidgetDimensions::WD_DEFSIZEBOX_WIDTH, WidgetDimensions::WD_CAPTION_HEIGHT);
+ 			this->SetToolTip(STR_TOOLTIP_DEFSIZE);
+-			this->SetAspect(this->min_x, this->min_y);
++			this->SetAspect(this->uz_min_x, this->uz_min_y);
+ 			break;
+ 
+ 		case WWT_RESIZEBOX:
+@@ -2789,7 +2790,7 @@
+ 			this->SetFill(0, 0);
+ 			this->SetMinimalSize(WidgetDimensions::WD_CLOSEBOX_WIDTH, WidgetDimensions::WD_CAPTION_HEIGHT);
+ 			this->SetToolTip(STR_TOOLTIP_CLOSE_WINDOW);
+-			this->SetAspect(this->min_x, this->min_y);
++			this->SetAspect(this->uz_min_x, this->uz_min_y);
+ 			break;
+ 
+ 		case WWT_DROPDOWN:

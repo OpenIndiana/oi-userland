@@ -13,10 +13,12 @@
 # Copyright 2014 Josef 'Jeff' Sipek <jeffpc@josefsipek.net>
 # Copyright 2016 Jim Klimov
 # Copyright 2018 Harry Liebel <hliebel@gmail.com>
+# Copyright 2026 isoriano1968
 #
 
 # Set version of the grouper same as core game
 set name=pkg.fmri value=pkg:/games/openttd@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION)
+set name=pkg.human-version value=$(HUMAN_VERSION)
 set name=pkg.summary value="$(COMPONENT_SUMMARY)"
 set name=info.classification value="$(COMPONENT_CLASSIFICATION)"
 set name=info.upstream-url value="$(COMPONENT_PROJECT_URL)"
@@ -28,11 +30,6 @@ license $(COMPONENT_LICENSE_FILE) license='$(COMPONENT_LICENSE)'
 depend fmri=games/openttd/openttd-core@$(IPS_COMPONENT_VERSION),$(BUILD_VERSION) type=require
 
 # Preinstall the opensource media files so the game is instantly usable ;)
-# NOTE: These media components are built separately, and sources last changed
-# a few years ago, so we impose no hard revision (none known in this Makefile)
 depend fmri=games/openttd/openmsx type=require
 depend fmri=games/openttd/opensfx type=require
 depend fmri=games/openttd/opengfx type=require
-
-# Without a MIDI player the music does not work.
-depend fmri=multimedia/timidity++ type=require
