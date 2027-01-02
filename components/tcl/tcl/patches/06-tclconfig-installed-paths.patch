@@ -1,0 +1,47 @@
+# Derive the build-directory settings in the installed tclConfig.sh from the
+# corresponding installed settings, so that no paths of the build machine are
+# recorded in the delivered file.
+--- tcl8.6.17/unix/tclConfig.sh.in.orig
++++ tcl8.6.17/unix/tclConfig.sh.in
+@@ -99,12 +99,12 @@
+ TCL_LIB_FLAG='@TCL_LIB_FLAG@'
+ 
+ # String to pass to linker to pick up the Tcl library from its
+-# build directory.
+-TCL_BUILD_LIB_SPEC='@TCL_BUILD_LIB_SPEC@'
++# installed directory.
++TCL_LIB_SPEC='@TCL_LIB_SPEC@'
+ 
+ # String to pass to linker to pick up the Tcl library from its
+-# installed directory.
+-TCL_LIB_SPEC='@TCL_LIB_SPEC@'
++# build directory.
++TCL_BUILD_LIB_SPEC="$TCL_LIB_SPEC"
+ 
+ # String to pass to the compiler so that an extension can
+ # find installed Tcl headers.
+@@ -152,18 +152,18 @@
+ TCL_STUB_LIB_FLAG='@TCL_STUB_LIB_FLAG@'
+ 
+ # String to pass to linker to pick up the Tcl stub library from its
+-# build directory.
+-TCL_BUILD_STUB_LIB_SPEC='@TCL_BUILD_STUB_LIB_SPEC@'
+-
+-# String to pass to linker to pick up the Tcl stub library from its
+ # installed directory.
+ TCL_STUB_LIB_SPEC='@TCL_STUB_LIB_SPEC@'
+ 
+-# Path to the Tcl stub library in the build directory.
+-TCL_BUILD_STUB_LIB_PATH='@TCL_BUILD_STUB_LIB_PATH@'
++# String to pass to linker to pick up the Tcl stub library from its
++# build directory.
++TCL_BUILD_STUB_LIB_SPEC="$TCL_STUB_LIB_SPEC"
+ 
+ # Path to the Tcl stub library in the install directory.
+ TCL_STUB_LIB_PATH='@TCL_STUB_LIB_PATH@'
+ 
++# Path to the Tcl stub library in the build directory.
++TCL_BUILD_STUB_LIB_PATH="$TCL_STUB_LIB_PATH"
++
+ # Flag, 1: we built Tcl with threads enabled, 0 we didn't
+ TCL_THREADS=@TCL_THREADS@
