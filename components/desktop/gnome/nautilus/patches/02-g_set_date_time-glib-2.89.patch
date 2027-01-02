@@ -1,0 +1,30 @@
+glib 2.89.3 has its own g_set_date_time(), so the copy in this header
+clashes with it. Backport of the upstream fix, in 50.0 and later:
+https://gitlab.gnome.org/GNOME/nautilus/-/commit/b0ce3692801ab940755449b20ec60a6821ca4793
+
+diff --git a/src/nautilus-date-utilities.h b/src/nautilus-date-utilities.h
+index c056d877a2..60a2fbecda 100644
+--- a/src/nautilus-date-utilities.h
++++ b/src/nautilus-date-utilities.h
+@@ -24,8 +24,9 @@ char *
+ nautilus_date_preview_detailed_format (GDateTime *timestamp,
+                                        gboolean   use_detailed);
+ 
+-/* These are meant to be upstreamed to GLib, but live in-tree for now */
+-
++/* TODO Upstreamed to GLib in 2.89.3. Remove once the minimum required glib
++   version is higher. */
++#if !GLIB_CHECK_VERSION (2, 89, 3)
+ /**
+  * g_set_date_time: (skip)
+  * @date_time_pointer: (inout) (not optional) (nullable): a pointer to either
+@@ -74,6 +75,9 @@ g_set_date_time (GDateTime **date_time_pointer,
+ 
+     return TRUE;
+ }
++#endif
++
++/* This is meant to be upstreamed to GLib, but live in-tree for now */
+ 
+ /**
+  * g_set_ptr_array: (skip)
