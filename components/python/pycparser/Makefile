@@ -19,11 +19,11 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		pycparser
-HUMAN_VERSION =			3.12
+HUMAN_VERSION =			3.13
 COMPONENT_SUMMARY =		C parser in Python
 COMPONENT_PROJECT_URL =		https://github.com/eliben/pycparser
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6
+	sha256:6a1b2214c736bc4a3b63775f12e9294dff7ce84665c25aa1110841aeba0515c3
 COMPONENT_LICENSE =		BSD-3-Clause
 COMPONENT_LICENSE_FILE =	LICENSE
 
