@@ -1,0 +1,27 @@
+Do not terminate a missing context when the session manager connection
+fails.
+
+The ICE I/O error handler calls meta_context_terminate () with the
+context of the ICE connection, which can be NULL there; mutter then
+crashes when the session ends:
+https://gitlab.gnome.org/GNOME/mutter/-/issues/2267
+https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/5078
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/mutter/patches/09-33967942.patch
+
+Upstream status: not reported; mutter 50 removed the X11 backend
+(https://gitlab.gnome.org/GNOME/mutter/-/commit/871ded20fce663380c67bea9d6e23e8c96dcf435).
+
+--- mutter-45.7/src/x11/session.c.orig
++++ mutter-45.7/src/x11/session.c
+@@ -150,7 +150,8 @@
+        * being cleaned up, since it is owned by libSM.
+        */
+       disconnect ();
+-      meta_context_terminate (ice_connection->context);
++      if (ice_connection->context != NULL)
++      	meta_context_terminate (ice_connection->context);
+ 
+       return FALSE;
+     }
