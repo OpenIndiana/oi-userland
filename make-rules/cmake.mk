@@ -100,12 +100,7 @@ CMAKE_ENV += PATH="$(PATH)"
 # Rewrite absolute source-code paths into relative for ccache, so that any
 # workspace with a shared CCACHE_DIR can benefit when compiling a component
 ifneq ($(strip $(CCACHE)),)
-CMAKE_ENV += CCACHE="$(CCACHE)"
-CMAKE_ENV += CC_gcc_32="$(CC_gcc_32)"
-CMAKE_ENV += CC_gcc_64="$(CC_gcc_32)"
-CMAKE_ENV += CXX_gcc_32="$(CXX_gcc_64)"
-CMAKE_ENV += CXX_gcc_64="$(CXX_gcc_64)"
-CMAKE_ENV.$(BITS) += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
+CMAKE_ENV += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
 
 ifneq ($(strip $(CCACHE_DIR)),)
 CMAKE_ENV += CCACHE_DIR="$(CCACHE_DIR)"
