@@ -1,6 +1,6 @@
-OI (and Solaris) iconv doesn't support WCHAR_T <-> UTF-8 conversions 
-( https://www.illumos.org/issues/5089 ). But internal encoding used 
-in WCHAR_T is UCS-4LE, so we use it.
+OI (and Solaris) iconv does not support WCHAR_T <-> UTF-8 conversions
+(https://www.illumos.org/issues/5089). wchar_t holds UCS-4 in the
+machine byte order, so use UCS-4BE on SPARC and UCS-4LE on x86.
 
 --- glibmm-2.82.0/glib/glibmm/ustring.cc.orig
 +++ glibmm-2.82.0/glib/glibmm/ustring.cc
@@ -9,7 +9,7 @@ in WCHAR_T is UCS-4LE, so we use it.
    gsize n_bytes = 0;
    const auto buf = make_unique_ptr_gfree(g_convert(reinterpret_cast<const char*>(str.data()),
 -    str.size() * sizeof(std::wstring::value_type), "UTF-8", "WCHAR_T", nullptr, &n_bytes, &error));
-+    str.size() * sizeof(std::wstring::value_type), "UTF-8", "UCS-4LE", nullptr, &n_bytes, &error));
++    str.size() * sizeof(std::wstring::value_type), "UTF-8", G_BYTE_ORDER == G_BIG_ENDIAN ? "UCS-4BE" : "UCS-4LE", nullptr, &n_bytes, &error));
  #endif /* !(__STDC_ISO_10646__ || G_OS_WIN32) */
  
  #else /* !GLIBMM_HAVE_WIDE_STREAM */
@@ -18,7 +18,7 @@ in WCHAR_T is UCS-4LE, so we use it.
    gsize n_bytes = 0;
    const auto buf = make_unique_ptr_gfree(g_convert(reinterpret_cast<const char*>(wstr.data()),
 -    wstr.size() * sizeof(std::wstring::value_type), "UTF-8", "WCHAR_T", nullptr, &n_bytes, &error));
-+    wstr.size() * sizeof(std::wstring::value_type), "UTF-8", "UCS-4LE", nullptr, &n_bytes, &error));
++    wstr.size() * sizeof(std::wstring::value_type), "UTF-8", G_BYTE_ORDER == G_BIG_ENDIAN ? "UCS-4BE" : "UCS-4LE", nullptr, &n_bytes, &error));
  #endif // !(__STDC_ISO_10646__ || G_OS_WIN32)
  
    if (error)
@@ -27,7 +27,7 @@ in WCHAR_T is UCS-4LE, so we use it.
  #else
    const auto buf = make_unique_ptr_gfree(g_convert(utf8_string.raw().data(),
 -    utf8_string.raw().size(), "WCHAR_T", "UTF-8", nullptr, nullptr, &error));
-+    utf8_string.raw().size(), "UCS-4LE", "UTF-8", nullptr, nullptr, &error));
++    utf8_string.raw().size(), G_BYTE_ORDER == G_BIG_ENDIAN ? "UCS-4BE" : "UCS-4LE", "UTF-8", nullptr, nullptr, &error));
  #endif // !(__STDC_ISO_10646__ || G_OS_WIN32)
  
    if (error)
@@ -38,7 +38,7 @@ in WCHAR_T is UCS-4LE, so we use it.
    gsize bytes_written = 0;
    const auto buf = make_unique_ptr_gfree(g_convert(utf8_string.c_str(),
 -    utf8_string.bytes(), "WCHAR_T", "UTF-8", nullptr, &bytes_written, &error));
-+    utf8_string.bytes(), "UCS-4LE", "UTF-8", nullptr, &bytes_written, &error));
++    utf8_string.bytes(), G_BYTE_ORDER == G_BIG_ENDIAN ? "UCS-4BE" : "UCS-4LE", "UTF-8", nullptr, &bytes_written, &error));
      items_written = bytes_written / GLIBMM_SIZEOF_WCHAR_T;
  #endif // !(__STDC_ISO_10646__ || G_OS_WIN32)
  
@@ -47,7 +47,7 @@ in WCHAR_T is UCS-4LE, so we use it.
    const auto buf = make_unique_ptr_gfree(g_convert(
      reinterpret_cast<const char*>(wide_string.c_str()),
 -    wide_string.size() * GLIBMM_SIZEOF_WCHAR_T, "UTF-8", "WCHAR_T",
-+    wide_string.size() * GLIBMM_SIZEOF_WCHAR_T, "UTF-8", "UCS-4LE",
++    wide_string.size() * GLIBMM_SIZEOF_WCHAR_T, "UTF-8", G_BYTE_ORDER == G_BIG_ENDIAN ? "UCS-4BE" : "UCS-4LE",
      nullptr, &n_bytes, &error));
    bytes_written = n_bytes;
  #endif // !(__STDC_ISO_10646__ || G_OS_WIN32)
