@@ -1,0 +1,20 @@
+https://github.com/okken/pytest-check/issues/259
+
+--- pytest_check-3.3.0/tests/test_subtests.py.orig
++++ pytest_check-3.3.0/tests/test_subtests.py
+@@ -6,6 +6,7 @@
+ )
+ def test_checks_are_isolated_from_parent_and_nested_subtests(pytester, monkeypatch):
+     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
++    monkeypatch.setenv("PYTEST_PLUGINS", "")
+     pytester.makepyfile(
+         """
+         import pytest
+@@ -57,6 +58,7 @@
+ 
+ def test_custom_subtests_fixture_without_a_subtests_plugin(pytester, monkeypatch):
+     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
++    monkeypatch.setenv("PYTEST_PLUGINS", "")
+     pytester.makepyfile(
+         """
+         import pytest
