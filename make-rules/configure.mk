@@ -111,18 +111,8 @@ CONFIGURE_ENV += PKG_CONFIG_PATH="$(PKG_CONFIG_PATH)"
 # Rewrite absolute source-code paths into relative for ccache, so that any
 # workspace with a shared CCACHE_DIR can benefit when compiling a component
 ifneq ($(strip $(CCACHE)),)
-CONFIGURE_ENV += CCACHE="$(CCACHE)"
-CONFIGURE_OPTIONS += CCACHE="$(CCACHE)"
-CONFIGURE_ENV += CC_gcc_32="$(CC_gcc_32)"
-CONFIGURE_ENV += CC_gcc_64="$(CC_gcc_32)"
-CONFIGURE_ENV += CXX_gcc_32="$(CXX_gcc_64)"
-CONFIGURE_ENV += CXX_gcc_64="$(CXX_gcc_64)"
-CONFIGURE_OPTIONS += CC_gcc_32="$(CC_gcc_32)"
-CONFIGURE_OPTIONS += CC_gcc_64="$(CC_gcc_32)"
-CONFIGURE_OPTIONS += CXX_gcc_32="$(CXX_gcc_64)"
-CONFIGURE_OPTIONS += CXX_gcc_64="$(CXX_gcc_64)"
-CONFIGURE_ENV.$(BITS) += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
-CONFIGURE_OPTIONS.$(BITS) += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
+CONFIGURE_ENV += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
+CONFIGURE_OPTIONS += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
 
 ifneq ($(strip $(CCACHE_DIR)),)
 CONFIGURE_ENV += CCACHE_DIR="$(CCACHE_DIR)"

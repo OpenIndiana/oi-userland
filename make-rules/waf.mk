@@ -92,19 +92,9 @@ CONFIGURE_ENV += PYTHON="$(PYTHON)"
 CONFIGURE_ENV += PYTHONDIR="$(PYTHON_LIB)"
 CONFIGURE_ENV += PYTHONARCHDIR="$(PYTHON_VENDOR_PACKAGES)"
 
-# ccache support: waf is always invoked under `env -i` (see $(ENV)), so the
-# ccache wrapper scripts ($(CCACHE_WRAP_ROOT)/CC.gcc.$(BITS)) would not see
-# CCACHE and the real compiler paths (CC_gcc_$(BITS)) and waf's compiler test
-# fails with "could not configure a C compiler!".  Mirror what
-# make-rules/configure.mk does for CONFIGURE_ENV (without passing these as
-# waf options, which waf would not understand).
+# ccache support
 ifneq ($(strip $(CCACHE)),)
-CONFIGURE_ENV += CCACHE="$(CCACHE)"
-CONFIGURE_ENV += CC_gcc_32="$(CC_gcc_32)"
-CONFIGURE_ENV += CC_gcc_64="$(CC_gcc_64)"
-CONFIGURE_ENV += CXX_gcc_32="$(CXX_gcc_32)"
-CONFIGURE_ENV += CXX_gcc_64="$(CXX_gcc_64)"
-CONFIGURE_ENV.$(BITS) += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
+CONFIGURE_ENV += CCACHE_BASEDIR="$(BUILD_DIR_$(BITS))"
 endif
 
 ifneq ($(strip $(CCACHE_DIR)),)

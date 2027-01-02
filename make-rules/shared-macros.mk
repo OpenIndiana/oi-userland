@@ -738,17 +738,13 @@ GCC_LIBGCCDIR =	$(GCC_ROOT)/lib/gcc
 GCC_INCGXXDIR =	$(GCC_ROOT)/include/c++/$(GCC_FULL_VERSION)
 PATH.prepend +=	$(GCC_BINDIR)
 
+# ccache support
 ifneq ($(strip $(CCACHE)),)
 
-CCACHE_WRAP_ROOT   =	$(WS_TOOLS)/ccache-wrap
-export CC_gcc_32  :=	$(CC.gcc.32)
-export CC_gcc_64  :=	$(CC.gcc.64)
-export CXX_gcc_32 :=	$(CXX.gcc.32)
-export CXX_gcc_64 :=	$(CXX.gcc.64)
-CC.gcc.32  :=	$(CCACHE_WRAP_ROOT)/CC.gcc.32
-CC.gcc.64  :=	$(CCACHE_WRAP_ROOT)/CC.gcc.64
-CXX.gcc.32 :=	$(CCACHE_WRAP_ROOT)/CXX.gcc.32
-CXX.gcc.64 :=	$(CCACHE_WRAP_ROOT)/CXX.gcc.64
+CC.gcc.32  :=	$(CCACHE) $(CC.gcc.32)
+CC.gcc.64  :=	$(CCACHE) $(CC.gcc.64)
+CXX.gcc.32 :=	$(CCACHE) $(CXX.gcc.32)
+CXX.gcc.64 :=	$(CCACHE) $(CXX.gcc.64)
 
 ifneq ($(strip $(CCACHE_DIR)),)
 export CCACHE_DIR :=	$(CCACHE_DIR)
