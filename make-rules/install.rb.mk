@@ -18,6 +18,8 @@
 #
 # CDDL HEADER END
 #
+
+#
 # Copyright (c) 2013, 2014, Oracle and/or its affiliates. All rights reserved.
 #
 
@@ -26,25 +28,31 @@ VENDOR_RUBY = /usr/ruby/$(RUBY_VERSION)/lib/ruby/vendor_ruby/$(RUBY_LIB_VERSION)
 # default user executable binaries to /usr/bin
 INSTALL_RB_BINDIR =	$(USRBINDIR)
 
+# Configure
+CLONEY_MODE =
+COMPONENT_CONFIGURE_ACTION = true
+
+# Build
 # install.rb scripts do not have any concept of 'build' so make this a
 # no-op
-$(BUILD_DIR)/%/.built:  $(SOURCE_DIR)/.prep
-	$(RM) -r $(@D) ; $(MKDIR) $(@D)
-	$(COMPONENT_PRE_BUILD_ACTION)
-	$(COMPONENT_POST_BUILD_ACTION)
-	$(TOUCH) $@
+COMPONENT_BUILD_ACTION = true
 
-# install the source into the proto directory
-$(BUILD_DIR)/%/.installed:      $(BUILD_DIR)/%/.built
-	$(COMPONENT_PRE_INSTALL_ACTION)
-	(cd $(SOURCE_DIR) ; $(ENV) $(COMPONENT_INSTALL_ENV) \
-                ./install.rb --destdir=$(PROTO_DIR) \
-                --ruby=$(RUBY) \
-                --bindir=$(INSTALL_RB_BINDIR) \
-                --sitelibdir=$(VENDOR_RUBY) \
-                --mandir=$(USRSHAREMANDIR))
-	$(COMPONENT_POST_INSTALL_ACTION)
-	$(TOUCH) $@
+# Install
+COMPONENT_INSTALL_CMD = ./install.rb
+COMPONENT_INSTALL_ARGS += --destdir=$(PROTO_DIR)
+COMPONENT_INSTALL_ARGS += --ruby=$(RUBY)
+COMPONENT_INSTALL_ARGS += --bindir=$(INSTALL_RB_BINDIR)
+COMPONENT_INSTALL_ARGS += --sitelibdir=$(VENDOR_RUBY)
+COMPONENT_INSTALL_ARGS += --mandir=$(USRSHAREMANDIR)
+# this is needed to override the default set in shared-macros.mk
+COMPONENT_INSTALL_TARGETS =
 
+# Test
+COMPONENT_TEST_CMD = true
+
+# Cleanup
 clean::
 	$(RM) -r $(SOURCE_DIR) $(BUILD_DIR)
+
+# Use common rules
+USE_COMMON_RULES = yes
