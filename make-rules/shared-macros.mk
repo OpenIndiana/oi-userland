@@ -1110,12 +1110,13 @@ REQUIRED_PACKAGES_SUBST += JPEG_IMPLEM_PKG
 
 # This is the default BUILD version of tcl
 # Not necessarily the system's default version, i.e. /usr/bin/tclsh
-TCL_VERSION =  8.6
-TCLSH.8.6.i386.32 =	/usr/bin/i86/tclsh8.6
-TCLSH.8.6.i386.64 =	/usr/bin/amd64/tclsh8.6
-TCLSH.8.6.sparc.32 =	/usr/bin/sparcv7/tclsh8.6
-TCLSH.8.6.sparc.64 =	/usr/bin/sparcv9/tclsh8.6
-TCLSH =		$(TCLSH.$(TCL_VERSION).$(MACH).$(BITS))
+TCL_DEFAULT =	8.6
+TCL_VERSION ?=	$(TCL_DEFAULT)
+
+TCL_ROOT =	/usr/tcl/$(TCL_VERSION)
+
+TCLSH.8.6 =	/usr/bin/tclsh8.6
+TCLSH =		$(TCLSH.$(TCL_VERSION))
 
 # ICU library
 ICU_VERSION =			79
