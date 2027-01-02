@@ -21,9 +21,9 @@ include ../../../make-rules/shared-macros.mk
 # This is glibmm-2.68 ABI series
 
 COMPONENT_NAME=			glibmm
-HUMAN_VERSION=			2.86.0
+HUMAN_VERSION=			2.90.0
 COMPONENT_SUMMARY=		C++ API for parts of glib that are useful for C++
-COMPONENT_ARCHIVE_HASH=		sha256:39c0e9f6da046d679390774efdb9ad564436236736dc2f7825e614b2d4087826
+COMPONENT_ARCHIVE_HASH=		sha256:e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b
 COMPONENT_FMRI=			library/c++/glibmm-268
 COMPONENT_CLASSIFICATION=	Desktop (GNOME)/Libraries
 COMPONENT_LICENSE=	LGPLv2.1
