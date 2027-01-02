@@ -101,10 +101,12 @@ $(eval $(call patch-rule,))	# this must be last so we don't drop *.patch_%.
 refresh-patches: $(QUILT) patch
 	$(call check-prereqs,$(QUILT))
 	# Unapply all patches
+	$(RM) $(SOURCE_DIR)/.patched
 	for p in $(PATCHES) ; do \
 		echo $$p ; \
 	done | $(TAC) | while read p ; do \
 		$(GPATCH) -d $(SOURCE_DIR) --strip=$(PATCH_LEVEL) --reverse < $$p \
+		&& $(RM) $(SOURCE_DIR)/.patched-$${p#$(PATCH_DIR)/} \
 		&& continue ; \
 		exit 1 ; \
 	done
@@ -116,10 +118,21 @@ refresh-patches: $(QUILT) patch
 		QUILT_PATCHES=../$(PATCH_DIR) $(QUILT) import --quiltrc /dev/null -p $(PATCH_LEVEL) "../$$p" \
 		&& QUILT_PATCHES=../$(PATCH_DIR) $(QUILT) push --quiltrc /dev/null -q \
 		&& QUILT_PATCHES=../$(PATCH_DIR) $(QUILT) refresh --quiltrc /dev/null -p $(if $(filter 0,$(PATCH_LEVEL)),0,1) --no-timestamps --no-index \
+		&& $(TOUCH) .patched-$${p#$(PATCH_DIR)/} \
 		&& continue ; \
 		exit 1 ; \
 	done ; \
-	[ ! -e $(COMPONENT_DIR)/$(PATCH_DIR)/series ] || (($(PATCH_LEVEL) == 0)) || QUILT_PATCHES=../$(PATCH_DIR) quilt pop --quiltrc /dev/null -a -q
+	[[ ! -e $(COMPONENT_DIR)/$(PATCH_DIR)/series ]] \
+		|| ( \
+			$(TOUCH) .patched \
+			&& (($(PATCH_LEVEL) == 0)) \
+		) || ( \
+			QUILT_PATCHES=../$(PATCH_DIR) quilt pop --quiltrc /dev/null -a -q \
+			&& $(RM) $(SOURCE_DIR)/.patched \
+			&& for p in $(PATCHES) ; do \
+				$(RM) $(SOURCE_DIR)/.patched-$${p#$(PATCH_DIR)/} ; \
+			done \
+		)
 	# Remove unneeded quilt files
 	$(RM) -r $(SOURCE_DIR)/.pc
 	$(RM) $(COMPONENT_DIR)/$(PATCH_DIR)/series
@@ -129,9 +142,13 @@ refresh-patches: $(QUILT) patch
 		QUILT_PATCHES=$(PATCH_DIR) $(QUILT) import --quiltrc /dev/null -p 0 "$$p" \
 		&& QUILT_PATCHES=$(PATCH_DIR) $(QUILT) push --quiltrc /dev/null -q \
 		&& QUILT_PATCHES=$(PATCH_DIR) $(QUILT) refresh --quiltrc /dev/null -p 0 --no-timestamps --no-index \
+		&& $(TOUCH) $(SOURCE_DIR)/.patched-$${p#$(PATCH_DIR)/} \
 		&& continue ; \
 		exit 1 ; \
 	done
+	(($(PATCH_LEVEL) == 0)) \
+		|| [[ ! -e $(COMPONENT_DIR)/$(PATCH_DIR)/series ]] \
+		|| $(TOUCH) $(SOURCE_DIR)/.patched
 	# Remove unneeded quilt files
 	(($(PATCH_LEVEL) == 0)) || $(RM) -r $(COMPONENT_DIR)/.pc
 	(($(PATCH_LEVEL) == 0)) || $(RM) $(COMPONENT_DIR)/$(PATCH_DIR)/series

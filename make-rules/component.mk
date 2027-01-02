@@ -74,7 +74,6 @@ sanity:
 	for t in \
 		clobber \
 		refresh-patches \
-		clobber \
 		sample-manifest \
 		demux \
 		update-license-file \
