@@ -25,41 +25,41 @@ The original patch added the mutt_allow_interrupt() wrapping also to
 function mutt_socket_read. However, this function was removed on 2019-01-21
 as per the ChangeLog.
 
---- mutt-1.5.21/mutt_socket.c.orig
-+++ mutt-1.5.21/mutt_socket.c
+--- mutt-2.5.1/mutt_socket.c.orig
++++ mutt-2.5.1/mutt_socket.c
 @@ -78,7 +78,11 @@
    if (conn->fd < 0)
-     dprint (1, (debugfile, "mutt_socket_close: Attempt to close closed connection.\n"));
+     muttdbg(1, "Attempt to close closed connection.");
    else
 +  {
 +    mutt_allow_interrupt (1);
-     rc = conn->conn_close (conn);
+     rc = conn->conn_close(conn);
 +    mutt_allow_interrupt (0);
 +  }
  
    conn->fd = -1;
    conn->ssf = 0;
-@@ -127,7 +132,10 @@
-   
+@@ -106,7 +110,10 @@
+ 
    while (sent < len)
    {
--    if ((rc = conn->conn_write (conn, buf + sent, len - sent)) < 0)
+-    if ((rc = conn->conn_write(conn, buf + sent, len - sent)) < 0)
 +    mutt_allow_interrupt (1);
-+    rc = conn->conn_write (conn, buf + sent, len - sent);
++    rc = conn->conn_write(conn, buf + sent, len - sent);
 +    mutt_allow_interrupt (0);
 +    if (rc < 0)
      {
-       dprint (1, (debugfile,
-                   "mutt_socket_write: error writing (%s), closing socket\n",
-@@ -169,7 +177,11 @@
+       mutt_errno_dbg(1, "mutt_socket_write: error writing, closing socket");
+       mutt_socket_close(conn);
+@@ -175,7 +182,11 @@
    if (conn->bufpos >= conn->available)
    {
      if (conn->fd >= 0)
 +    {
 +      mutt_allow_interrupt (1);
-       conn->available = conn->conn_read (conn, conn->inbuf, sizeof (conn->inbuf));
+       conn->available = conn->conn_read(conn, conn->inbuf, sizeof(conn->inbuf));
 +      mutt_allow_interrupt (0);
 +    }
      else
      {
-       dprint (1, (debugfile, "mutt_socket_readchar: attempt to read from closed connection.\n"));
+       muttdbg(1, "attempt to read from closed connection.");
