@@ -18,24 +18,20 @@
 #
 # CDDL HEADER END
 #
+
+#
 # Copyright (c) 2011, 2016, Oracle and/or its affiliates. All rights reserved.
 #
+
 #
-# Rules and Macros for building opens source software that uses the waf
-# build system from https://waf.io/
+# Rules and Macros for building open source software that uses the waf build
+# system from https://waf.io/
 #
-# To use these rules, include $(WS_MAKE_RULES)/waf.mk in your Makefile
-# and define "build", "install" targets appropriate to building your component.
-# Ex:
-#
-# 	build:		$(BUILD_32) \
-#	 		$(BUILD_64)
-# 
-#	install:	$(INSTALL_32) \
-#	 		$(INSTALL_64)
+# To use these rules, set BUILD_STYLE to waf and include
+# $(WS_MAKE_RULES)/common.mk in your Makefile.
 #
 # Any additional pre/post configure, build, or install actions can be specified
-# in your Makefile by setting them in on of the following macros:
+# in your Makefile by setting them in one of the following macros:
 #	COMPONENT_PRE_BUILD_ACTION, COMPONENT_POST_BUILD_ACTION
 #	COMPONENT_PRE_INSTALL_ACTION, COMPONENT_POST_INSTALL_ACTION
 #
@@ -105,8 +101,9 @@ ifneq ($(strip $(CCACHE_LOGFILE)),)
 CONFIGURE_ENV += CCACHE_LOGFILE="$(CCACHE_LOGFILE)"
 endif
 
-# configure the unpacked source
-COMPONENT_CONFIGURE_TARGETS ?= configure
+# Configure
+CONFIG_SHELL = $(WAF)
+CONFIGURE_SCRIPT = configure
 
 $(BUILD_DIR_32)/.configured:		BITS=32
 $(BUILD_DIR_64)/.configured:		BITS=64
@@ -116,17 +113,9 @@ $(foreach pyver, $(PYTHON_VERSIONS), \
     $(eval $(BUILD_DIR)/%-$(pyver)/.configured: PYTHON_VERSION=$(pyver)) \
 )
 
-$(BUILD_DIR)/%/.configured:	$(SOURCE_DIR)/.prep
-	$(RM) -r $(@D) ; $(MKDIR) $(@D)
-	$(ENV) $(CLONEY_ARGS) $(CLONEY) $(SOURCE_DIR) $(@D)
-	$(COMPONENT_PRE_CONFIGURE_ACTION)
-	(cd $(@D) ; $(ENV) $(CONFIGURE_ENV) \
-		$(WAF) $(COMPONENT_CONFIGURE_TARGETS) $(CONFIGURE_OPTIONS))
-	$(COMPONENT_POST_CONFIGURE_ACTION)
-	$(TOUCH) $@
-
-# build the configured source
-COMPONENT_BUILD_TARGETS ?= build
+# Build
+COMPONENT_BUILD_CMD = $(WAF)
+COMPONENT_BUILD_ARGS = build
 
 $(BUILD_DIR_32)/.built:			BITS=32
 $(BUILD_DIR_64)/.built:			BITS=64
@@ -136,19 +125,8 @@ $(foreach pyver, $(PYTHON_VERSIONS), \
     $(eval $(BUILD_DIR)/%-$(pyver)/.built: PYTHON_VERSION=$(pyver)) \
 )
 
-$(BUILD_DIR)/%/.built:	$(BUILD_DIR)/%/.configured
-	$(COMPONENT_PRE_BUILD_ACTION)
-	(cd $(@D) ; $(ENV) $(COMPONENT_BUILD_ENV) \
-		$(WAF) $(COMPONENT_BUILD_TARGETS) $(COMPONENT_BUILD_ARGS))
-	$(COMPONENT_POST_BUILD_ACTION)
-	$(TOUCH) $@
-
-# If BUILD_STYLE is set, provide a default configure target.
-ifeq   ($(strip $(BUILD_STYLE)),waf)
-configure:	$(CONFIGURE_$(MK_BITS))
-endif
-
-# install the built source into a prototype area
+# Install
+COMPONENT_INSTALL_CMD = $(WAF)
 COMPONENT_INSTALL_ARGS += --destdir=$(PROTO_DIR)
 COMPONENT_INSTALL_ARGS += $(COMPONENT_INSTALL_ARGS.$(BITS))
 
@@ -160,14 +138,7 @@ $(foreach pyver, $(PYTHON_VERSIONS), \
     $(eval $(BUILD_DIR)/%-$(pyver)/.installed: PYTHON_VERSION=$(pyver)) \
 )
 
-$(BUILD_DIR)/%/.installed:	$(BUILD_DIR)/%/.built
-	$(COMPONENT_PRE_INSTALL_ACTION)
-	(cd $(@D) ; $(ENV) $(COMPONENT_INSTALL_ENV) \
-		 $(WAF) $(COMPONENT_INSTALL_TARGETS) $(COMPONENT_INSTALL_ARGS))
-	$(COMPONENT_POST_INSTALL_ACTION)
-	$(TOUCH) $@
-
-# test the built source
+# Test
 COMPONENT_TEST_CMD = $(WAF)
 COMPONENT_TEST_TARGETS = test
 
@@ -179,22 +150,6 @@ $(foreach pyver, $(PYTHON_VERSIONS), \
     $(eval $(BUILD_DIR)/%-$(pyver)/.tested-and-compared: PYTHON_VERSION=$(pyver)) \
 )
 
-$(BUILD_DIR)/%/.tested-and-compared:    $(COMPONENT_TEST_DEP)
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(COMPONENT_PRE_TEST_ACTION)
-	-(cd $(COMPONENT_TEST_DIR) ; \
-		$(COMPONENT_TEST_ENV_CMD) $(COMPONENT_TEST_ENV) \
-		$(COMPONENT_TEST_CMD) \
-		$(COMPONENT_TEST_TARGETS) $(COMPONENT_TEST_ARGS)) \
-		&> $(COMPONENT_TEST_OUTPUT)
-	$(COMPONENT_POST_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_TEST_COMPARE)
-	$(COMPONENT_TEST_CLEANUP)
-	$(TOUCH) $@
-
 $(BUILD_DIR_32)/.tested:		BITS=32
 $(BUILD_DIR_64)/.tested:		BITS=64
 $(BUILD_DIR)/$(MACH32)-%/.tested:	BITS=32
@@ -203,59 +158,9 @@ $(foreach pyver, $(PYTHON_VERSIONS), \
     $(eval $(BUILD_DIR)/%-$(pyver)/.tested: PYTHON_VERSION=$(pyver)) \
 )
 
-$(BUILD_DIR)/%/.tested:    SHELLOPTS=pipefail
-$(BUILD_DIR)/%/.tested:    $(COMPONENT_TEST_DEP)
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(COMPONENT_PRE_TEST_ACTION)
-	(cd $(COMPONENT_TEST_DIR) ; \
-		$(COMPONENT_TEST_ENV_CMD) $(COMPONENT_TEST_ENV) \
-		$(COMPONENT_TEST_CMD) \
-		$(COMPONENT_TEST_ARGS) $(COMPONENT_TEST_TARGETS)) \
-		|& $(TEE) $(COMPONENT_TEST_OUTPUT)
-	$(COMPONENT_POST_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_TEST_CLEANUP)
-	$(TOUCH) $@
-
-# Test the installed packages.  The targets above depend on .built which
-# means $(CLONEY) has already run.  System-test needs cloning but not
-# building; thus ideally, we would want to depend on .cloned here and below,
-# but since we don't have that, we depend on .prep and run $(CLONEY) here.
-$(BUILD_DIR)/%/.system-tested-and-compared:    $(SOURCE_DIR)/.prep
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(ENV) $(CLONEY_ARGS) $(CLONEY) $(SOURCE_DIR) $(@D)
-	$(COMPONENT_PRE_SYSTEM_TEST_ACTION)
-	-(cd $(COMPONENT_SYSTEM_TEST_DIR) ; \
-		$(COMPONENT_SYSTEM_TEST_ENV_CMD) $(COMPONENT_SYSTEM_TEST_ENV) \
-		$(COMPONENT_SYSTEM_TEST_CMD) \
-		$(COMPONENT_SYSTEM_TEST_ARGS) $(COMPONENT_SYSTEM_TEST_TARGETS)) \
-		&> $(COMPONENT_TEST_OUTPUT)
-	$(COMPONENT_POST_SYSTEM_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_TEST_COMPARE)
-	$(COMPONENT_SYSTEM_TEST_CLEANUP)
-	$(TOUCH) $@
-
-$(BUILD_DIR)/%/.system-tested:    SHELLOPTS=pipefail
-$(BUILD_DIR)/%/.system-tested:    $(SOURCE_DIR)/.prep
-	$(RM) -r $(COMPONENT_TEST_BUILD_DIR)
-	$(MKDIR) $(COMPONENT_TEST_BUILD_DIR)
-	$(ENV) $(CLONEY_ARGS) $(CLONEY) $(SOURCE_DIR) $(@D)
-	$(COMPONENT_PRE_SYSTEM_TEST_ACTION)
-	(cd $(COMPONENT_SYSTEM_TEST_DIR) ; \
-		$(COMPONENT_SYSTEM_TEST_ENV_CMD) $(COMPONENT_SYSTEM_TEST_ENV) \
-		$(COMPONENT_SYSTEM_TEST_CMD) \
-		$(COMPONENT_SYSTEM_TEST_ARGS) $(COMPONENT_SYSTEM_TEST_TARGETS)) \
-		|& $(TEE) $(COMPONENT_TEST_OUTPUT)
-	$(COMPONENT_POST_SYSTEM_TEST_ACTION)
-	$(COMPONENT_TEST_CREATE_TRANSFORMS)
-	$(COMPONENT_TEST_PERFORM_TRANSFORM)
-	$(COMPONENT_SYSTEM_TEST_CLEANUP)
-	$(TOUCH) $@
-
+# Cleanup
 clean::
 	$(RM) -r $(BUILD_DIR) $(PROTO_DIR)
+
+# Use common rules
+USE_COMMON_RULES = yes
