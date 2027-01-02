@@ -19,10 +19,10 @@ BUILD_STYLE = pyproject
 include ../../../make-rules/shared-macros.mk
 
 COMPONENT_NAME =		imagesize
-HUMAN_VERSION =			2.0.2
+HUMAN_VERSION =			2.0.3
 COMPONENT_SUMMARY =		Get image size from headers (BMP/PNG/JPEG/JPEG2000/GIF/TIFF/SVG/Netpbm/WebP/AVIF/HEIC/HEIF)
 COMPONENT_ARCHIVE_HASH =	\
-	sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196
+	sha256:b8ab763e4ccac42ba1c74a8de03beecb663ec2a826bc3394c939e97980880608
 COMPONENT_LICENSE =		MIT
 COMPONENT_LICENSE_FILE =	LICENSE.rst
 
@@ -32,9 +32,6 @@ TEST_STYLE = pytest
 PYTHON_VERSIONS := $(filter-out 3.9,$(PYTHON_VERSIONS))
 
 include $(WS_MAKE_RULES)/common.mk
-
-# https://github.com/shibukawa/imagesize_py/issues/99
-PYTEST_IMPORTMODE = --import-mode=importlib
 
 # Auto-generated dependencies
 REQUIRED_PACKAGES.python += library/python/setuptools
