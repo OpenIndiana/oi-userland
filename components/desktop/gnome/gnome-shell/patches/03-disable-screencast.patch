@@ -1,0 +1,28 @@
+Do not build the screencast D-Bus service.
+
+The screencast service records through PipeWire, which OpenIndiana does
+not have.
+
+Taken from Oracle's solaris-userland:
+https://github.com/oracle/solaris-userland/blob/master/components/gnome/gnome-shell/patches/14-disable-screencast.patch
+
+--- gnome-shell-45.10/js/dbusServices/meson.build.orig
++++ gnome-shell-45.10/js/dbusServices/meson.build
+@@ -6,7 +6,6 @@
+ dbus_services = {
+   'org.gnome.Shell.Extensions': 'extensions',
+   'org.gnome.Shell.Notifications': 'notifications',
+-  'org.gnome.Shell.Screencast': 'screencast',
+   'org.gnome.ScreenSaver': 'screensaver',
+ }
+ 
+--- gnome-shell-45.10/data/dbus-interfaces/meson.build.orig
++++ gnome-shell-45.10/data/dbus-interfaces/meson.build
+@@ -2,7 +2,6 @@
+   'org.gnome.Shell.Extensions.xml',
+   'org.gnome.Shell.Introspect.xml',
+   'org.gnome.Shell.PadOsd.xml',
+-  'org.gnome.Shell.Screencast.xml',
+   'org.gnome.Shell.Screenshot.xml',
+   'org.gnome.ShellSearchProvider.xml',
+   'org.gnome.ShellSearchProvider2.xml'
